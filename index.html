@@ -1312,6 +1312,12 @@
   /* (v741) the bag over your shoulder */
   #inv4hero, #inv4bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; display: none; }
   body.inv4on #inv4hero, body.inv4on #inv4bg { display: block; }
+  /* (v742) turning the hero by hand: the left of the frame is the hand-hold */
+  #inv4drag { position: absolute; left: 0; top: 6%; bottom: 6%; width: 35%; z-index: 9; display: none; cursor: grab; touch-action: none; }
+  body.inv4on:not(.inv4closing) #inv4drag { display: block; } #inv4drag.drag { cursor: grabbing; }
+  #inv4drag span { position: absolute; left: 50%; bottom: 2%; transform: translateX(-50%); font: 500 11px var(--label); letter-spacing: .2em; text-transform: uppercase; color: rgba(240,207,134,.55); text-shadow: 0 1px 2px #000; opacity: 0; transition: opacity .3s; white-space: nowrap; pointer-events: none; }
+  #inv4drag:hover span { opacity: 1; } #inv4drag.drag span { opacity: 0; } body.touchui #inv4drag span { opacity: .6; }
+  body.phone #inv4drag { width: 32%; top: 2%; bottom: 2%; }
   #inv4bg { background: radial-gradient(ellipse 62% 80% at 70% 46%, rgba(255,190,110,.13), transparent 70%), radial-gradient(ellipse 50% 90% at 14% 70%, rgba(0,0,0,.5), transparent 75%),
     linear-gradient(90deg, rgba(4,3,2,.3), rgba(4,3,2,0) 40%), linear-gradient(#000 0 4.5%, transparent 4.5% 95.5%, #000 95.5%); opacity: 0; transition: opacity .45s ease; }
   body.inv4on:not(.inv4closing) #inv4bg { opacity: 1; }
@@ -1322,7 +1328,8 @@
   #inv4hero.out { opacity: 0; transform: translate(-6%, 4%); transition: opacity .25s ease, transform .3s ease-in; }
   body.inv4on #vhud, body.inv4on .ab-bar, body.inv4on .prompt, body.inv4on .pickup, body.inv4on #banner, body.inv4on #notice { visibility: hidden; }
   .overlay.pm-mode.inv4 { display: block; padding: 0; overflow: hidden; background: none !important; }
-  .overlay.inv4 .pm { position: absolute; left: 37%; right: 2.2%; top: 5.5%; bottom: 5.5%; width: auto; max-width: none; height: auto; display: flex; flex-direction: column; gap: 8px; animation: inv4in .5s .08s cubic-bezier(.2,.8,.2,1) both; }
+  .overlay.inv4 .pm { position: absolute; left: 37%; right: 2.2%; top: 5.5%; bottom: 5.5%; width: auto; max-width: none; height: auto; display: flex; flex-direction: column; gap: 8px; }
+  .overlay.inv4.inv4open .pm { animation: inv4in .5s .08s cubic-bezier(.2,.8,.2,1) both; }
   .inv4 .pm-head { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; padding: 3px 12px !important; }
   .inv4 .pm-head h2 { font-size: 28px !important; line-height: 1.1; } .inv4 .pm-head .pm-sub { font-size: 13px; color: #c4b294; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .inv4 .pm-head .pm-gold { margin-left: auto; }
@@ -18037,7 +18044,7 @@ o=]#########=>
     if (tab) pmTab = tab;
     if (state === 'play') { setState('player'); menuUnlock(); pmMulti = false; pmPick = new Set(); dollShownTab = null; if (stNorm(P)) recalc(P); try { inv4Open(); } catch (e) { console.error(e); if (INV4) inv4Done(); } }
     if (INV4 && INV4.closing) return;
-    ov.className = 'overlay pm-mode' + (INV4 ? ' inv4' : ''); ov.hidden = false;   // (v741)
+    ov.className = 'overlay pm-mode' + (INV4 ? ' inv4' + (performance.now() - INV4.t0 < 600 ? ' inv4open' : '') : ''); ov.hidden = false;   // (v741; v742: slides in on opening only)
     renderPlayerMenu();
   }
   // on a phone, a finger dragged over a menu scrolls it ourselves: held upright the whole game is turned, so the drag is turned too
@@ -26430,26 +26437,37 @@ o=]#########=>
   }
   try { wc3Art(); } catch (e) { console.error('wc3Art', e); }
 
-  // ---- the bag over your shoulder: time stops, the world behind goes dim and still, and you stand in the left of the
-  // shot, seen from behind and a little to the side, looking at the windows that hang before you on the right. You are
-  // drawn from your own sculpt, large, in solid pixels with a few letters on your brightest edges, lit warm from the
-  // windows' side; your hand goes to them when you work them, and you lift a weapon or armour you put on ----
+  // ---- the bag: time stops, the world behind goes dim and still, and you stand large in the left of the shot, facing us and
+  // turned a little toward the windows that hang on the right (v742: as the old doll did). Drag across yourself to turn
+  // round. You are drawn from your own sculpt in solid pixels with letters on the brighter ones, lit warm from the windows'
+  // side; at rest facing us, your hand goes to the windows when you work them, and you lift a weapon or armour you put on ----
   let INV4 = null;
-  let INV4_YAW = Math.PI + .65, INV4_HEAD = -.42;   // turned toward the windows (to the right of the shot), the head a little further
+  let INV4_YAW = -.45, INV4_HEAD = .3;   // facing us, turned toward the windows; the head a little further
+  const INV4_N = 24, INV4_STEP = TAU / INV4_N;   // the headings baked for turning by hand
   function inv4El() {
     let c = document.getElementById('inv4hero'); if (c) return c;
     c = document.createElement('canvas'); c.id = 'inv4hero'; c.setAttribute('aria-hidden', 'true'); vp.insertBefore(c, ov);
     const bg = document.createElement('div'); bg.id = 'inv4bg'; bg.setAttribute('aria-hidden', 'true'); vp.insertBefore(bg, c);
+    // the hand-hold for turning: over the hero's part of the frame, above the menu's empty side
+    const dr = document.createElement('div'); dr.id = 'inv4drag'; dr.innerHTML = '<span>Drag to turn</span>'; vp.insertBefore(dr, ov.nextSibling);
+    let d0 = null;
+    dr.addEventListener('pointerdown', e => { if (!INV4 || INV4.closing) return; d0 = { x: e.clientX, y0: INV4.yaw, id: e.pointerId }; try { dr.setPointerCapture(e.pointerId); } catch (_) {} dr.classList.add('drag'); INV4.act = null; e.preventDefault(); });
+    dr.addEventListener('pointermove', e => { if (!d0 || !INV4 || e.pointerId !== d0.id) return; const r = vp.getBoundingClientRect(), k = (vp.offsetWidth || 1280) / Math.max(1, r.width);
+      INV4.yaw = d0.y0 + (e.clientX - d0.x) * k * .012; INV4.moved = performance.now(); INV4.turned = true; });
+    const up = e => { if (!d0) return; d0 = null; dr.classList.remove('drag'); if (INV4) INV4.moved = performance.now(); };
+    dr.addEventListener('pointerup', up); dr.addEventListener('pointercancel', up);
+    dr.addEventListener('dblclick', () => { if (INV4) { INV4.yaw = INV4.yaw0; INV4.moved = performance.now(); } });
     return c;
   }
-  // one pose, baked large: the hero's pixels, dimmed where the windows' light doesn't reach and rimmed warm where it does
-  function inv4Bake(name, res) {
+  const inv4K = y => ((Math.round((y - INV4_YAW) / INV4_STEP) % INV4_N) + INV4_N) % INV4_N;   // the heading baked nearest a yaw (0: at rest)
+  // one pose at one heading, baked at a resolution, as a job worked a little each frame
+  function inv4Job(name, res, k = 0) {
     const ps = name === 'stance' ? { pose: null, nod: 0 } : inv3Pose(name);
     const n0 = HEAD_NOD, t0 = HEAD_TURN, r0 = BAKE_RES, q0 = BAKE_SQ;
-    HEAD_NOD = ps.nod; HEAD_TURN = name === 'stance' ? 0 : INV4_HEAD; BAKE_RES = res; BAKE_SQ = true;
-    let d; try { d = bakeHero(P, true, -1, INV4_YAW, ps.pose, 84); } finally { HEAD_NOD = n0; HEAD_TURN = t0; BAKE_RES = r0; BAKE_SQ = q0; }
-    return inv4Paint(d);
+    HEAD_NOD = ps.nod; HEAD_TURN = name === 'stance' || k ? 0 : INV4_HEAD; BAKE_RES = res; BAKE_SQ = true;
+    try { return bakeHeroJob(P, true, -1, INV4_YAW + k * INV4_STEP, ps.pose, 84); } finally { HEAD_NOD = n0; HEAD_TURN = t0; BAKE_RES = r0; BAKE_SQ = q0; }
   }
+  function inv4Bake(name, res, k = 0) { const j = inv4Job(name, res, k); j.step(); const F = inv4Paint(j.def); if (F) F.R = res; return F; }
   function inv4Paint(d) {
     const W = d.aw, H = d.ah, A = d.A;
     let x0 = W, x1 = -1, y0 = H, y1 = -1; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (A[j * W + i]) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
@@ -26462,25 +26480,25 @@ o=]#########=>
       let rim = 0; for (let s = 1; s <= 3; s++) if (!on(i + s, j)) { rim = [0, 1, .55, .28][s]; break; }
       let top = 0; for (let s = 1; s <= 2; s++) if (!on(i, j - s)) { top = [0, .5, .22][s]; break; }
       const low = Math.max(0, (j - y0) / span - .8) / .2;   // the feet sink a little into the dark
-      const amb = (.72 + .26 * (i - x0) / Math.max(1, x1 - x0)) * (1 - .35 * low), e = d.E[k] ? 1 : 0;
+      const amb = (.78 + .22 * (i - x0) / Math.max(1, x1 - x0)) * (1 - .35 * low), e = d.E[k] ? 1 : 0;
       let r = d.Cr[k] * amb, g = d.Cg[k] * amb, b = d.Cb[k] * amb;
-      const lr = rim * .95 + top * .4; r += lr * (120 + d.Cr[k] * .55); g += lr * (84 + d.Cg[k] * .45); b += lr * (40 + d.Cb[k] * .3);
+      const lr = rim * .8 + top * .35; r += lr * (110 + d.Cr[k] * .5); g += lr * (78 + d.Cg[k] * .42); b += lr * (36 + d.Cb[k] * .28);
       if (e) { r = d.Cr[k]; g = d.Cg[k]; b = d.Cb[k]; }
       o[k * 4] = Math.min(255, r); o[k * 4 + 1] = Math.min(255, g); o[k * 4 + 2] = Math.min(255, b); o[k * 4 + 3] = 255; }
     x.putImageData(im, 0, 0);
     return { c, W, H, x0, x1, y0, y1, d };
   }
-  // the shot: the figure scaled so that from the crown down to mid-thigh fills the frame's height, standing a fifth of the way in
+  // the shot, fixed once from the figure at rest so that turning never moves or rescales it: its height, its feet, its axis
   function inv4Layout(F) {
     const LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720, phone = document.body.classList.contains('phone');
-    const fh = F.y1 - F.y0, sc = LHp * .9 / fh, cx = (F.x0 + F.x1) / 2;
-    return { sc, ox: LWp * (phone ? .17 : .19) - cx * sc, oy: LHp * .975 - F.y1 * sc };
+    const u = LHp * .9 / ((F.y1 - F.y0) / F.R);   // screen pixels per pixel of a 1x bake
+    return { u, ax: LWp * (phone ? .17 : .19), oy: LHp * .975 - (F.y1 + 1) / F.R * u };
   }
-  // letters on the brightest pixels, as the world shows them close: drawn once per pose, at the size it is shown
+  // letters on the brighter pixels, as the world shows them close: drawn once per frame baked, at the size it is shown
   function inv4Big(F, L) {
-    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.ceil(F.W * L.sc * dpr), h = Math.ceil(F.H * L.sc * dpr);
+    const dpr = Math.min(2, devicePixelRatio || 1), sc = L.u / F.R, w = Math.ceil(F.W * sc * dpr), h = Math.ceil(F.H * sc * dpr);
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(F.c, 0, 0, w, h);
-    const px = L.sc * dpr, cs = px * 2; if (cs < 7) return c;
+    const px = sc * dpr, cs = px * 2; c.sc = sc; if (cs < 7) return c;
     const s = F.c.getContext('2d').getImageData(0, 0, F.W, F.H).data, LET = ":;=+*xo%$&#@", A = F.d.A;
     x.font = `600 ${Math.round(cs * .95)}px "Fira Mono", ui-monospace, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
     for (let j = 0; j + 1 < F.H; j += 2) for (let i = 0; i + 1 < F.W; i += 2) { let r = 0, g = 0, b = 0, n = 0;
@@ -26490,41 +26508,57 @@ o=]#########=>
       x.fillText(LET[Math.min(LET.length - 1, ((lum - .16) / .6 * LET.length) | 0)], (i + 1) * px, (j + 1) * px); }
     return c;
   }
-  function inv4Pose(name) {
-    const I = INV4; if (!I) return null;
-    if (I.big[name]) return I.big[name];
-    const F = I.raw[name]; if (!F) return I.big.look || I.big.stance || null;
-    return (I.big[name] = inv4Big(F, I.L));
+  // what to show: the finest baked frame of the wanted pose at the wanted heading (or the nearest heading that is ready)
+  function inv4Frame(name, k) {
+    const I = INV4; let F = I.raw[name + '@' + k] || I.raw[name + '@' + k + 'c'];
+    if (!F) { for (let d = 1; d <= INV4_N / 2 && !F; d++) for (const s of [1, -1]) { const kk = (k + s * d + INV4_N) % INV4_N; F = I.raw['look@' + kk] || I.raw['look@' + kk + 'c']; if (F) break; } }
+    if (!F) return null; if (!F.big || F.big.L !== I.L) { F.big = inv4Big(F, I.L); F.big.L = I.L; } return F;
   }
+  // the work, a little each frame: first the turns nearest the heading you are looking at, then the gestures, then the rest
+  function inv4Work(I) {
+    const t0 = performance.now(), k = inv4K(I.yaw), still = performance.now() - (I.moved || 0) > 220;
+    const want = [];
+    if (still && !I.raw['look@' + k]) want.push(['look', document.body.classList.contains('phone') ? 2.4 : 3.2, k, '']);   // the one you rest on, fine
+    if (k === 0) for (const nm of ['reach', 'tap', 'raise']) if (!I.raw[nm + '@0']) want.push([nm, document.body.classList.contains('phone') ? 2 : 2.8, 0, '']);
+    for (let d = 0; d <= INV4_N / 2; d++) for (const s of d ? [1, -1] : [1]) { const kk = (k + s * d + INV4_N) % INV4_N; if (!I.raw['look@' + kk] && !I.raw['look@' + kk + 'c']) want.push(['look', 1.4, kk, 'c']); }   // coarse turns, nearest first
+    const drag = !still;
+    if (!I.job) { if (!want.length) return; if (drag) want.sort((a, b) => (a[3] === 'c' ? 0 : 1) - (b[3] === 'c' ? 0 : 1));   // while you drag, the coarse turn under your hand first
+      const [nm, r, kk, tag] = want[0]; try { I.job = { key: nm + '@' + kk + tag, R: r, j: inv4Job(nm, r, kk) }; } catch (e) { console.error('inv4 bake', nm, e); I.raw[nm + '@' + kk + tag] = I.raw['look@0c'] || null; return; } }
+    const J = I.job; let done = false; try { done = J.j.step(t0 + (drag ? 14 : 10)); } catch (e) { console.error('inv4 bake', J.key, e); I.raw[J.key] = I.raw['look@0c'] || null; I.job = null; return; }
+    if (done) { const F = inv4Paint(J.j.def); if (F) { F.R = J.R; I.raw[J.key] = F; } I.job = null; }
+  }
+  const inv4Sig = () => [P.race, P.sex, P.sub, ...Object.values(P.gear || {}).map(it => it && (it.name + (it.rarity || '')))].join('|');
   function inv4Open() {
     if (!G || !P || G.intro || CAMP || CINE || G.menuScene || state !== 'player') return;
-    const hc = inv4El(), phone = document.body.classList.contains('phone');
-    INV4 = { t0: performance.now(), k: 0, dir: 1, raw: {}, big: {}, act: null, closing: false, fin: null };
+    const hc = inv4El();
+    INV4 = { t0: performance.now(), k: 0, raw: {}, act: null, closing: false, fin: null, yaw: INV4_YAW, yaw0: INV4_YAW, moved: 0 };
     const I = INV4;
-    // the first look at once (coarse), the fine one and the gestures while the windows come up
-    try { I.raw.look = inv4Bake('look', 1.6); I.L = inv4Layout(I.raw.look); } catch (e) { console.error('inv4 bake', e); }
-    const todo = [['look', phone ? 2.4 : 3.2], ['reach', phone ? 2 : 2.8], ['tap', phone ? 2 : 2.8], ['raise', phone ? 2 : 2.8]];
-    const next = () => { if (INV4 !== I || I.closing || !todo.length) return; const [nm, r] = todo.shift();
-      try { const F = inv4Bake(nm, r); if (F) { I.raw[nm] = F; if (nm === 'look') I.L = inv4Layout(F); delete I.big[nm]; if (nm === 'look') I.big = {}; } } catch (e) { console.error('inv4 bake', nm, e); }
-      setTimeout(next, 16); };
-    setTimeout(next, 120);
+    try { I.raw['look@0c'] = inv4Bake('look', 1.6, 0); I.L = inv4Layout(I.raw['look@0c']); } catch (e) { console.error('inv4 bake', e); }
     document.body.classList.add('inv4on'); hc.classList.remove('out'); void hc.offsetWidth; hc.classList.add('in');
-    const loop = () => { if (INV4 !== I) return; inv4Draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    I.sig = inv4Sig();
+    const loop = () => { if (INV4 !== I) return;
+      if (!I.closing && performance.now() - I.t0 > 750) {   // (the first fine bakes wait for the menu to settle)
+        if (performance.now() - (I.sigT || 0) > 250) { I.sigT = performance.now(); const sg = inv4Sig(); if (sg !== I.sig) { I.sig = sg; I.job = null; try { const F = inv4Bake('look', 1.6, 0); I.raw = F ? { 'look@0c': F } : {}; } catch (e) { console.error('inv4 bake', e); } } }   // new gear: made again
+        inv4Work(I); }
+      inv4Draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    setTimeout(() => { if (INV4 === I) ov.classList.remove('inv4open'); }, 700);   // the windows slide in once; a new page does not slide again
     render.lastState = 'x';   // the world once more, without your hands in it
   }
   function inv4Draw() {
     const I = INV4, c = document.getElementById('inv4hero'); if (!I || !c || !I.L) return;
     const dpr = Math.min(2, devicePixelRatio || 1), LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720;
-    if (c.width !== Math.round(LWp * dpr) || c.height !== Math.round(LHp * dpr)) { c.width = Math.round(LWp * dpr); c.height = Math.round(LHp * dpr); I.big = {}; if (I.raw.look) I.L = inv4Layout(I.raw.look); }
+    if (c.width !== Math.round(LWp * dpr) || c.height !== Math.round(LHp * dpr)) { c.width = Math.round(LWp * dpr); c.height = Math.round(LHp * dpr); const F0 = I.raw['look@0'] || I.raw['look@0c']; if (F0) I.L = inv4Layout(F0); }
     const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
-    let nm = 'look';
-    if (I.act) { let t = (performance.now() - I.act.t0) / 1000; nm = null; for (const [n, d] of I.act.seq) { if (t < d) { nm = n; break; } t -= d; } if (!nm) { I.act = null; nm = 'look'; } }
-    const img = inv4Pose(nm); if (!img) return;
-    const t = (performance.now() - I.t0) / 1000, br = Math.sin(t * 1.6) * .005, sw = Math.sin(t * .7) * .6;
-    // breathing: the shoulders rise a hair; a slow sway
-    const L = I.L, w = img.width / dpr, h = img.height / dpr;
-    x.setTransform(dpr, 0, 0, dpr * (1 + br), (L.ox + sw) * dpr, L.oy * dpr - h * br * dpr * .5);
+    const k = inv4K(I.yaw); let nm = 'look';
+    if (I.act && k === 0) { let t = (performance.now() - I.act.t0) / 1000; nm = null; for (const [n, d] of I.act.seq) { if (t < d) { nm = n; break; } t -= d; } if (!nm) { I.act = null; nm = 'look'; } }
+    const F = inv4Frame(nm, k) || inv4Frame('look', k); if (!F) return;
+    const img = F.big, t = (performance.now() - I.t0) / 1000, br = Math.sin(t * 1.6) * .005, sw = Math.sin(t * .7) * .6;
+    // breathing: the shoulders rise a hair; a slow sway. The figure turns about its own axis, its feet where they were
+    const L = I.L, w = img.width / dpr, h = img.height / dpr, ox = L.ax - F.W / 2 * img.sc;
+    x.setTransform(dpr, 0, 0, dpr * (1 + br), (ox + sw) * dpr, L.oy * dpr - h * br * dpr * .5);
     x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, w, h);
+    // turned all the way round, the figure eases back to facing you when left alone a while
+    if (I.turned && performance.now() - (I.moved || 0) > 9000 && !document.querySelector('#inv4drag.drag')) { const d = Math.atan2(Math.sin(I.yaw0 - I.yaw), Math.cos(I.yaw0 - I.yaw)); if (Math.abs(d) < .02) { I.yaw = I.yaw0; I.turned = false; } else I.yaw += d * .04; }
   }
   const INV4_ACTS = { tap: [['reach', .1], ['tap', .18], ['reach', .12]], raise: [['reach', .08], ['raise', .45], ['reach', .12]] };
   function inv4Act(kind) { const I = INV4; if (!I || I.closing) return; I.act = { seq: INV4_ACTS[kind] || INV4_ACTS.tap, t0: performance.now() }; }
@@ -26537,7 +26571,7 @@ o=]#########=>
     document.body.classList.add('inv4closing'); setTimeout(inv4Done, 300);
   }
   function inv4Done() {
-    const I = INV4, f = I && I.fin; INV4 = null; document.body.classList.remove('inv4on', 'inv4closing'); ov.classList.remove('inv4', 'inv4out');
+    const I = INV4, f = I && I.fin; INV4 = null; document.body.classList.remove('inv4on', 'inv4closing'); ov.classList.remove('inv4', 'inv4out', 'inv4open');
     const hc = document.getElementById('inv4hero'); if (hc) { hc.classList.remove('in', 'out'); const x = hc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, hc.width, hc.height); }
     if (f) f();
   }
@@ -29585,7 +29619,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v741';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v742';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -29905,7 +29939,7 @@ o=]#########=>
   CAMP_ORDER.forEach((k, n) => { const a = -Math.PI / 2 + n * TAU / CAMP_ORDER.length, D = CAMP_FIG[k]; D.at = [Math.cos(a) * CAMP_R, Math.sin(a) * CAMP_R]; D.ang = a;
     D.rho = Math.atan2(-D.at[1], -D.at[0]) - Math.PI / 2;   // how far it turns from the old facing (toward the old camera, +y)
     // seen from the wide camera (far off to the south, +y): 0 facing it, + turned toward its right
-    const fa = Math.atan2(-D.at[1], -D.at[0]), ca = Math.PI / 2; let y = ca - fa; y = Math.atan2(Math.sin(y), Math.cos(y)); D.yaw = y; });
+    const fa = Math.atan2(-D.at[1], -D.at[0]), ca = Math.PI / 2; let y = ca - fa; y = Math.atan2(Math.sin(y), Math.cos(y)); D.yaw = Math.max(-.4, Math.min(.4, y * .3)); });   // (v742) facing the camera, a little turned to the fire
   const campRot = (k, o) => { const r = CAMP_FIG[k].rho, c = Math.cos(r), s0 = Math.sin(r); return [o[0] * c - o[1] * s0, o[0] * s0 + o[1] * c]; };
   const campOff = (k, x, y) => { const D0 = CAMP_AT0[k], o = campRot(k, [x - D0[0], y - D0[1]]); return [CAMP_FIG[k].at[0] + o[0], CAMP_FIG[k].at[1] + o[1]]; };   // a point near its old seat, carried to its new one
   if (CAMP_FIG.paladin.take) CAMP_FIG.paladin.take.at = campRot('paladin', CAMP_FIG.paladin.take.at);
@@ -29941,7 +29975,7 @@ o=]#########=>
     const D = { ...CAMP_FIG[F.cls], ...(CAMP_FIG_SUB[F.sub] || {}) }, { S, base } = campStrike(F), plan = {}, pre = `cp_${F.cls}_${F.gen}_`, sit0 = D.sit || [0, 0];
     const st = campRaw(base), so = { yaw: D.syaw, sit: [0, 0] }, bare = !!D.bare;
     const rest = campRaw(D.rest), ro = { turn: D.turn || 0, nod: D.nod || 0, yaw: D.yaw, sit: sit0 };
-    const NR = D.lie ? 4 : COARSE || WEBKIT ? 8 : 16;   // (v616) more steps to its idling, and two slow breaths through each round of it
+    const NR = D.lie ? 4 : COARSE || WEBKIT ? 8 : 10;   // (v742) 16 -> 10   // (v616) more steps to its idling, and two slow breaths through each round of it
     campFrames([[0, rest, ro], ...D.k.map(([t, q, o]) => [t, campRaw({ ...D.rest, ...q }), { ...ro, ...o }]), [1, rest, ro]], NR, true).forEach((fr, n) => { const b = Math.sin(n / NR * TAU * 2); fr.pose = campBreath(fr.pose, b * .022); fr.nod = (fr.nod || 0) + b * .04; plan[pre + 'r' + n] = { ...fr, lie: D.lie, bare, pri: n ? 1.2 : .1 }; });
     // getting up: from how it rests to its stance
     const from = D.up ? [campRaw(D.up.pose), { yaw: D.up.yaw, nod: D.up.nod, sit: D.up.sit }] : [rest, ro];
@@ -29952,18 +29986,18 @@ o=]#########=>
       campFrames([[0, reach, { ...rt, sit: sit0 }], [1, st, so]], 5, false).slice(0, 4).forEach((fr, n) => { plan[pre + 'u' + (n + 2)] = { ...fr, pri: .2 }; });
       F.NU = 6; F.upT = 1.6;
     } else { campFrames([[0, from[0], from[1]], [1, st, so]], D.up ? 6 : 7, false).slice(D.up ? 0 : 1, D.up ? 5 : 6).forEach((fr, n) => { plan[pre + 'u' + n] = { ...fr, pri: .5 }; }); F.NU = 5; F.upT = .6; }   // (v637) getting up is made for everyone before their idling
-    const NA = COARSE || WEBKIT ? 12 : 16;   // (v624) more frames to every move, and to the idles below: smoother
+    const NA = 12;   // (v742)   // (v624) more frames to every move, and to the idles below: smoother
     campFrames([[0, st, so], ...S.k.map(([t, q, tu]) => [t, campRaw({ ...base, ...q }), typeof tu === 'object' ? { ...so, turn: tu.turn || 0, yaw: so.yaw + (tu.dy || 0) } : { ...so, turn: tu || 0 }]), [1, st, so]], NA, false).forEach((fr, n) => { plan[pre + 'a' + n] = { ...fr, pri: n <= Math.ceil(NA * .3) ? .6 + n * .001 : 1.8 }; });   // (v639) the start of its move is made behind the fog, with its getting up
     if (false) { const yw = (o, t) => ({ ...o, yaw: (o.yaw || 0) + t * TAU });   // (v707) the flourish (v735: gone) when it is chosen: its move, whirled once round
       campFrames([[0, st, so], ...S.k.map(([t, q, tu]) => [t, campRaw({ ...base, ...q }), yw(typeof tu === 'object' ? { ...so, turn: tu.turn || 0, yaw: so.yaw + (tu.dy || 0) } : { ...so, turn: tu || 0 }, t)]), [1, st, yw(so, 1)]], NA, false).forEach((fr, n) => { plan[pre + 'f' + n] = { ...fr, pri: 1.6 + n * .001 }; }); }
     // (v616) once it has shown its move it does not stand frozen: it breathes, shifts its weight, looks one way and the other
-    const NI = COARSE || WEBKIT ? 6 : 10, sw = (dy, o) => [campBreath(st, dy), { ...so, ...o, yaw: so.yaw + (o.yaw || 0) }];
+    const NI = COARSE || WEBKIT ? 6 : 8, sw = (dy, o) => [campBreath(st, dy), { ...so, ...o, yaw: so.yaw + (o.yaw || 0) }];
     campFrames([[0, st, so], [.25, ...sw(.03, { turn: .22, nod: -.04, yaw: .07 })], [.5, ...sw(.004, { turn: .04 })], [.75, ...sw(.028, { turn: -.24, nod: .05, yaw: -.07 })], [1, st, so]], NI, true).forEach((fr, n) => { plan[pre + 'i' + n] = { ...fr, pri: 2.2 }; });
     F.NI = NI; F.IF = [...Array(NI).keys()].map(n => plan[pre + 'i' + n]);   // (v638) its idling, kept to be made again from every side
     F.pre = pre; F.NR = NR; F.NA = NA; F.dur = S.d; F.nova = S.nova; return plan;
   }
   // (v684) the kept frames of the figures at the fire
-  const CAMPC = { db: null, opening: null, got: new Map(), pend: new Set(), VER: 'c684' };
+  const CAMPC = { db: null, opening: null, got: new Map(), pend: new Set(), VER: 'c742' };
   function campDb() { if (WEBKIT) return CAMPC.opening || (CAMPC.opening = Promise.resolve(null)); /* (v727) Safari: no IndexedDB */ if (CAMPC.opening) return CAMPC.opening; CAMPC.opening = new Promise(res => { setTimeout(() => res(null), 2500); try { const r = indexedDB.open('glyphcrawl-bake', 1); r.onupgradeneeded = () => { try { r.result.createObjectStore('camp'); } catch (e) { } }; r.onsuccess = () => { CAMPC.db = r.result; res(CAMPC.db); }; r.onerror = () => res(null); r.onblocked = () => res(null); } catch (e) { res(null); } }); return CAMPC.opening; }
   const campKey = (F, key) => { const g = F.p.gear || {}, gs = Object.keys(g).sort().map(k => k + ':' + (g[k] && (g[k].name || g[k].family || g[k].kind) || '')).join(','); return [CAMPC.VER, F.cls, F.sub, F.race, F.sex, key.slice(F.pre.length), gs].join('|'); };
   function campPack(d) { const q = a => { const o = new Uint8Array(a.length); for (let i = 0; i < a.length; i++) o[i] = a[i] < 0 ? 0 : a[i] > 255 ? 255 : a[i] + .5; return o; }, A = new Uint8Array(d.A.length); for (let i = 0; i < A.length; i++) A[i] = Math.round(Math.max(0, Math.min(1, d.A[i])) * 255);
@@ -30092,7 +30126,7 @@ o=]#########=>
     L.fireL = { x: fx, y: fy, r: 1, g: .6, b: .3, i: 3.4, k: .07, flick: true }; L.statics.push(L.fireL, { x: fx, y: fy - 1, r: .5, g: .62, b: .95, i: .6, k: .03 });
     { const lg = campOff('magus', 1.2, -1.1), mt = campOff('assassin', -.86, .76), pt = campOff('alchemist', 1.08, 1.04);   // (v735) each seat with its owner
       push('prop', 'campLog', fx + lg[0], fy + lg[1], { r: .2, rot: .55 + CAMP_FIG.magus.rho }); push('prop', 'campMat', fx + mt[0], fy + mt[1], { r: .2, rot: .4 + CAMP_FIG.assassin.rho }); push('prop', 'campRoll', fx + 3.7, fy + 1.9, { r: .2, rot: 1.25 }); L.campPot = push('prop', 'campPot', fx + pt[0], fy + pt[1], { r: .12 }); }   // (v623) the Alchemist's pot, where he stirs
-    push('prop', 'tent', fx + 5.3, fy - 1.6, { r: .7 });
+    push('prop', 'tent', fx + 5.3, fy - 1.6, { r: .7, dimK: .5 });   // (v742) dim: it was the brightest thing in the clearing
     for (let k = 0; k < 46; k++) { const an = h2(k, 31) * TAU, r = 1.4 + h2(k, 33) * 7.5, x = fx + Math.cos(an) * r, y = fy + Math.sin(an) * r; if (map[Math.floor(y) * W + Math.floor(x)] || (y > fy + 1.6 && Math.abs(x - fx) < 2.2 + (y - fy) * .3) || Math.hypot(x - fx, y - fy) < 3.2) continue; push('deco', pick(['fern', 'grass', 'grass', 'rubble', 'grass', 'bones']), x, y, { rot: h2(k, 35) * 7 }); }
     G = Object.assign(L, { depth: 1, stairs: { x: 1, y: 1 }, tavern: false, cut: true, camp: true, sky: true, rot: .3, theme: 'swamp', curRoom: -1, pLight: 0, sprAmb: .55, amb: [.52, .52, .7], fogK: .035, fogB: .06, fogCol: [26, 30, 42] });
     TGC = L.tgc; CUR_DEEPT = L.deepT; G.boxGroups = null; G.wind = true;
@@ -30281,7 +30315,7 @@ o=]#########=>
     } else if (F.cls === 'druid') {
       if (p > .12 && !F.beast) campOnce(F, 'beast', () => { const type = { wolf: 'awolf', hawk: 'ahawk', dragon: 'adrake' }[F.sub] || 'awolf'; ensureBeast(type);
         const sc = CAMP.selCam || { x: x, y: y + 2 }, dl = Math.hypot(sc.x - x, sc.y - y) || 1, tx = (sc.x - x) / dl, ty = (sc.y - y) / dl;   // (v527) toward the camera and to its left
-        const b = { id: entId++, kind: 'ally', type, art: type, x: x + tx * .5 - ty * .42, y: y + ty * .5 + tx * .42, campI: CAMP_ORDER.indexOf('druid') + 1, life: 1e9, cdT: 0, face: Math.PI / 2, stage: 1, pow: 1, hp: 1, maxHp: 1, bname: 'beast', campBeast: true }; G.ents.push(b); F.beast = b;
+        const b = { id: entId++, kind: 'ally', type, art: type, x: x + tx * .5 - ty * .42, y: y + ty * .5 + tx * .42, campI: CAMP_ORDER.indexOf('druid') + 1, life: 1e9, cdT: 0, face: Math.atan2(ty, tx), stage: 1, pow: 1, hp: 1, maxHp: 1, bname: 'beast', campBeast: true }; G.ents.push(b); F.beast = b;
         for (let q = 0; q < 40; q++) { const a = q / 40 * TAU; campPart(b.x + Math.cos(a) * .6, b.y + Math.sin(a) * .6, .1 + Math.random() * .7, { vx: -Math.cos(a) * .9, vy: -Math.sin(a) * .9, vz: .6 + Math.random(), life: .9, col: q % 3 ? [150, 230, 140] : [200, 245, 255], glow: true, size: .03 }); }
         sfx(400, 1200, .5, 'sine', .04); sfx(180, 90, .6, 'sawtooth', .02); L.i = 2.4; });
       if (p > .4 && p < .56) { campOnce(F, 'hit', () => sfx(700, 240, .14, 'sawtooth', .02)); for (let q = 0; q < 3; q++) campPart(x + (Math.random() - .5) * .3, y + .7, z + .9 + Math.random() * .3, { vy: 1.8, life: .16, col: [235, 245, 225], glow: true, size: .02 }); }
@@ -30340,7 +30374,7 @@ o=]#########=>
   function campTick(dt) {
     const C = CAMP; if (!C) return; C.t += dt; const t = C.t;
     // the work of making them: more of the frame while the fog still hides the place
-    { const wait = C.sel && (C.figs[C.sel].mode === 'rise' || C.figs[C.sel].mode === 'atk' || C.figs[C.sel].mode === 'flo'), end = performance.now() + (C.scrollT && performance.now() - C.scrollT < 900 ? 2 : !C.ready ? (C.fogT > 0 ? 26 : 110) : wait ? (C.figs[C.sel].waitU && C.figs[C.sel].mode === 'rise' ? (COARSE ? 22 : 38) : COARSE ? 14 : 22) : C.spin ? 20 : COARSE ? 8 : 12); while (C.q.length && performance.now() < end) { const j = C.q.shift(); let r; try { r = j(end); } catch (err) { noteErr(err, 'camp job'); continue; } if (typeof r === 'function') { r.pri = -9; r.camp = j.camp; C.q.unshift(r); break; } } }
+    { const wait = C.sel && (C.figs[C.sel].mode === 'rise' || C.figs[C.sel].mode === 'atk' || C.figs[C.sel].mode === 'flo'), end = performance.now() + (C.scrollT && performance.now() - C.scrollT < 900 ? 2 : !C.ready ? (C.fogT > 0 ? 26 : 110) : wait ? (C.figs[C.sel].waitU && C.figs[C.sel].mode === 'rise' ? (COARSE ? 22 : 38) : COARSE ? 14 : 22) : C.spin ? 20 : C.sel && C.q.length && C.figs[C.sel] && C.q[0].camp === C.figs[C.sel].pre ? (COARSE ? 18 : 28) : COARSE ? 8 : 12); while (C.q.length && performance.now() < end) { const j = C.q.shift(); let r; try { r = j(end); } catch (err) { noteErr(err, 'camp job'); continue; } if (typeof r === 'function') { r.pri = -9; r.camp = j.camp; C.q.unshift(r); break; } } }
     if (!C.ready && Object.values(C.figs).every(F => SPR[F.pre + 'r0'])) C.ready = true;
     if (!C.ready && campFogAt && performance.now() - campFogAt > 12000) {   // (v729) the fog never waits more than 12 s
       const any = Object.values(C.figs).map(F => SPR[F.pre + 'r0']).find(Boolean) || SPR.mgR;
@@ -30364,8 +30398,9 @@ o=]#########=>
       else if (F.mode === 'rise' || F.mode === 'down') { const u = Math.max(0, Math.min(1, F.mt / (F.upT || .5))), k = Math.max(0, Math.min(F.NU - 1, Math.floor((F.mode === 'rise' ? u : 1 - u) * F.NU))); key = F.pre + 'u' + k;
         if (F.mode === 'rise') { let all = true; for (let i = 0; i < F.NU; i++) if (!SPR[F.pre + 'u' + i]) { all = false; break; } F.waitU = !all && F.mt < .05; if (F.waitU) { F.mt = Math.min(F.mt, 0); campHurry(F); const rk = F.pre + 'r' + Math.floor(((t / D.per + F.ph) % 1) * F.NR); key = SPR[rk] ? rk : F.pre + 'r0'; zo = Math.sin(t * 1.5 + F.ph * 9) * .004; } else if (F.mt <= 0 && D.take) key = F.pre + 'r0'; else if (!SPR[key]) { let i = k; while (i > 0 && !SPR[F.pre + 'u' + i]) i--; key = SPR[F.pre + 'u' + i] ? F.pre + 'u' + i : F.pre + 'r0'; campHurry(F); } }   // (v642) until its getting up is all made it goes on resting where it sits, then rises in one smooth go   // (v607) the pickup waits for the view to close in, and for each of its frames
         if (u >= 1) { if (F.mode === 'down') F.mode = 'rest'; else if (!F.atkNext) { F.mode = 'ready'; F.mt = .3; } else if (SPR[F.pre + 'a' + Math.min(F.NA - 1, Math.ceil(F.NA * .3))] || (F.atkHold = (F.atkHold || 0) + dt) > .35) { F.mode = 'atk'; F.mt = 0; F.said = {}; F.atkNext = false; } else campHurry(F); } }   // (v735) standing ready; the attack waits for Choose
-      else if (F.mode === 'atk') { if (!SPR[F.pre + 'a' + Math.min(F.NA - 1, Math.floor(Math.min(1, F.mt / F.dur) * F.NA))]) campHurry(F);   // (v626) the move starts once its first third is made and waits on any frame not made yet
-        const p = Math.min(1, F.mt / F.dur); { let i = Math.min(F.NA - 1, Math.floor(p * F.NA)); while (i > 0 && !SPR[F.pre + 'a' + i]) i--; key = F.pre + 'a' + i; } campFx(F, p, dt); if (p >= 1) { F.mode = 'ready'; F.mt = 0; } }
+      else if (F.mode === 'atk') { if (!SPR[F.pre + 'a' + Math.min(F.NA - 1, Math.floor(Math.min(1, F.mt / F.dur) * F.NA))]) { campHurry(F); if ((F.atkWait = (F.atkWait || 0) + dt) < 2.5) F.mt = Math.max(0, F.mt - dt); }   // (v742) held until the frame is made
+        if (F.mt < .06 && (F.atkWait || 0) < 2.5) { let n = 0; for (let i = 0; i < F.NA; i++) if (SPR[F.pre + 'a' + i]) n++; if (n < F.NA * .8) { F.atkWait = (F.atkWait || 0) + dt; F.mt = 0; } }   // (v742) and starts once most of it is made   // (v626) the move starts once its first third is made and waits on any frame not made yet
+        const p = Math.min(1, F.mt / F.dur); { let i = Math.min(F.NA - 1, Math.floor(p * F.NA)); while (i > 0 && !SPR[F.pre + 'a' + i]) i--; key = F.pre + 'a' + i; } campFx(F, p, dt); if (p >= 1) { F.mode = 'ready'; F.mt = 0; F.atkWait = 0; } }
       else if (F.mode === 'flo') { const NF = F.NA, d = (F.dur || 1) * 1.35; let i = Math.min(NF - 1, Math.floor(Math.min(1, F.mt / d) * NF)); if (!SPR[F.pre + 'f' + i]) campHurry(F); while (i > 0 && !SPR[F.pre + 'f' + i]) i--;   // (v707) the flourish
         if (!SPR[F.pre + 'f' + i]) F.mt = Math.min(F.mt, .02); key = SPR[F.pre + 'f' + i] ? F.pre + 'f' + i : F.pre + 'a0'; campFx(F, Math.min(1, F.mt / d), dt); if (F.mt >= d) { F.mode = 'ready'; F.mt = 0; } }
       else { key = F.NI && F.mt > .3 ? F.pre + 'i' + Math.floor((((F.mt - .3) / 4.6) % 1) * F.NI) : F.pre + 'a0'; if (!SPR[key] && SPR[F.pre + 'a0']) key = F.pre + 'a0'; /* (v708) its stance while the idling is still being made */ zo = Math.sin(t * 1.7) * .005; if (F.shot) campFx(F, 1, dt); }   // (v616) its idling while it stands ready
@@ -30502,6 +30537,7 @@ o=]#########=>
     C.sel = cls; C.step = cls && C.step !== 'browse' ? 'pick' : 'browse'; C.hover = null;
     if (cls && (C.figs[cls].fadeV ?? 1) < .5) { const F = C.figs[cls]; F.mode = 'ready'; F.mt = .3; F.shadeV = 1; F.fadeV = 0; F.spawnT = 0; F.atkNext = false; F.holdT = 0; F.atkHold = 0; F.pop = 1; campHurry(F); choice.cls = cls; choice.sub = F.sub; sfx(260, 520, .4, 'sine', .025); sfx(90, 140, .5, 'triangle', .012); }   // (v735) out of sight: it rises from shadow, standing
     else if (cls) { const F = C.figs[cls]; F.mode = 'rise'; F.mt = F.D.take ? -.7 : 0; F.atkNext = false; F.holdT = 0; F.atkHold = 0; F.pop = 1; campHurry(F); choice.cls = cls; choice.sub = F.sub; sfx(420, 620, .16, 'triangle', .03); sfx(140, 90, .4, 'sine', .02); }
+    if (cls) { const n0 = CAMP_ORDER.indexOf(cls); for (const d of [1, -1]) { const N = C.figs[CAMP_ORDER[(n0 + d + CAMP_ORDER.length) % CAMP_ORDER.length]]; if (N && N.prepped !== N.pre) { N.prepped = N.pre; for (const j of C.q) if (j.camp === N.pre && !j.rest && !j.hurried && !j.prep) { j.pri -= 1.5; j.prep = true; } } } C.q.sort((a, b) => a.pri - b.pri); }   // (v742)
     campScroll();
   }
   function campRedo(F, again) {   // its path, its people or its body changed: it is made again, and shows its move again if asked
@@ -30509,7 +30545,8 @@ o=]#########=>
     campBody(F); campQueue(F, true); F.oldPre = old; F.morph = .7; F.swapAt = performance.now();
     if (!again && F.mode !== 'rest' && F.mode !== 'down') {   // (v708) standing there, it is changed in its stance: that frame first, then its idling; getting up and the rest after
       const P0 = F.pre; for (const j of CAMP.q) if (j.camp === P0 && j.key) { const m = /([a-z])(\d+)$/.exec(j.key.slice(P0.length)) || []; j.pri = j.key === P0 + 'a0' ? -12 : m[1] === 'i' ? -11 + +m[2] * .01 : j.pri + 2; }
-      CAMP.q.sort((a, b) => a.pri - b.pri); F.swapAt = performance.now() - 450; }
+      CAMP.q.sort((a, b) => a.pri - b.pri); F.swapAt = performance.now() - 450;
+      for (const nm of ['a0', 'i0']) { const ja = CAMP.q.find(j => j.key === P0 + nm); if (!ja) continue; CAMP.q.splice(CAMP.q.indexOf(ja), 1); CAMPC.pend.delete(campKey(F, P0 + nm)); try { let r = ja(Infinity); let n = 0; while (typeof r === 'function' && n++ < 4) r = r(Infinity); } catch (e) { noteErr(e, 'camp redo'); } } }   // (v742) at once
     if (F.beast && again) { const b = F.beast; F.beast = null; G.ents = G.ents.filter(e => e !== b); }
     if (again) { F.mode = 'rise'; F.mt = F.upT || .5; F.shot = null; }
     sfx(600, 900, .25, 'sine', .02);
@@ -39285,6 +39322,7 @@ o=]#########=>
               if (k <= 0) { if (w.d > 0 && v > w.v && v < w.v + w.d && Math.abs(us - w.u) < w.r * (.25 + .3 * h2(q, (us * 90) | 0))) k = .7 * (1 - (v - w.v) / w.d); else continue; }
               k = k > .5 ? .9 : k * 1.8; SR += (w.c[0] - SR) * k; SG += (w.c[1] - SG) * k; SB += (w.c[2] - SB) * k; } }
           if (castK && v < .7) { const ck = castK * .45 * (1 - v / .7); SR += (castC[0] - SR) * ck; SG += (castC[1] - SG) * ck; SB += (castC[2] - SB) * ck; SD = Math.min(1, SD * (1 + ck * .6)); }
+          if (e.dimK) { SR *= e.dimK; SG *= e.dimK; SB *= e.dimK; SD *= .55 + .45 * e.dimK; }   // (v742) a thing kept in the dark
           if (e.campShade > .002) { const k = e.campShade, rim = k * (u0 < .08 || u0 > .92 || v < .04 ? .35 : 0); SR += (14 + 60 * rim - SR) * k; SG += (10 + 40 * rim - SG) * k; SB += (24 + 90 * rim - SB) * k; SD *= 1 - .62 * k; }   // (v735) a shadow, faintly rimmed
           if (SE) { put(i, SD, SR, SG, SB); continue; }
           if (aura && !frozen && !stunned) {
