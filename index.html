@@ -1264,6 +1264,87 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v741) the Warcraft look: carved bronze frames with riveted corners round dark stone, bevelled plates, sunk sockets.
+     Every game window (the character menu and its pages, dialogue, shops, loot, pause) and the action bar share it. */
+  .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .panel, .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .card, .dlgbox, .ab-slots, .wc3f, .inv4 .pm-head {
+    border: 12px solid transparent !important; border-image: var(--wc3-fr) 18 / 18px / 0 stretch !important; border-radius: 0 !important;
+    background: radial-gradient(ellipse at 50% 0%, rgba(255,214,150,.06), transparent 60%), linear-gradient(rgba(0,0,0,.08), rgba(0,0,0,.32)), var(--wc3-st) repeat, #19130d !important; background-size: auto, auto, 80px 80px, auto !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,.62), 0 0 0 1px rgba(0,0,0,.55) !important; image-rendering: pixelated; }
+  .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .panel::before, .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .panel::after,
+  .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .card::before, .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .card::after, .dlgbox::before, .dlgbox::after { display: none !important; }
+  .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .panel { padding: 8px 12px 10px; }
+  .ab-slots { padding: 2px 4px !important; }
+  /* the title of a window: an engraved strip, gold letters */
+  .pm-mode .panel .ph, .overlay .card h2 { font-family: var(--label); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #f0cf86; text-shadow: 0 1px 0 #000, 0 0 8px rgba(240,184,96,.35);
+    margin: -2px -6px 9px; padding: 5px 9px 6px; border: 0; background: linear-gradient(#2c2014, #170f08); box-shadow: inset 0 1px 0 rgba(255,220,150,.14), inset 0 -1px 0 #000, 0 1px 0 rgba(214,170,96,.35); }
+  .pm-mode .panel .ph::before { content: '◆'; color: #c9a45c; font-size: 9px; margin-right: 2px; }
+  .pm-mode .panel .ph span { text-transform: none; letter-spacing: .04em; font-family: var(--ui); color: #a8957a; text-shadow: none; }
+  /* buttons and tabs: bevelled plates, gold letters; lit gold when chosen */
+  .pm-mode .btn, .dlg .btn, .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .card .btn, .pm-tabs button, .dopt {
+    border: 4px solid transparent !important; border-image: var(--wc3-btn) 6 / 6px / 0 stretch !important; border-radius: 0 !important;
+    background: linear-gradient(#3a2a18, #20160c 55%, #140d07) !important; color: #f0d28c !important; text-shadow: 0 1px 0 #000, 0 0 6px rgba(0,0,0,.6) !important; box-shadow: 0 2px 6px rgba(0,0,0,.5) !important; filter: none; }
+  .pm-mode .btn:hover, .dlg .btn:hover, .overlay .card .btn:hover, .pm-tabs button:hover, .dopt:hover, .dopt.vhover { border-image-source: var(--wc3-btnh) !important; color: #fff0c8 !important; background: linear-gradient(#4a3620, #2a1c0f 55%, #180f08) !important; }
+  .pm-mode .btn:not(.ghost):not(.danger), .pm-tabs button[aria-selected="true"], .dopt.hi, .pm-mode .seg button.on, .pm-mode .seg button[aria-pressed="true"] {
+    border-image-source: var(--wc3-btns) !important; color: #fff1c4 !important; background: linear-gradient(#6a4a22, #3c2810 55%, #24170a) !important; box-shadow: 0 0 12px rgba(240,184,96,.28), 0 2px 6px rgba(0,0,0,.5) !important; }
+  .pm-mode .btn.danger { color: #ffd2c4 !important; background: linear-gradient(#5a1e14, #36100a) !important; }
+  .pm-mode .btn:active, .pm-tabs button:active, .dopt:active { transform: translateY(1px); }
+  .pm-mode .btn:disabled, .dopt:disabled { filter: grayscale(.7) brightness(.6); }
+  .pm-tabs { border-bottom: 0 !important; gap: 3px !important; }
+  .pm-tabs button { padding: 5px 12px 4px !important; font-size: 13.5px !important; }
+  /* slots: sockets sunk into the stone */
+  .pm-mode .tile, .pm-mode .eq, .pm-mode .node, .pm-mode .crow, .dshop .srow3 {
+    border: 4px solid transparent !important; border-image: var(--wc3-slot) 6 / 6px / 0 stretch !important; border-radius: 0 !important;
+    background: radial-gradient(ellipse at 50% 30%, rgba(255,220,160,.05), transparent 70%), #0e0a06 !important; }
+  .pm-mode .tile { box-shadow: inset 0 -2px 0 var(--rc) !important; } .pm-mode .tile.empty { box-shadow: none !important; background: rgba(8,6,4,.7) !important; }
+  .pm-mode .eq { box-shadow: inset 3px 0 0 var(--rc) !important; }
+  .pm-mode .eq.sel, .pm-mode .tile.sel { outline: 0 !important; border-image-source: var(--wc3-btns) !important; background: radial-gradient(ellipse at 50% 30%, rgba(255,214,140,.16), transparent 75%), #1c140b !important; }
+  .pm-mode .eq:not(:disabled):hover, .pm-mode .tile:not(.empty):hover { border-image-source: var(--wc3-btnh) !important; }
+  /* dialogue: the window, a name plate and the answers as plates */
+  .dlgbox { padding: 6px 18px 8px !important; }
+  .dlg-who { display: inline-block; margin: -2px 0 2px -6px; padding: 3px 12px 4px; background: linear-gradient(#2c2014, #170f08) !important; -webkit-background-clip: border-box !important; background-clip: border-box !important; color: #f4d48e !important; -webkit-text-fill-color: #f4d48e; filter: none !important; text-shadow: 0 1px 0 #000, 0 0 10px rgba(240,184,96,.4); box-shadow: inset 0 1px 0 rgba(255,220,150,.14), 0 1px 0 rgba(214,170,96,.35); }
+  .dlg-opts { border-top: 0 !important; gap: 4px 10px !important; }
+  .dopt { padding: 4px 10px !important; }
+  .dopt kbd { border-color: #6b4c24 !important; background: #0a0704 !important; color: #f0d28c !important; }
+  .dopt.hi::after { color: #ffe7a8; }
+  body.phone .dlgbox { padding: 4px 12px 6px !important; } body.phone .overlay:not(.menu-mode):not(.create-mode):not(.camp-mode) .panel, body.phone .dlgbox, body.phone .ab-slots { border-width: 8px !important; border-image-width: 12px !important; }
+  body.phone .pm-mode .btn, body.phone .pm-tabs button, body.phone .dopt { border-width: 3px !important; border-image-width: 5px !important; }
+
+  /* (v741) the bag over your shoulder */
+  #inv4hero, #inv4bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; display: none; }
+  body.inv4on #inv4hero, body.inv4on #inv4bg { display: block; }
+  #inv4bg { background: radial-gradient(ellipse 62% 80% at 70% 46%, rgba(255,190,110,.13), transparent 70%), radial-gradient(ellipse 50% 90% at 14% 70%, rgba(0,0,0,.5), transparent 75%),
+    linear-gradient(90deg, rgba(4,3,2,.3), rgba(4,3,2,0) 40%), linear-gradient(#000 0 4.5%, transparent 4.5% 95.5%, #000 95.5%); opacity: 0; transition: opacity .45s ease; }
+  body.inv4on:not(.inv4closing) #inv4bg { opacity: 1; }
+  #cv { transition: filter .5s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  body.inv4on:not(.inv4closing) #cv { filter: brightness(.4) saturate(.7) contrast(1.05); transform: scale(1.05); }
+  #inv4hero { opacity: 0; transform: translate(-9%, 7%); }
+  #inv4hero.in { opacity: 1; transform: none; transition: opacity .4s ease, transform .6s cubic-bezier(.2,.8,.2,1); }
+  #inv4hero.out { opacity: 0; transform: translate(-6%, 4%); transition: opacity .25s ease, transform .3s ease-in; }
+  body.inv4on #vhud, body.inv4on .ab-bar, body.inv4on .prompt, body.inv4on .pickup, body.inv4on #banner, body.inv4on #notice { visibility: hidden; }
+  .overlay.pm-mode.inv4 { display: block; padding: 0; overflow: hidden; background: none !important; }
+  .overlay.inv4 .pm { position: absolute; left: 37%; right: 2.2%; top: 5.5%; bottom: 5.5%; width: auto; max-width: none; height: auto; display: flex; flex-direction: column; gap: 8px; animation: inv4in .5s .08s cubic-bezier(.2,.8,.2,1) both; }
+  .inv4 .pm-head { display: flex; align-items: center; gap: 12px; flex-wrap: nowrap; padding: 3px 12px !important; }
+  .inv4 .pm-head h2 { font-size: 28px !important; line-height: 1.1; } .inv4 .pm-head .pm-sub { font-size: 13px; color: #c4b294; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .inv4 .pm-head .pm-gold { margin-left: auto; }
+  .inv4 .pm-grid { display: block; flex: 1; min-height: 0; }
+  .inv4 .pm-grid > .journal { display: none !important; }
+  .inv4 .pm-main { height: 100%; min-height: 0; overflow: hidden; }
+  .inv4 .pm-main > * { height: auto !important; max-height: 100%; } .inv4 .pm-main > :not(.mapp) { align-content: start; align-items: start; } .inv4 .pm-main > .mapp { height: 100% !important; align-items: stretch; }
+  .inv4 #doll { display: none; } .inv4 .inv { grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: start; }
+  .overlay.inv4 .eqwrap { grid-template-columns: minmax(0, 1fr) !important; grid-template-rows: auto !important; align-items: start !important; }
+  .overlay.inv4 .dollbox { order: 2; height: auto !important; grid-template-rows: auto !important; justify-items: start !important; align-content: start; } .overlay.inv4 .dollbox .sexseg { margin: 2px 0 0; }
+  .inv4.inv4out .pm { opacity: 0; translate: 26px 0; transition: opacity .22s, translate .28s; }
+  @keyframes inv4in { from { opacity: 0; translate: 30px 0; } to { opacity: 1; translate: 0 0; } }
+  body.phone .overlay.inv4 .pm { left: 34%; right: 1%; top: 2%; bottom: 2%; display: flex; flex-direction: column; gap: 4px; height: auto; grid-template-columns: none; }
+  body.phone .inv4 .pm-head h2 { font-size: 18px !important; } body.phone .inv4 .pm-head { padding: 0 8px !important; gap: 8px; }
+  body.phone .inv4 .pm-tabs { justify-content: flex-start; align-self: stretch; }
+  body.phone .overlay.inv4 .inv { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); height: auto; }
+  body.phone .overlay.inv4 .dollbox .sexseg { position: static; margin: 4px 0 0; } body.phone .overlay.inv4 .dollbox { height: auto; }
+  body.phone .overlay.inv4 .bag { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 3px; } body.phone .overlay.inv4 .tile { aspect-ratio: 1.25; border-width: 3px !important; border-image-width: 5px !important; }
+  body.phone .overlay.inv4 .eq { border-width: 3px !important; border-image-width: 5px !important; padding: 3px 6px; }
+  body.phone #inv4bg { background: radial-gradient(ellipse 62% 80% at 70% 46%, rgba(255,190,110,.13), transparent 70%), radial-gradient(ellipse 50% 90% at 14% 70%, rgba(0,0,0,.5), transparent 75%); }
+  @media (prefers-reduced-motion: reduce) { #inv4hero.in, #inv4hero.out, .inv4 .pm, #cv { transition: none; animation: none; } }
+
   body.phone .inv3 .pm { width: 66%; top: 6px; bottom: 6px; gap: 6px; } body.phone .inv3.hero-l .pm { right: 8px; } body.phone .inv3.hero-r .pm { left: 8px; }
   body.phone .inv3 .pm-grid > .journal { display: none; } body.phone .inv3 .panel { padding: 10px 11px; } body.phone .inv3 .inv { grid-template-columns: 1fr 1fr; }
   /* the cards in the room: the flat page is laid out unseen, and each panel is moved onto its own card, pinned in place */
@@ -2239,7 +2320,7 @@
     const search = (fits, set) => { if (fits(1)) return; let lo = FIT_MIN, hi = 1; if (!fits(lo)) { set(lo); return; }
       for (let i = 0; i < 6; i++) { const m = (lo + hi) / 2; if (fits(m)) lo = m; else hi = m; } set(lo); };
     const setZ = (e, z) => { e.style.zoom = z === 1 ? '' : z; };
-    if (el.classList.contains('inv3')) setZ(el, 1); else search(z => { setZ(el, z); return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1; }, z => setZ(el, z));
+    if (el.classList.contains('inv3') || el.classList.contains('inv4')) setZ(el, 1); else search(z => { setZ(el, z); return el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1; }, z => setZ(el, z));
     // 2) a column with a fixed height (the character menu's, on a phone) keeps its height and draws what it holds smaller
     for (const p of el.querySelectorAll(FIT_INNER)) {
       if (!p.offsetParent || p.clientHeight < 20) continue;
@@ -17954,9 +18035,9 @@ o=]#########=>
   function openPlayerMenu(tab) {
     if (state !== 'play' && state !== 'player') return;
     if (tab) pmTab = tab;
-    if (state === 'play') { setState('player'); menuUnlock(); pmMulti = false; pmPick = new Set(); dollShownTab = null; if (stNorm(P)) recalc(P); try { inv3Open(); } catch (e) { console.error(e); INV3 = null; } }
-    if (INV3 && INV3.closing) return;
-    ov.className = 'overlay pm-mode' + (INV3 ? ' inv3 hero-' + (INV3.C.s > 0 ? 'l' : 'r') : ''); ov.hidden = false;   // (v724)
+    if (state === 'play') { setState('player'); menuUnlock(); pmMulti = false; pmPick = new Set(); dollShownTab = null; if (stNorm(P)) recalc(P); try { inv4Open(); } catch (e) { console.error(e); if (INV4) inv4Done(); } }
+    if (INV4 && INV4.closing) return;
+    ov.className = 'overlay pm-mode' + (INV4 ? ' inv4' : ''); ov.hidden = false;   // (v741)
     renderPlayerMenu();
   }
   // on a phone, a finger dragged over a menu scrolls it ourselves: held upright the whole game is turned, so the drag is turned too
@@ -17967,7 +18048,7 @@ o=]#########=>
       const rot = document.body.classList.contains('rot'), d = rot ? -dx : dy;   // turned a quarter: the content's down is the screen's left
       if (Math.abs(d) > 0) { sc.scrollTop -= d; moved = true; e.preventDefault(); } }, { passive: false });
     document.addEventListener('touchend', () => { sc = null; }, { passive: true }); }
-  function closePlayerMenu() { if (state !== 'player') return; if (INV3) { if (!INV3.closing) inv3Close(closePlayerMenu0); return; } closePlayerMenu0(); }   // (v724) the camera comes back first
+  function closePlayerMenu() { if (state !== 'player') return; if (INV4) { inv4Close(closePlayerMenu0); return; } closePlayerMenu0(); }   // (v741) the shot ends first   // (v724) the camera comes back first
   function closePlayerMenu0() { if (state !== 'player') return; if (stDraw(P)) { recalc(P); applyLoadout(); } MAPV.shown = false; ov.hidden = true; pmMsg = ''; setState('play'); lock(); hud(); }
   const rc = r => RARITY[r].col;
   function statLines(it) {
@@ -18873,7 +18954,7 @@ o=]#########=>
   }
   const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  let POSE_OVR = null, HEAD_NOD = 0, HEAD_TURN = 0, BAKE_TALL = 0, BODY_LEAN = 0;   // a cutscene can hand the doll a pose of its own (a swing, a cast, a claw)
+  let POSE_OVR = null, HEAD_NOD = 0, HEAD_TURN = 0, BAKE_TALL = 0, BODY_LEAN = 0, BAKE_RES = 1, BAKE_SQ = false;   // (v741) BAKE_RES/BAKE_SQ: a finer bake with square pixels   // a cutscene can hand the doll a pose of its own (a swing, a cast, a claw)
   function dollPose(p, t) {
     if (POSE_OVR) return POSE_OVR;
     let Q = DOLL_POSE[p.cls === 'magus' ? 'staff' : ({ skirm: 'wolf', long: 'wolf', bolt: 'dragon', shade: 'twin', night: 'twin', phantom: 'twin', oath: 'dragon', cantor: 'staff', warden: 'dragon', apoth: 'twin', venom: 'twin', trans: 'twin' })[p.sub] || p.sub] || DOLL_POSE.one;
@@ -19005,8 +19086,8 @@ o=]#########=>
       const bell = withB((x, y, z) => Math.max(O(x, y, z), (x - W2[0]) * dv[0] + (y - W2[1]) * dv[1] + (z - W2[2]) * dv[2], -I(x, y, z)), O.b);
       add(blend([limb(sx, 'u', .016), bell], .02), m); };
     // a cloak or mantle hung behind: a curved shell over the shoulders and down the back, open at the front
-    const cape = (m, y1, w0 = .29, w1 = .36) => add(withB((x, y, z) => { const k = clampv((1.44 - y) / (1.44 - y1), 0, 1), r = w0 + (w1 - w0) * k;
-      return Math.max(Math.abs(Math.hypot(x, z * 1.55) - r) - .008, z - .03 + (1 - k) * .0, y - 1.46, y1 - y) * .8; }, [0, (1.46 + y1) / 2, -.05, (1.46 - y1) / 2 + w1]), m);
+    const cape = (m, y1, w0 = .29, w1 = .36) => add(withB((x, y, z) => { const k = clampv((1.44 - y) / (1.44 - y1), 0, 1), an = Math.atan2(x, -z), r = w0 + (w1 - w0) * k + (.004 + .016 * k) * Math.sin(an * 9 + k * 1.3);   // (v741) folds
+      return Math.max(Math.abs(Math.hypot(x, z * 1.55) - r) - .008, z - .03 + (1 - k) * .0, y - 1.46 + x * x * 1.6, y1 - y + .022 * Math.sin(x * 17 + 1) * k) * .75; }, [0, (1.46 + y1) / 2, -.05, (1.46 - y1) / 2 + w1]), m);
     // a pauldron: a dome over the deltoid, its rim cut on a slant down the arm, and two lames below it
     const pauld = (sx, k, m) => { const D = sdEll(sx * .218, 1.43, 0, .09 * k, .074 * k, .094 * k); add(withB((x, y, z) => Math.max(D(x, y, z), 1.335 - y - (sx * x - .2) * .45), D.b), m);
       for (let q = 1; q <= 2; q++) add(below(sdEll(sx * (.226 + q * .008), 1.418 - q * .044, 0, (.084 - q * .007) * k, .032 * k, (.088 - q * .007) * k), 1.4 - q * .044), m); };
@@ -20097,7 +20178,7 @@ o=]#########=>
     // a torch held up or out, or a second sabre, reaches past the usual frame: give those figures room so nothing is cut off
     const hero = typeof P !== 'undefined' && P && p.name === P.name && !p.royal, offT = hero && p.gear && p.gear.offhand && p.gear.offhand.family === 'torch';   // the hero only: guards' torches keep their own frames
     if (offT || (hero && p.sub === 'twin')) aw = Math.max(aw, 88);
-    const tall = BAKE_TALL || (offT ? 12 : 0), ah = 76 + tall, unit = 2.2 / 76, ux = unit * .62, y0 = 2.18 + tall * unit, n = aw * ah;   // a tall bake has headroom for an arm (and a torch) raised high
+    const tall = BAKE_TALL || (offT ? 12 : 0), RS = BAKE_RES || 1, ah = Math.round((76 + tall) * RS), unit = 2.2 / 76 / RS, ux = BAKE_SQ ? unit : unit * .62, y0 = 2.18 + tall * unit * RS; aw = Math.round(aw * (BAKE_SQ ? RS * .62 : RS)); const n = aw * ah;   // a tall bake has headroom for an arm (and a torch) raised high
     dollScene.tips = null; POSE_OVR = pose; let parts; try { parts = dollScene(p, stance ? dollPoseT0 + 6 : dollPoseT0); } finally { POSE_OVR = null; }
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     // (v634) each hand's blade, from the guard to the point, as seen in this bake: [across, up, toward the viewer] in the doll's units
@@ -25726,29 +25807,126 @@ o=]#########=>
     return M;
   })();
   // ---- the three ways ----
+  // (v741) every hand and every figure on the plates is its own: one of the peoples (Harrow, Qarim, Brannoch, Vaerak,
+  // Aviar, Ketharr, Ashgorrim, Gloamgorrim, or the dead), its own sleeve or garb, its own head; no two plates share a look
+  const IC_RACE = {
+    harrow: { skin: [222, 184, 148] }, qarim: { skin: [146, 98, 64] }, brannoch: { skin: [200, 146, 112] },
+    vaerak: { skin: [92, 142, 96], scale: 1, claw: 1 }, aviar: { skin: [214, 168, 72], talon: 1 }, ketharr: { skin: [168, 128, 86], fur: 1, claw: 1 },
+    ashgorrim: { skin: [124, 134, 80], ork: 1 }, gloamgorrim: { skin: [96, 110, 128], ork: 1 }, bone: { skin: [218, 208, 182], bone: 1 } };
+  // hands: [people, sleeve, sleeve colour, mark]; figures: [people, sex, garb, head, garb colour]
+  const IC_HANDS = {
+    'sig:dark': ['gloamgorrim', 'wrap', [40, 30, 44], 'rune'], 'sig:oath': ['harrow', 'plate', [176, 178, 188]], 'sig:apoth': ['qarim', 'cloth', [70, 96, 64], 'ring'],
+    'mbolt:fire': ['ashgorrim', 'bracer', [96, 60, 34]], 'mbolt:ice': ['harrow', 'robe', [40, 64, 120]], 'mbolt:dark': ['ketharr', 'robe', [70, 34, 96]],
+    'k2:night': ['vaerak', 'bracer', [30, 26, 30]], 'holy': ['brannoch', 'mail', [150, 150, 156]], 'vitriol': ['aviar', 'bracer', [104, 76, 48]],
+    'sp:light': ['qarim', 'robe', [210, 196, 160], 'ring'], 'sp:emp1': ['vaerak', 'bare', null, 'bands'], 'sp:force1': ['harrow', 'cloth', [70, 58, 110], 'ring'],
+    'sp:zap1': ['aviar', 'robe', [40, 96, 110]], 'sp:fire1': ['brannoch', 'fur', [120, 90, 60]], 'sp:ice1': ['gloamgorrim', 'mail', [120, 132, 150]],
+    'sp:heal1': ['aviar', 'cloth', [60, 110, 70]], 'sp:calm': ['harrow', 'bare', null, 'beads'], 'sp:raise1': ['bone', 'robe', [44, 36, 40]],
+    'sp:purge': ['vaerak', 'cloth', [150, 120, 80]], 'sp:qcoat': ['ashgorrim', 'wrap', [170, 160, 120]], 'sp:rot': ['ketharr', 'bare', null, 'rune'] };
+  const IC_FIGS = {
+    'sig:one': ['harrow', 'm', 'plate', 'helm', [70, 74, 84]], 'sig:fire': ['ashgorrim', 'm', 'robe', 'bare', [90, 30, 18]], 'sig:ice': ['aviar', 'm', 'robe', 'bare', [30, 50, 84]],
+    'sig:shade': ['ketharr', 'm', 'leather', 'hood', [40, 34, 30]], 'sig:cantor': ['qarim', 'f', 'robe', 'circlet', [110, 90, 50]], 'ward:fire': ['brannoch', 'm', 'plate', 'horned', [80, 60, 50]],
+    'ward:dark': ['gloamgorrim', 'm', 'cloak', 'hood', [34, 24, 50]], 'sp:light2': ['harrow', 'f', 'robe', 'hat', [90, 80, 60]], 'sp:emp2': ['gloamgorrim', 'm', 'plate', 'helm', [60, 70, 90]],
+    'sp:disp2': ['vaerak', 'f', 'robe', 'bare', [40, 80, 50]], 'sp:force2': ['ketharr', 'f', 'robe', 'bare', [60, 40, 90]], 'sp:zap2': ['aviar', 'f', 'leather', 'bare', [50, 70, 90]],
+    'sp:fire2': ['vaerak', 'm', 'tabard', 'bare', [100, 40, 20]], 'sp:ice2': ['brannoch', 'f', 'cloak', 'hood', [70, 80, 96]], 'sp:heal2': ['qarim', 'm', 'leather', 'bare', [60, 80, 50]],
+    'sp:turn': ['harrow', 'm', 'tabard', 'circlet', [120, 100, 60]], 'sp:veil': ['ashgorrim', 'f', 'cloak', 'hood', [40, 36, 46]], 'sp:raise2': ['bone', 'm', 'robe', 'crown', [40, 30, 36]] };
+  // a key not in the tables still gets a look of its own, from its name
+  const IC_RK = ['harrow', 'qarim', 'brannoch', 'vaerak', 'aviar', 'ketharr', 'ashgorrim', 'gloamgorrim'];
+  const icHashL = id => [...id].reduce((a, ch) => (a * 131 + ch.charCodeAt(0)) >>> 0, 17);
+  function icLookH(sp) { const L = IC_HANDS[sp.id]; if (L) return L; const h = icHashL(sp.id || '?'); return [IC_RK[h % 8], ['robe', 'cloth', 'bracer', 'plate', 'mail', 'fur', 'wrap', 'bare'][(h >>> 3) % 8], [60 + (h >>> 6) % 80, 50 + (h >>> 9) % 60, 40 + (h >>> 12) % 70], ['ring', 'rune', 'beads', 'bands', ''][(h >>> 15) % 5]]; }
+  function icLookF(sp) { const L = IC_FIGS[sp.id]; if (L) return L; const h = icHashL(sp.id || '?'); return [IC_RK[h % 8], h & 8 ? 'f' : 'm', ['robe', 'plate', 'cloak', 'leather', 'tabard'][(h >>> 4) % 5], ['hood', 'helm', 'horned', 'hat', 'circlet', 'bare'][(h >>> 7) % 6], [40 + (h >>> 10) % 70, 30 + (h >>> 13) % 60, 30 + (h >>> 16) % 70]]; }
   function icHand(x, sp, c) {
-    const skin = sp.skin || [196, 158, 120], sk = icMix(skin, c.m, .25);
-    // the forearm from the lower left, the hand open over it, the light from the magic on its upper edges
+    const [rk, sl, scol, mark] = icLookH(sp), RC = IC_RACE[rk] || IC_RACE.harrow;
+    const skin = sp.skin || RC.skin, sk = icMix(skin, c.m, .22), steel = sl === 'plate' || (sl === 'mail' && !RC.talon);
+    const g = x.createLinearGradient(-4, 0, 4, 0), base = steel ? icMix(sl === 'plate' ? scol : [110, 84, 56], c.m, .15) : sk;
+    g.addColorStop(0, icRGB(base, .42)); g.addColorStop(.6, icRGB(base, .82)); g.addColorStop(1, icRGB(icMix(base, c.l, .5)));
+    const fur = RC.fur, ork = RC.ork, bone = RC.bone;
     x.save(); x.translate(10, 22); x.rotate(-.55);
-    const g = x.createLinearGradient(-4, 0, 4, 0); g.addColorStop(0, icRGB(sk, .45)); g.addColorStop(.6, icRGB(sk, .8)); g.addColorStop(1, icRGB(icMix(sk, c.l, .5)));
-    x.fillStyle = sp.glove ? icRGB(sp.glove) : g; x.beginPath(); x.roundRect(-3.2, -2, 6.4, 16, 2); x.fill();
-    x.fillStyle = g; x.beginPath(); x.roundRect(-3.6, -7.5, 7.2, 6.5, 2.4); x.fill();
-    for (let k = 0; k < 4; k++) { x.save(); x.translate(-2.7 + k * 1.8, -7.2); x.rotate(-.18 + k * .12 + (sp.claw ? .2 : 0)); x.beginPath(); x.roundRect(-.75, -4.6 + Math.abs(k - 1.5) * .7, 1.5, 4.8 - Math.abs(k - 1.5) * .7, .7); x.fill(); if (sp.claw) { x.fillStyle = 'rgb(230,225,210)'; x.fillRect(-.4, -5.4 + Math.abs(k - 1.5) * .7, .8, 1.2); x.fillStyle = g; } x.restore(); }
-    x.save(); x.translate(3.6, -3.5); x.rotate(.9); x.beginPath(); x.roundRect(-.8, -3.6, 1.6, 3.8, .8); x.fill(); x.restore();
+    // the forearm
+    const arm = (col) => { x.fillStyle = col; x.beginPath(); x.roundRect(bone ? -1.8 : ork ? -3.8 : -3.2, -2, bone ? 3.6 : ork ? 7.6 : 6.4, 16, 2); x.fill(); };
+    if (bone) { x.fillStyle = g; x.fillRect(-1.6, -2, 1.1, 16); x.fillRect(.5, -2, 1.1, 16); } else arm(g);
+    if (fur) { x.fillStyle = icRGB(sk, .7); for (let k = 0; k < 7; k++) x.fillRect(-4 + (k & 1) * .4, -1 + k * 2, 1.2, 1); }
+    if (RC.scale) { x.fillStyle = icRGB(sk, .5); for (let k = 0; k < 8; k++) for (let m = 0; m < 3; m++) x.fillRect(-2.4 + m * 2 + (k & 1), -1 + k * 1.8, 1, .6); }
+    // the sleeve
+    const SC = scol || [80, 60, 40];
+    if (sl === 'robe') { const rg = x.createLinearGradient(-6, 0, 6, 0); rg.addColorStop(0, icRGB(SC, .45)); rg.addColorStop(.65, icRGB(SC, .9)); rg.addColorStop(1, icRGB(icMix(SC, c.l, .4))); x.fillStyle = rg; x.beginPath(); x.moveTo(-3.8, 1.2); x.lineTo(3.8, 1.2); x.lineTo(6.5, 15); x.lineTo(-6.5, 15); x.closePath(); x.fill(); x.fillStyle = icRGB([230, 190, 110], .9); x.fillRect(-4, .4, 8, 1.3); x.fillStyle = icRGB(SC, .3); x.fillRect(-1, 4, .8, 11); }
+    else if (sl === 'cloth') { x.fillStyle = icRGB(SC, .8); x.fillRect(-3.6, 4.5, 7.2, 10); x.fillStyle = icRGB(icMix(SC, [240, 230, 200], .4)); x.fillRect(-3.9, 3.6, 7.8, 1.7); x.fillStyle = icRGB(SC, .45); x.fillRect(-3.6, 8, 7.2, .6); }
+    else if (sl === 'bracer') { x.fillStyle = icRGB(SC, .9); x.fillRect(-3.6, 1, 7.2, 9.5); x.fillStyle = icRGB(SC, .45); x.fillRect(-3.6, 3.4, 7.2, .8); x.fillRect(-3.6, 7.2, 7.2, .8); x.fillStyle = 'rgb(232,214,170)'; for (const yy of [2.2, 5.4, 8.8]) for (const xx of [-2, 0, 2]) x.fillRect(xx - .35, yy - .35, .7, .7); }
+    else if (sl === 'plate') { x.fillStyle = g; x.fillRect(-3.8, -.5, 7.6, 15); x.fillStyle = icRGB(SC, .45); for (const yy of [3, 6.5, 10]) x.fillRect(-3.8, yy, 7.6, .7); x.fillStyle = icRGB(c.l, 1, .8); x.fillRect(2.6, 0, .8, 14); }
+    else if (sl === 'mail') { x.fillStyle = icRGB(SC, .7); x.fillRect(-3.6, 1.5, 7.2, 13); x.fillStyle = icRGB(SC, 1.15); for (let k = 0; k < 7; k++) for (let m = 0; m < 4; m++) x.fillRect(-3.2 + m * 1.9 + (k & 1) * .9, 2 + k * 1.8, .7, .7); }
+    else if (sl === 'fur') { x.fillStyle = icRGB(SC, .55); x.fillRect(-3.4, 5, 6.8, 10); x.fillStyle = icRGB(icMix(SC, [235, 220, 190], .5)); x.beginPath(); x.moveTo(-4.6, 6.5); for (let k = 0; k <= 8; k++) x.lineTo(-4.6 + k * 1.15, k & 1 ? 1.6 : 3); x.lineTo(4.6, 6.5); x.closePath(); x.fill(); }
+    else if (sl === 'wrap') { x.strokeStyle = icRGB(SC, .95); x.lineWidth = 1.1; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(-3.6, 1 + k * 2.3); x.lineTo(3.6, -.2 + k * 2.3); x.stroke(); } x.strokeStyle = icRGB(SC, .5); x.lineWidth = .4; for (let k = 0; k < 6; k++) { x.beginPath(); x.moveTo(-3.6, 1.8 + k * 2.3); x.lineTo(3.6, .6 + k * 2.3); x.stroke(); } }
+    if (mark === 'bands') { x.fillStyle = 'rgb(226,182,92)'; x.fillRect(-3.5, 3, 7, 1); x.fillRect(-3.5, 5, 7, .7); }
+    if (mark === 'beads') { for (let k = 0; k < 5; k++) { x.fillStyle = k & 1 ? 'rgb(120,190,200)' : 'rgb(210,160,90)'; x.beginPath(); x.arc(-2.8 + k * 1.4, 1.4, .65, 0, TAU); x.fill(); } }
+    // the hand
+    x.fillStyle = g;
+    if (RC.talon) {   // three long scaled toes, a hind spur, black hooks
+      x.beginPath(); x.roundRect(-2.6, -6, 5.2, 5, 2); x.fill();
+      for (let k = 0; k < 3; k++) { x.save(); x.translate(-1.8 + k * 1.8, -5.6); x.rotate(-.28 + k * .28); x.fillStyle = g; x.fillRect(-.6, -6.2, 1.2, 6.2); x.fillStyle = icRGB(sk, .5); for (let m = 0; m < 4; m++) x.fillRect(-.6, -5.6 + m * 1.5, 1.2, .4); x.fillStyle = 'rgb(20,16,14)'; x.beginPath(); x.moveTo(-.6, -6.1); x.lineTo(.2, -8.2); x.lineTo(.6, -6.1); x.fill(); x.restore(); }
+      x.save(); x.translate(2.6, -3); x.rotate(1.2); x.fillStyle = g; x.fillRect(-.5, -3.2, 1, 3.2); x.fillStyle = 'rgb(20,16,14)'; x.fillRect(-.4, -4.2, .8, 1.1); x.restore();
+    } else if (bone) {   // bare bones: knuckles and joints
+      x.fillRect(-2.8, -6.6, 5.6, 4.8);
+      for (let k = 0; k < 4; k++) { x.save(); x.translate(-2.3 + k * 1.55, -6.6); x.rotate(-.18 + k * .12 + .25); x.fillStyle = g; x.fillRect(-.42, -5.4 + Math.abs(k - 1.5) * .6, .84, 5.2 - Math.abs(k - 1.5) * .6); x.fillStyle = icRGB(sk, 1.15); for (const yy of [-1.6, -3.4]) x.fillRect(-.62, yy, 1.24, .7); x.restore(); }
+      x.save(); x.translate(3, -3.3); x.rotate(.9); x.fillStyle = g; x.fillRect(-.42, -3.4, .84, 3.6); x.restore();
+    } else {
+      const fw = ork ? 1.95 : fur ? 1.75 : 1.5, fl = ork ? 4.2 : fur ? 3.6 : RC.scale ? 5.2 : 4.6, sp2 = ork ? 2 : 1.8;
+      x.beginPath(); x.roundRect(ork ? -4.2 : -3.6, -7.5, ork ? 8.4 : 7.2, 6.5, 2.4); x.fill();
+      for (let k = 0; k < 4; k++) { x.save(); x.translate(-2.7 + k * sp2 - (ork ? .3 : 0), -7.2); x.rotate(-.18 + k * .12 + (sp.claw || RC.claw ? .2 : 0)); x.fillStyle = g; x.beginPath(); x.roundRect(-fw / 2, -fl + Math.abs(k - 1.5) * .7, fw, fl + .2 - Math.abs(k - 1.5) * .7, .7); x.fill();
+        if (ork) { x.fillStyle = icRGB(sk, 1.2); x.fillRect(-.6, -.4, 1.2, .6); }
+        if (sp.claw || RC.claw) { x.fillStyle = RC.scale ? 'rgb(36,30,24)' : 'rgb(236,228,210)'; x.beginPath(); x.moveTo(-.5, -fl + Math.abs(k - 1.5) * .7); x.lineTo(.1, -fl - 1.4 + Math.abs(k - 1.5) * .7); x.lineTo(.5, -fl + Math.abs(k - 1.5) * .7); x.fill(); }
+        if (fur) { x.fillStyle = icRGB(sk, .62); x.fillRect(-fw / 2 - .3, -fl * .6, .5, .8); }
+        x.restore(); }
+      x.save(); x.translate(ork ? 4.2 : 3.6, -3.5); x.rotate(.9); x.fillStyle = g; x.beginPath(); x.roundRect(-fw / 2 - .05, -3.6, fw + .1, 3.8, .8); x.fill(); x.restore();
+      if (RC.scale) { x.fillStyle = icRGB(sk, .55); for (let k = 0; k < 3; k++) for (let m = 0; m < 3; m++) x.fillRect(-2.6 + m * 2.2 + (k & 1), -6.6 + k * 1.8, 1, .5); }
+      if (steel) { x.fillStyle = icRGB(c.l, 1, .55); x.fillRect(-3.4, -7.3, 6.8, .6); x.fillStyle = icRGB(base, .35); x.fillRect(-3.6, -4.5, 7.2, .5); }
+      if (mark === 'ring') { x.fillStyle = 'rgb(240,200,96)'; x.fillRect(-1.2, -8.6, 1.8, .9); x.fillStyle = 'rgb(140,220,255)'; x.fillRect(-.6, -8.9, .7, .6); }
+    }
+    if (mark === 'rune') { x.strokeStyle = icRGB(c.l, 1, .85); x.lineWidth = .45; x.beginPath(); x.moveTo(-1.4, 7); x.lineTo(0, 4.4); x.lineTo(1.4, 7); x.moveTo(-1.6, 10.2); x.lineTo(1.6, 10.2); x.stroke(); }
     x.strokeStyle = icRGB(c.l, 1, .7); x.lineWidth = .6; x.beginPath(); x.moveTo(-3.4, -8); x.lineTo(3.4, -8); x.stroke();
     x.restore();
     x.save(); x.translate(20.5, 9.5); x.scale(7.5, 7.5); IC_M[sp.mo](x, c); x.restore();
   }
   function icFigure(x, sp, c) {
-    const body = [16, 11, 10], rim = c.l;
+    const [rk, sex, garb, hd0, gcol] = icLookF(sp), RC = IC_RACE[rk] || IC_RACE.harrow, hd = sp.helm && hd0 === 'bare' ? 'helm' : hd0;
+    const body = icMix([18, 13, 11], gcol, .32), rim = c.l, fem = sex === 'f', ork = RC.ork, up = sp.armsUp !== false;
+    const sw = ork ? 6.6 : fem ? 4.4 : 5.2, hy = ork ? 13.6 : 13, hr = ork ? 3.9 : fem ? 3.3 : 3.6;
     const draw = (col) => { x.fillStyle = col;
-      x.beginPath(); x.arc(16, 13, 3.6, 0, TAU); x.fill();
-      if (sp.helm) { x.fillRect(12.2, 9.4, 7.6, 3); } else if (sp.antler) { for (const s of [-1, 1]) { x.fillRect(16 + s * 3 - .5, 6.5, 1, 4); x.fillRect(16 + s * 4.4 - .5, 6.5, 1, 2.2); } } else { x.beginPath(); x.moveTo(16, 7.5); x.lineTo(20.4, 13.4); x.lineTo(11.6, 13.4); x.closePath(); x.fill(); }
-      x.beginPath(); x.moveTo(8, 32); x.lineTo(10.5, 18.5); x.quadraticCurveTo(16, 16, 21.5, 18.5); x.lineTo(24, 32); x.closePath(); x.fill();
-      for (const s of [-1, 1]) { x.save(); x.translate(16 + s * 5, 19.5); x.rotate(s * (sp.armsUp === false ? .3 : .75)); x.fillRect(-1.3, -9, 2.6, 9.5); x.beginPath(); x.arc(0, -9.3, 1.7, 0, TAU); x.fill(); x.restore(); } };
-    x.save(); x.translate(.7, -.5); draw(icRGB(rim, 1, .85)); x.restore(); draw(icRGB(body));
-    const ey = sp.helm ? [255, 220, 150] : c.l; x.fillStyle = icRGB(ey, 1.2); x.fillRect(14.3, 12.6, 1.1, .8); x.fillRect(16.6, 12.6, 1.1, .8);
-    x.save(); x.translate(16, sp.armsUp === false ? 22 : 7.5); x.scale(5.5, 5.5); IC_M[sp.mo](x, c); x.restore();
+      // a cloak behind
+      if (garb === 'cloak') { x.beginPath(); x.moveTo(16 - sw - .5, 17.5); x.lineTo(16 + sw + .5, 17.5); x.lineTo(30, 32); x.lineTo(2, 32); x.closePath(); x.fill(); }
+      // the head and what is on it
+      if (ork) { x.beginPath(); x.ellipse(16, hy, hr, hr * .85, 0, 0, TAU); x.fill(); } else { x.beginPath(); x.arc(16, hy, hr, 0, TAU); x.fill(); }
+      if (rk === 'ketharr' && hd !== 'hood' && hd !== 'helm') for (const s of [-1, 1]) { x.beginPath(); x.moveTo(16 + s * 1.2, hy - hr + .6); x.lineTo(16 + s * 3.9, hy - hr - 3); x.lineTo(16 + s * 3.6, hy - .8); x.closePath(); x.fill(); }
+      if (rk === 'vaerak') for (const s of [-1, 1]) { x.beginPath(); x.moveTo(16 + s * 1.5, hy - hr + 1); x.quadraticCurveTo(16 + s * 5.5, hy - hr - 1.5, 16 + s * 5.2, hy - hr - 4.2); x.lineTo(16 + s * 3.6, hy - hr - .4); x.closePath(); x.fill(); x.fillRect(16 + s * (hr - .2) - (s < 0 ? 1.4 : 0), hy - .5, 1.4, 2.6); }
+      if (rk === 'aviar' && hd !== 'hood' && hd !== 'helm') for (let k = -1; k <= 1; k++) { x.beginPath(); x.moveTo(16 + k * 1.3 - .8, hy - hr + .8); x.lineTo(16 + k * 2.6, hy - hr - 4 + Math.abs(k)); x.lineTo(16 + k * 1.3 + .8, hy - hr + .8); x.closePath(); x.fill(); }
+      if (hd === 'hood') { x.beginPath(); x.moveTo(16, hy - hr - 2.5); x.lineTo(16 + hr + 1.6, hy + 1); x.lineTo(16 + hr + 1.2, hy + 4); x.lineTo(16 - hr - 1.2, hy + 4); x.lineTo(16 - hr - 1.6, hy + 1); x.closePath(); x.fill(); }
+      else if (hd === 'helm' || hd === 'horned') { x.fillRect(16 - hr - .4, hy - hr - .6, 2 * hr + .8, hr + .9); if (hd === 'helm') x.fillRect(15.4, hy - hr - 3, 1.2, 2.6); else for (const s of [-1, 1]) { x.beginPath(); x.moveTo(16 + s * hr, hy - hr + .5); x.quadraticCurveTo(16 + s * (hr + 3.5), hy - hr, 16 + s * (hr + 2.6), hy - hr - 4); x.lineTo(16 + s * (hr + .6), hy - hr - 1); x.closePath(); x.fill(); } }
+      else if (hd === 'hat') { x.fillRect(16 - hr - 3, hy - hr + .4, 2 * hr + 6, 1.2); x.beginPath(); x.moveTo(16 - hr + .6, hy - hr + .6); x.lineTo(17.6, hy - hr - 6.5); x.lineTo(16 + hr - .6, hy - hr + .6); x.closePath(); x.fill(); }
+      else if (hd === 'crown') for (let k = -2; k <= 2; k++) x.fillRect(16 + k * 1.5 - .4, hy - hr - 2.2 + (k & 1), .8, 2.4);
+      if (fem && hd !== 'hood' && hd !== 'helm' && hd !== 'horned' && !RC.bone) for (const s of [-1, 1]) { x.beginPath(); x.moveTo(16 + s * (hr - .3), hy - 1.5); x.quadraticCurveTo(16 + s * (hr + 1.8), hy + 3, 16 + s * (hr + .8), hy + 6.5); x.lineTo(16 + s * (hr - 1), hy + 5); x.closePath(); x.fill(); }
+      // the body
+      const flare = garb === 'robe' ? 10.5 : garb === 'cloak' ? 8.6 : garb === 'plate' ? 8.4 : 7.6, top = hy + hr + .4;
+      x.beginPath(); x.moveTo(16 - flare, 32); x.lineTo(16 - sw * .95, top + 1.6); x.quadraticCurveTo(16, top - .8, 16 + sw * .95, top + 1.6); x.lineTo(16 + flare, 32); x.closePath(); x.fill();
+      if (fem) { x.beginPath(); x.ellipse(16, top + 6.5, sw * .78, 2.2, 0, 0, TAU); x.fill(); }
+      if (garb === 'plate') for (const s of [-1, 1]) { x.beginPath(); x.ellipse(16 + s * (sw + .6), top + 1.8, 2.6, 2, 0, 0, TAU); x.fill(); }
+      // the arms: raised to the magic, or down at the sides
+      for (const s of [-1, 1]) { x.save(); x.translate(16 + s * sw, top + 2.2); x.rotate(s * (up ? .75 : .3)); const aw = ork ? 3.2 : 2.6; x.fillRect(-aw / 2, -9, aw, 9.5); x.beginPath(); x.arc(0, -9.3, ork ? 2 : 1.7, 0, TAU); x.fill(); if (RC.talon || RC.claw) { x.beginPath(); x.moveTo(-1.2, -10.4); x.lineTo(0, -12.6); x.lineTo(1.2, -10.4); x.fill(); } x.restore(); } };
+    // the figure a little smaller, standing on the plate's foot, so the magic held up clears the head
+    x.save(); x.translate(16, 32); x.scale(.8, .8); x.translate(-16, -32);
+    x.save(); x.translate(.9, -.6); draw(icRGB(rim, 1, .9)); x.restore(); draw(icRGB(body));
+    // what catches the light: trims, eyes, tusks, a beak, the bones
+    const top = hy + hr + .4, gl = icMix(gcol, c.l, .55);
+    if (garb === 'robe') { x.fillStyle = icRGB(gl, 1, .7); x.fillRect(15.5, top + 2, 1, 32 - top - 2); x.fillRect(16 - sw * .9, top + 1.4, sw * 1.8, .8); }
+    if (garb === 'leather') { x.fillStyle = icRGB([170, 120, 60]); x.fillRect(16 - sw * .85, top + 7, sw * 1.7, 1); x.fillStyle = icRGB([240, 210, 140]); x.fillRect(15.4, top + 6.9, 1.2, 1.2); }
+    if (garb === 'tabard') { x.fillStyle = icRGB(gl, 1, .9); x.fillRect(15.4, top + 2.6, 1.2, 6); x.fillRect(13.4, top + 4.4, 5.2, 1.2); }
+    if (garb === 'plate') { x.fillStyle = icRGB(c.l, 1, .55); for (const s of [-1, 1]) x.fillRect(16 + s * (sw + .6) - 1.4, top + .6, 2.8, .7); }
+    if (garb === 'cloak') { x.fillStyle = icRGB(gl, 1, .6); x.fillRect(15.2, top + .6, 1.6, 1.4); }
+    if (hd === 'circlet') { x.fillStyle = icRGB([240, 200, 110]); x.fillRect(16 - hr, hy - 1.9, 2 * hr, .8); x.fillStyle = icRGB(c.l, 1.2); x.fillRect(15.5, hy - 2.2, 1, 1.1); }
+    if (hd === 'helm' || hd === 'horned') { x.fillStyle = icRGB([255, 220, 150], 1.1); x.fillRect(14, hy - .4, 1.4, .7); x.fillRect(16.6, hy - .4, 1.4, .7); }
+    else if (RC.bone) { x.fillStyle = icRGB(c.l, 1.25); x.fillRect(14.2, hy - .8, 1.3, 1.1); x.fillRect(16.5, hy - .8, 1.3, 1.1); x.fillStyle = icRGB([210, 200, 176], .7); for (let k = 0; k < 4; k++) x.fillRect(13.4, top + 2.8 + k * 1.6, 5.2, .5); }
+    else { const ey = rk === 'ketharr' ? [255, 220, 80] : rk === 'vaerak' ? [255, 160, 60] : c.l; x.fillStyle = icRGB(ey, 1.2); x.fillRect(14.3, hy - .4, 1.1, .8); x.fillRect(16.6, hy - .4, 1.1, .8); }
+    if (ork && hd !== 'hood') { x.fillStyle = 'rgb(236,226,196)'; x.fillRect(14.2, hy + 1.8, .7, 1.4); x.fillRect(17.1, hy + 1.8, .7, 1.4); }
+    if (rk === 'aviar' && hd !== 'helm') { x.fillStyle = icRGB([230, 170, 60]); x.beginPath(); x.moveTo(15, hy + .8); x.lineTo(17, hy + .8); x.lineTo(16, hy + 3.2); x.closePath(); x.fill(); }
+    x.restore();
+    x.save(); x.translate(16, up ? 6.2 : 24); x.scale(up ? 4.6 : 5, up ? 4.6 : 5); IC_M[sp.mo](x, c); x.restore();
   }
   function icMagic(x, sp, c) { x.save(); x.translate(16, 16.5); x.scale(sp.big || 11, sp.big || 11); IC_M[sp.mo](x, c); x.restore(); }
   // ---- what each key is drawn as: [way: h(and) / f(igure) / m(agic), magic, main colour, light, dark?, options] ----
@@ -25812,7 +25990,7 @@ o=]#########=>
   }
   // the plate: art at 32, pixels at 64, letters on the brightest, a bevelled frame
   function iconCanvas(id, frame = 'act', tier = 0) {
-    const sp = iconSpec(id), C3 = IC_COL[sp.col] || IC_COL.gold, c = { m: C3[0], l: C3[1], d: C3[2] };
+    const sp = { ...iconSpec(id), id }, C3 = IC_COL[sp.col] || IC_COL.gold, c = { m: C3[0], l: C3[1], d: C3[2] };
     const a = document.createElement('canvas'); a.width = a.height = 32; const x = a.getContext('2d');
     // the ground: dark, warmed toward the magic's colour, a little lighter where the light comes from
     const bg = x.createRadialGradient(sp.w === 'h' ? 22 : 16, sp.w === 'f' ? 8 : 12, 2, 16, 16, 26); bg.addColorStop(0, icRGB(c.d, 1.3)); bg.addColorStop(.55, icRGB(c.d, .55)); bg.addColorStop(1, 'rgb(8,6,5)');
@@ -26208,6 +26386,160 @@ o=]#########=>
         const onSide = k % 3 === 0, x = onSide ? (k % 2 ? c1 + .4 : c0 - 1.4) + Math.sin(t * 1.3 + k) * .6 : c0 + (c1 - c0) * h3, y0 = onSide ? r0 + (r1 - r0) * h : (h > .5 ? r1 + .3 : r0 - 1);
         const x2 = Math.round(x + Math.sin(life * 6 + k) * 1.2), y2 = Math.round(y0 - life * (4 + h * 6)); if (x2 < 0 || y2 < 0 || x2 >= cols || y2 >= rows) continue;
         const f = (1 - life) * q, i = y2 * cols + x2; putCh(i, CH[(k + (life * 4 | 0)) % CH.length], 255 * f + 40 * (1 - f), 210 * f + 30 * (1 - f), 130 * f + 20 * (1 - f)); glowAdd(i, .45 * f, G0[0], G0[1], G0[2]); } }
+  }
+  // ================= (v741) the Warcraft look for every window, and the bag as a shot over your shoulder =================
+  // ---- the skin: a carved bronze frame with riveted corner plates round dark stone, bevelled plates for buttons and tabs,
+  // sunk sockets for slots, as the action bar has. Each is painted once, at a 2-pixel grain, into small images that the
+  // windows use as border images (CSS variables on the page), so every window and the bar read as one set ----
+  const WC3 = {};
+  function wc3Art() {
+    if (WC3.done) return; WC3.done = true;
+    const U = 2, jit = (i, j, s) => 1 + (h2(i * 7 + s * 31 + 1, j * 13 + s * 17 + 5) - .5) * .16;
+    const put = (x, i, j, c, s = 0) => { if (!c) return; if (typeof c === 'string') x.fillStyle = c; else { const n = jit(i, j, s); x.fillStyle = `rgb(${Math.min(255, c[0] * n) | 0},${Math.min(255, c[1] * n) | 0},${Math.min(255, c[2] * n) | 0})`; } x.fillRect(i * U, j * U, U, U); };
+    // a frame N units square; L[d] = [lit, shaded] for each depth d from the outside in (lit: the top and left edges);
+    // boss: riveted plates of that many units in the corners, standing out over the frame
+    const frame = (N, L, boss = 0, s = 0) => {
+      const c = document.createElement('canvas'); c.width = c.height = N * U; const x = c.getContext('2d');
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const dt = j, dl = i, db = N - 1 - j, dr = N - 1 - i, d = Math.min(dt, dl, db, dr); if (d >= L.length) continue; put(x, i, j, L[d][Math.min(dt, dl) <= Math.min(db, dr) ? 0 : 1], s); }
+      if (boss) for (const ci of [0, N - boss]) for (const cj of [0, N - boss]) {
+        for (let b = 0; b < boss; b++) for (let a = 0; a < boss; a++) { const i = ci + a, j = cj + b;
+          if (a === 0 || b === 0 || a === boss - 1 || b === boss - 1) { put(x, i, j, '#060403'); continue; }
+          const di = a - (boss - 1) / 2, dj = b - (boss - 1) / 2, r = Math.hypot(di, dj);
+          let col = a === 1 || b === 1 ? [236, 206, 140] : a === boss - 2 || b === boss - 2 ? [86, 58, 26] : [146, 108, 54];
+          if (r < 1.9) col = [52, 34, 16];
+          if (r < 1.3) col = di + dj < -.4 ? [255, 238, 186] : di + dj > .4 ? [104, 72, 32] : [216, 174, 98];
+          put(x, i, j, col, s + 3); }
+        }
+      return `url(${c.toDataURL()})`;
+    };
+    const P_ = [['#050302', '#050302'], [[218, 182, 108], [70, 48, 20]], [[164, 124, 64], [100, 70, 32]], [[40, 28, 14], [22, 15, 8]], [[206, 166, 92], [112, 84, 40]], ['rgba(0,0,0,.55)', 'rgba(0,0,0,.55)'], ['rgba(0,0,0,.25)', 'rgba(0,0,0,.25)']];
+    WC3.fr = frame(24, P_, 9, 1);
+    WC3.btn = frame(8, [['#050302', '#050302'], [[214, 178, 106], [78, 54, 24]], [[112, 82, 42], [52, 36, 16]]], 0, 2);
+    WC3.btnh = frame(8, [['#050302', '#050302'], [[255, 226, 160], [128, 90, 40]], [[168, 124, 62], [80, 56, 24]]], 0, 2);
+    WC3.btns = frame(8, [['#050302', '#050302'], [[255, 236, 176], [176, 118, 46]], [[226, 176, 88], [128, 86, 32]]], 0, 2);
+    WC3.slot = frame(8, [['#050302', '#050302'], [[8, 6, 3], [104, 76, 38]], [[18, 13, 8], [56, 40, 20]]], 0, 4);
+    // dark stone: two octaves of soft noise that tile, with a few pale flecks
+    { const N = 40, c = document.createElement('canvas'); c.width = c.height = N * U; const x = c.getContext('2d');
+      const vn = (i, j, P) => { const fi = Math.floor(i), fj = Math.floor(j), u = i - fi, v = j - fj, s = t => t * t * (3 - 2 * t), g = (a, b) => h2(((a % P) + P) % P * 1.7 + 11, ((b % P) + P) % P * 2.3 + 29);
+        return (g(fi, fj) * (1 - s(u)) + g(fi + 1, fj) * s(u)) * (1 - s(v)) + (g(fi, fj + 1) * (1 - s(u)) + g(fi + 1, fj + 1) * s(u)) * s(v); };
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const n = .55 * vn(i / 10, j / 10, 4) + .3 * vn(i / 5, j / 5, 8) + .15 * h2(i + 3, j + 9), k = .7 + .6 * n, f = h2(i * 3 + 1, j * 5 + 2) > .985 ? 1.5 : 1;
+        put(x, i, j, [27 * k * f, 21 * k * f, 15 * k * f]); }
+      WC3.st = `url(${c.toDataURL()})`; }
+    const R = document.documentElement.style;
+    for (const k of ['fr', 'btn', 'btnh', 'btns', 'slot', 'st']) R.setProperty('--wc3-' + k, WC3[k]);
+  }
+  try { wc3Art(); } catch (e) { console.error('wc3Art', e); }
+
+  // ---- the bag over your shoulder: time stops, the world behind goes dim and still, and you stand in the left of the
+  // shot, seen from behind and a little to the side, looking at the windows that hang before you on the right. You are
+  // drawn from your own sculpt, large, in solid pixels with a few letters on your brightest edges, lit warm from the
+  // windows' side; your hand goes to them when you work them, and you lift a weapon or armour you put on ----
+  let INV4 = null;
+  let INV4_YAW = Math.PI + .65, INV4_HEAD = -.42;   // turned toward the windows (to the right of the shot), the head a little further
+  function inv4El() {
+    let c = document.getElementById('inv4hero'); if (c) return c;
+    c = document.createElement('canvas'); c.id = 'inv4hero'; c.setAttribute('aria-hidden', 'true'); vp.insertBefore(c, ov);
+    const bg = document.createElement('div'); bg.id = 'inv4bg'; bg.setAttribute('aria-hidden', 'true'); vp.insertBefore(bg, c);
+    return c;
+  }
+  // one pose, baked large: the hero's pixels, dimmed where the windows' light doesn't reach and rimmed warm where it does
+  function inv4Bake(name, res) {
+    const ps = name === 'stance' ? { pose: null, nod: 0 } : inv3Pose(name);
+    const n0 = HEAD_NOD, t0 = HEAD_TURN, r0 = BAKE_RES, q0 = BAKE_SQ;
+    HEAD_NOD = ps.nod; HEAD_TURN = name === 'stance' ? 0 : INV4_HEAD; BAKE_RES = res; BAKE_SQ = true;
+    let d; try { d = bakeHero(P, true, -1, INV4_YAW, ps.pose, 84); } finally { HEAD_NOD = n0; HEAD_TURN = t0; BAKE_RES = r0; BAKE_SQ = q0; }
+    return inv4Paint(d);
+  }
+  function inv4Paint(d) {
+    const W = d.aw, H = d.ah, A = d.A;
+    let x0 = W, x1 = -1, y0 = H, y1 = -1; for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (A[j * W + i]) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+    if (x1 < 0) return null;
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), o = im.data;
+    const on = (i, j) => i >= 0 && j >= 0 && i < W && j < H && A[j * W + i];
+    const span = Math.max(1, y1 - y0);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i; if (!A[k]) continue;
+      // the rim: open air to the right (toward the windows) within a few pixels; a softer rim above
+      let rim = 0; for (let s = 1; s <= 3; s++) if (!on(i + s, j)) { rim = [0, 1, .55, .28][s]; break; }
+      let top = 0; for (let s = 1; s <= 2; s++) if (!on(i, j - s)) { top = [0, .5, .22][s]; break; }
+      const low = Math.max(0, (j - y0) / span - .8) / .2;   // the feet sink a little into the dark
+      const amb = (.72 + .26 * (i - x0) / Math.max(1, x1 - x0)) * (1 - .35 * low), e = d.E[k] ? 1 : 0;
+      let r = d.Cr[k] * amb, g = d.Cg[k] * amb, b = d.Cb[k] * amb;
+      const lr = rim * .95 + top * .4; r += lr * (120 + d.Cr[k] * .55); g += lr * (84 + d.Cg[k] * .45); b += lr * (40 + d.Cb[k] * .3);
+      if (e) { r = d.Cr[k]; g = d.Cg[k]; b = d.Cb[k]; }
+      o[k * 4] = Math.min(255, r); o[k * 4 + 1] = Math.min(255, g); o[k * 4 + 2] = Math.min(255, b); o[k * 4 + 3] = 255; }
+    x.putImageData(im, 0, 0);
+    return { c, W, H, x0, x1, y0, y1, d };
+  }
+  // the shot: the figure scaled so that from the crown down to mid-thigh fills the frame's height, standing a fifth of the way in
+  function inv4Layout(F) {
+    const LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720, phone = document.body.classList.contains('phone');
+    const fh = F.y1 - F.y0, sc = LHp * .9 / fh, cx = (F.x0 + F.x1) / 2;
+    return { sc, ox: LWp * (phone ? .17 : .19) - cx * sc, oy: LHp * .975 - F.y1 * sc };
+  }
+  // letters on the brightest pixels, as the world shows them close: drawn once per pose, at the size it is shown
+  function inv4Big(F, L) {
+    const dpr = Math.min(2, devicePixelRatio || 1), w = Math.ceil(F.W * L.sc * dpr), h = Math.ceil(F.H * L.sc * dpr);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(F.c, 0, 0, w, h);
+    const px = L.sc * dpr, cs = px * 2; if (cs < 7) return c;
+    const s = F.c.getContext('2d').getImageData(0, 0, F.W, F.H).data, LET = ":;=+*xo%$&#@", A = F.d.A;
+    x.font = `600 ${Math.round(cs * .95)}px "Fira Mono", ui-monospace, monospace`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    for (let j = 0; j + 1 < F.H; j += 2) for (let i = 0; i + 1 < F.W; i += 2) { let r = 0, g = 0, b = 0, n = 0;
+      for (let q = 0; q < 4; q++) { const k = (j + (q >> 1)) * F.W + i + (q & 1); if (!A[k]) continue; r += s[k * 4]; g += s[k * 4 + 1]; b += s[k * 4 + 2]; n++; }
+      if (n < 3) continue; r /= n; g /= n; b /= n; const lum = (r * .3 + g * .59 + b * .11) / 255; if (lum < .16 || h2(i * 3 + 7, j * 5 + 1) > .86) continue;
+      x.fillStyle = `rgba(${Math.min(255, r * 1.45) | 0},${Math.min(255, g * 1.45) | 0},${Math.min(255, b * 1.4) | 0},${(.4 + lum * .5).toFixed(2)})`;
+      x.fillText(LET[Math.min(LET.length - 1, ((lum - .16) / .6 * LET.length) | 0)], (i + 1) * px, (j + 1) * px); }
+    return c;
+  }
+  function inv4Pose(name) {
+    const I = INV4; if (!I) return null;
+    if (I.big[name]) return I.big[name];
+    const F = I.raw[name]; if (!F) return I.big.look || I.big.stance || null;
+    return (I.big[name] = inv4Big(F, I.L));
+  }
+  function inv4Open() {
+    if (!G || !P || G.intro || CAMP || CINE || G.menuScene || state !== 'player') return;
+    const hc = inv4El(), phone = document.body.classList.contains('phone');
+    INV4 = { t0: performance.now(), k: 0, dir: 1, raw: {}, big: {}, act: null, closing: false, fin: null };
+    const I = INV4;
+    // the first look at once (coarse), the fine one and the gestures while the windows come up
+    try { I.raw.look = inv4Bake('look', 1.6); I.L = inv4Layout(I.raw.look); } catch (e) { console.error('inv4 bake', e); }
+    const todo = [['look', phone ? 2.4 : 3.2], ['reach', phone ? 2 : 2.8], ['tap', phone ? 2 : 2.8], ['raise', phone ? 2 : 2.8]];
+    const next = () => { if (INV4 !== I || I.closing || !todo.length) return; const [nm, r] = todo.shift();
+      try { const F = inv4Bake(nm, r); if (F) { I.raw[nm] = F; if (nm === 'look') I.L = inv4Layout(F); delete I.big[nm]; if (nm === 'look') I.big = {}; } } catch (e) { console.error('inv4 bake', nm, e); }
+      setTimeout(next, 16); };
+    setTimeout(next, 120);
+    document.body.classList.add('inv4on'); hc.classList.remove('out'); void hc.offsetWidth; hc.classList.add('in');
+    const loop = () => { if (INV4 !== I) return; inv4Draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+    render.lastState = 'x';   // the world once more, without your hands in it
+  }
+  function inv4Draw() {
+    const I = INV4, c = document.getElementById('inv4hero'); if (!I || !c || !I.L) return;
+    const dpr = Math.min(2, devicePixelRatio || 1), LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720;
+    if (c.width !== Math.round(LWp * dpr) || c.height !== Math.round(LHp * dpr)) { c.width = Math.round(LWp * dpr); c.height = Math.round(LHp * dpr); I.big = {}; if (I.raw.look) I.L = inv4Layout(I.raw.look); }
+    const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+    let nm = 'look';
+    if (I.act) { let t = (performance.now() - I.act.t0) / 1000; nm = null; for (const [n, d] of I.act.seq) { if (t < d) { nm = n; break; } t -= d; } if (!nm) { I.act = null; nm = 'look'; } }
+    const img = inv4Pose(nm); if (!img) return;
+    const t = (performance.now() - I.t0) / 1000, br = Math.sin(t * 1.6) * .005, sw = Math.sin(t * .7) * .6;
+    // breathing: the shoulders rise a hair; a slow sway
+    const L = I.L, w = img.width / dpr, h = img.height / dpr;
+    x.setTransform(dpr, 0, 0, dpr * (1 + br), (L.ox + sw) * dpr, L.oy * dpr - h * br * dpr * .5);
+    x.imageSmoothingEnabled = false; x.drawImage(img, 0, 0, w, h);
+  }
+  const INV4_ACTS = { tap: [['reach', .1], ['tap', .18], ['reach', .12]], raise: [['reach', .08], ['raise', .45], ['reach', .12]] };
+  function inv4Act(kind) { const I = INV4; if (!I || I.closing) return; I.act = { seq: INV4_ACTS[kind] || INV4_ACTS.tap, t0: performance.now() }; }
+  document.addEventListener('pointerdown', e => { if (!INV4 || INV4.closing || !e.target.closest || !ov.contains(e.target)) return;
+    const b = e.target.closest('button, [data-act], [data-tab], [data-bag], [data-slot], .tile'); if (!b) return; const act = (b.dataset && b.dataset.act) || '';
+    inv4Act(/^equip|^unequip/.test(act) ? 'raise' : 'tap'); }, true);
+  function inv4Close(fin) {
+    const I = INV4; if (!I) { fin(); return; } if (I.closing) return;
+    I.closing = true; I.fin = fin; ov.classList.add('inv4out'); const hc = document.getElementById('inv4hero'); if (hc) { hc.classList.remove('in'); hc.classList.add('out'); }
+    document.body.classList.add('inv4closing'); setTimeout(inv4Done, 300);
+  }
+  function inv4Done() {
+    const I = INV4, f = I && I.fin; INV4 = null; document.body.classList.remove('inv4on', 'inv4closing'); ov.classList.remove('inv4', 'inv4out');
+    const hc = document.getElementById('inv4hero'); if (hc) { hc.classList.remove('in', 'out'); const x = hc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, hc.width, hc.height); }
+    if (f) f();
   }
   // ================= attacks =================
   let peaceT = 0;
@@ -29253,7 +29585,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v740';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v741';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -39071,7 +39403,7 @@ o=]#########=>
               const i = rr * cols + cc, lv2 = Math.min(1, light(ty) * 1.4), a2 = Math.min(1, f * 1.4) * (1 - t2 * .5); putCh(i, ch, (110 + 145 * hot) * a2 + 30 * lv2, (64 + 90 * hot) * a2 + 24 * lv2, (36 + 30 * hot) * a2 + 18 * lv2); if (hot) glowAdd(i, hot * .55 * (1 - t2 * .6), 255, 150, 60); } }
           px2 = c; py2 = r; } } }
     cmbRingsDraw(inv, dirX, dirY, plX, plY, hor, projPx); GSEED = -1;   // (v722) a finisher's ring of light
-    hiliteDraw(t);   // (v723) what E would act on
+    if (!INV4) hiliteDraw(t);   // (v723) what E would act on
     if (INV3 && INV3.inR) inv3Embers(t);   // (v724) sparks off the cards
     drawStuck();   // v610
     // v608: the Warden's candles, standing round the rim of the ward: a stub of wax and a flame that flickers
@@ -39175,7 +39507,7 @@ o=]#########=>
     /* (v735) no blur over bare surfaces */ calmPass(); holdPass(); inkPass(null);   // (v733) v700's passes   // (v720) smoothRec
     // (the CRT glass keeps what you hold near: everything drawn from here to the hands' end is marked as in your hands)
     const crtHands = crtAmt > .001 && glOK; if (crtHands) { if (NEARM.length !== n0) { NEARM = new Uint8Array(n0); NSF = new Uint32Array(n0); NSB = new Uint32Array(n0); NSG = new Uint8Array(n0); } NSF.set(fgc); NSB.set(bgc); NSG.set(gly); }   // (letters held still between frames; then, at High and Ultra, the world's outlines in strokes, before the hands go over it)
-    if (state !== 'cut' && state !== 'depart' && !G.menuScene && !G.intro && !CAMP && !LD.shot && !(INV3 && INV3.inR) && !(DLG && DLG.k > .45)) drawHandsEq(t, bx, by - (pitchView + pitchAuto) * rows * .12, flick);
+    if (state !== 'cut' && state !== 'depart' && !G.menuScene && !G.intro && !CAMP && !LD.shot && !(INV3 && INV3.inR) && !INV4 && !(DLG && DLG.k > .45)) drawHandsEq(t, bx, by - (pitchView + pitchAuto) * rows * .12, flick);
     if (empOn) {
       const st2 = P.empSt || 1, kk = st2 > 1 ? .62 : .4, fade = Math.min(1, P.buffs.empower / 1.5) * (.85 + .15 * Math.sin(t * 9)), fr = (t * 14) | 0;
       for (let i = 0; i < n0; i++) { if (fgc[i] === empSnapF[i] && gly[i] === empSnapG[i]) continue;
@@ -39414,7 +39746,7 @@ o=]#########=>
       musicTick(Math.min(.1, (now - (musicTick.last || now)) / 1000)); musicTick.last = now;
       pitchView += (pitch - pitchView) * Math.min(1, dt * 20);
       // behind a game window the world is nearly covered: draw it rarely (never behind the character menu) so the window stays smooth
-      if (INV3 && state !== 'player') { INV3.fin = null; inv3Done(); }   // (v724) left some other way
+      if (INV4 && state !== 'player') { INV4.fin = null; inv4Done(); }   // (v741) left some other way
       const covered = state === 'player' ? (INV3 ? (INV3.anim || INV3.acting ? 1 : 4) : 0) : state === 'company' || state === 'loot' || state === 'ench' || state === 'paused' || state === 'dead' ? 6 : 1;
       { const g = wantGrid(); if (g.rows !== rows || (g[aspect] || g['16:9']) !== cols) resize(); }   // (v727)
       if (covered === 1 || (covered && frameNo % covered === 0) || !render.once || render.lastState !== state) { render(now / 1000); render.once = true; render.lastState = state; }
