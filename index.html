@@ -1264,6 +1264,41 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v753) the hero's plate on every screen: on a slab of cracked, mossy, blood-spattered rock; the portrait and the bars
+     rimmed as the phone's skills are; the health in blood, the mana in sparkling holy water, the stamina in shadowed notches */
+  .dpanel.compact { background: var(--rock) center / cover, #3a3632 !important; box-shadow: 0 0 0 1.5px #0a0603, 0 0 0 2.5px #8a6428, 0 0 0 3.5px #f0cf82, 0 6px 16px rgba(0,0,0,.65), inset 0 0 12px rgba(0,0,0,.4) !important; }
+  .dpanel.compact .dp-por, .dpanel.compact .dp-bar { box-shadow: 0 0 0 1.5px #0a0603, 0 0 0 2.5px #8a6428, 0 0 0 3.5px #f0cf82, 0 2px 5px rgba(0,0,0,.7) !important; border-radius: 3px !important; }
+  .dpanel.compact .dp-bar { background: #050303 !important; margin: 1px 3px; }
+  .dpanel.compact .dp-bar i::after { display: none; }
+  .dpanel.compact .dp-bar.hp i { background:
+      radial-gradient(ellipse 30% 60% at 18% 30%, rgba(255,130,120,.35), rgba(255,120,110,0) 70%),
+      linear-gradient(180deg, rgba(255,160,150,.45) 0, rgba(255,160,150,0) 30%, rgba(0,0,0,0) 70%, rgba(0,0,0,.45) 100%),
+      repeating-linear-gradient(100deg, rgba(60,0,4,.0) 0 14px, rgba(60,0,4,.35) 14px 18px, rgba(60,0,4,0) 18px 31px),
+      linear-gradient(90deg, #5a0207, #9c0d16 60%, #c0141e) !important; background-size: 100% 100%, 100% 100%, 62px 100%, 100% 100% !important; animation: dpblood 3.2s linear infinite; box-shadow: inset -3px 0 4px rgba(20,0,0,.7), inset 0 0 0 1px rgba(0,0,0,.4); }
+  @keyframes dpblood { from { background-position: 0 0, 0 0, 0 0, 0 0; } to { background-position: 0 0, 0 0, 62px 0, 0 0; } }
+  .dpanel.compact .dp-bar.hp u { background: rgba(255,200,190,.28) !important; }
+  .dpanel.compact .dp-bar.mp i { background:
+      radial-gradient(circle, rgba(255,255,255,.95) 0 .7px, rgba(255,255,255,0) 1.4px) 0 0 / 11px 7px,
+      radial-gradient(circle, rgba(220,245,255,.8) 0 .6px, rgba(255,255,255,0) 1.2px) 5px 3px / 17px 9px,
+      linear-gradient(180deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 38%, rgba(0,20,60,.35) 100%),
+      linear-gradient(90deg, #2f78c8, #6fc0f2 70%, #c8f0ff) !important; animation: dpholy 2.4s linear infinite; box-shadow: inset -2px 0 4px rgba(200,240,255,.6), 0 0 6px rgba(140,210,255,.35); }
+  @keyframes dpholy { from { background-position: 0 0, 5px 3px, 0 0, 0 0; } to { background-position: 11px -7px, -12px 12px, 0 0, 0 0; } }
+  .dpanel.compact .dp-bar.st i { background:
+      linear-gradient(180deg, rgba(255,230,170,.25) 0, rgba(0,0,0,0) 35%, rgba(0,0,0,.55) 100%),
+      repeating-linear-gradient(90deg, #8a6420 0 5px, #b48a32 5px 7px, #6a4a16 7px 9px, #1a1006 9px 10.5px) !important; box-shadow: inset -2px 0 4px rgba(0,0,0,.8), inset 0 -2px 3px rgba(0,0,0,.6); }
+  .dpanel.compact .dp-bar.st u { background: repeating-linear-gradient(90deg, rgba(255,220,150,.18) 0 9px, rgba(0,0,0,0) 9px 10.5px) !important; }
+  .dpanel.compact .dp-bar span { text-shadow: 0 0 3px #000, 0 1px 1px #000, 0 0 6px #000 !important; }
+  .dpanel.compact .dp-name b, .dpanel.compact .dp-name small, .dpanel.compact .dp-gold { text-shadow: 0 1px 2px #000, 0 0 6px #000; }
+  /* on the desktop the plate sits at the bottom left, a little larger, where the old bars were */
+  body.dota.dotac:not(.touchui) .dpanel.compact { top: auto; bottom: 12px; left: 14px; width: 360px; height: 88px; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-por { width: 70px; height: 76px; left: 7px; top: 6px; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-st { left: 88px; top: 6px; gap: 5px !important; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-bar { height: 14px; } body.dota.dotac:not(.touchui) .dpanel.compact .dp-bar span { font-size: 10.5px; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-name b { font-size: 14px; } body.dota.dotac:not(.touchui) .dpanel.compact .dp-lv { width: 26px; height: 26px; }
+  body.dota.dotac:not(.touchui) .vh-toasts { top: 12px !important; }
+  body.dota.dotac:not(.touchui) .vh-kit { top: auto !important; }
+  body.dota.dotac:not(.touchui) .vh-fx { top: auto !important; bottom: 116px !important; }
+
   /* (v752) the save's question on the grimoire's page */
   .mt-book .mtb-left .mtb-ask { display: none; } .mt-book .mtb-left.ask > .mtb-btn { display: none; }
   .mt-book .mtb-left.ask .mtb-ask { display: grid; justify-items: center; gap: 4px; padding: 0 10%; text-align: center; }
@@ -28063,7 +28098,7 @@ o=]#########=>
   // right. The world goes on behind it. (v752) Spread out, the medallions gone (plain words in their place), the abilities
   // in the middle of the screen; on a phone or a touch screen it shrinks to a plate at the top left (portrait, name, bars) ----
   const DOTA = { el: null, key: '', L: null, por: null, porSig: '', porT: 0, porK: 0, hp0: 0, hitT: 0 };
-  const dotaOn = () => true, dotaCompact = () => touchUI || document.body.classList.contains('phone');
+  const dotaOn = () => true, dotaCompact = () => true;   // (v753) the plate everywhere; the big panel set aside
   function dotaLayout(W, H) {
     const PH = Math.round(Math.max(150, Math.min(220, H * .215))), top = H - PH, S = PH - 32;
     const mm = [16, top + 20, S, S - 6];
@@ -28106,7 +28141,7 @@ o=]#########=>
     const sig = inv4Sig();
     if (DOTA.porSig === sig && DOTA.por) return; DOTA.porSig = sig;
     const frames = [];
-    for (const k of [0, 1, 23]) { let F = null; try { F = inv4Bake('look', dotaCompact() ? 2.6 : 3.6, k); } catch (e) { console.error('portrait', e); } if (!F) continue;
+    for (const k of [0, 1, 23]) { let F = null; try { F = inv4Bake('look', touchUI || document.body.classList.contains('phone') ? 2.6 : 3.2, k); } catch (e) { console.error('portrait', e); } if (!F) continue;
       const c = F.c, x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let y0 = -1, cx = 0, n = 0;
       for (let j = 0; j < c.height && y0 < 0; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { y0 = j; break; }
       let y1 = c.height; for (let j = c.height - 1; j >= 0; j--) { let any = false; for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { any = true; break; } if (any) { y1 = j; break; } }
@@ -28118,7 +28153,7 @@ o=]#########=>
     frames.forEach((f, i) => { f.className = 'dp-pf' + (i ? '' : ' on'); box.insertBefore(f, box.firstChild); });
   }
   function dotaBuild(L) {
-    if (L.compact) { const el = document.createElement('div'); el.className = 'dpanel compact';
+    if (L.compact) { const el = document.createElement('div'); el.className = 'dpanel compact'; try { el.style.setProperty('--rock', `url(${rockTex()})`); } catch (_) {}
       el.innerHTML = `<div class="dp-por" data-go="stats" title="Character"><i class="dp-light"></i><i class="dp-hurt"></i><b class="dp-lv"><span></span></b></div>
         <div class="dp-st"><div class="dp-name"><b></b><small></small></div><div class="dp-bar hp" data-go="stats"><i></i><u></u><span></span></div><div class="dp-bar mp" data-go="stats"><i></i><u></u><span></span></div><div class="dp-bar st" data-go="stats"><i></i><u></u><span></span></div><div class="dp-stats" hidden></div></div><div class="dp-gold" data-go="inv"></div>`;
       return el; }
@@ -28171,6 +28206,31 @@ o=]#########=>
         html = rows.map(([g, v, t]) => `<span title="${t}"><b>${g}</b>${v}</span>`).join(''); } catch (_) {}
       const s0 = el.querySelector('.dp-stats'); if (!s0.hidden && s0._h !== html) { s0._h = html; s0.innerHTML = html; }
       const gd = `<b>◉</b> ${P.gold | 0}`; const g0 = el.querySelector('.dp-gold'); if (g0._h !== gd) { g0._h = gd; g0.innerHTML = gd; } }
+  }
+  // ---- (v753) the stone under the hero's plate: a slab of grey-brown rock, cracked, mossed in its seams, spattered with old
+  // blood. Painted once and laid under the plate as its background ----
+  let ROCKTEX = null;
+  function rockTex() {
+    if (ROCKTEX) return ROCKTEX;
+    const W = 360, H = 110, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), im = x.createImageData(W, H), p = im.data, R = mtRng(753);
+    const fb = (a, b, o = 5) => { let s = 0, am = .5, f = 1; for (let i = 0; i < o; i++) { s += am * vnS(a * f, b * f); f *= 2.1; am *= .5; } return s / (1 - Math.pow(.5, o)); };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const n = fb(i * .035, j * .035), d = fb(i * .12 + 9, j * .12, 3), q = (j * W + i) * 4;
+      // stone: cool grey-brown, darker in its dents, lit along the top
+      let k = .5 + n * .55 + (d - .5) * .25 - (j / H) * .18; const moss = Math.max(0, fb(i * .05 + 31, j * .05 + 7, 4) - .58) * 3.2 * (j > H * .45 ? 1 : .55);
+      let r = 104 * k, g = 98 * k, b = 88 * k; if (moss > 0) { const m = Math.min(1, moss); r = r * (1 - m) + (40 + d * 30) * m; g = g * (1 - m) + (64 + d * 40) * m; b = b * (1 - m) + (30 + d * 16) * m; }
+      p[q] = r; p[q + 1] = g; p[q + 2] = b; p[q + 3] = 255; }
+    x.putImageData(im, 0, 0);
+    // cracks: dark wandering lines with a lit lip, a little moss along them
+    for (let k = 0; k < 9; k++) { let X = R() * W, Y = R() * H, a = R() * 6.3; x.lineCap = 'round';
+      for (let s = 0; s < 26 + R() * 30; s++) { const nx = X + Math.cos(a) * 3, ny = Y + Math.sin(a) * 3; x.strokeStyle = 'rgba(8,6,5,.85)'; x.lineWidth = 1.4; x.beginPath(); x.moveTo(X, Y); x.lineTo(nx, ny); x.stroke();
+        x.strokeStyle = 'rgba(180,170,150,.22)'; x.lineWidth = .8; x.beginPath(); x.moveTo(X + .8, Y + .8); x.lineTo(nx + .8, ny + .8); x.stroke();
+        if (R() < .18) { x.fillStyle = `rgba(${50 + R() * 30},${80 + R() * 40},${36},.7)`; x.beginPath(); x.arc(nx + (R() - .5) * 3, ny + (R() - .5) * 3, .8 + R() * 1.6, 0, 7); x.fill(); }
+        X = nx; Y = ny; a += (R() - .5) * .9; if (R() < .05) a += (R() < .5 ? 1 : -1) * .9; } }
+    // old blood: spatters and a run or two, dried dark
+    for (let k = 0; k < 5; k++) { const bx = R() * W, by = R() * H * .8, r0 = 3 + R() * 7; x.fillStyle = `rgba(${70 + R() * 30},6,8,.7)`; x.beginPath(); x.ellipse(bx, by, r0, r0 * (.5 + R() * .5), R() * 3, 0, 7); x.fill();
+      for (let q = 0; q < 8; q++) { x.beginPath(); x.arc(bx + (R() - .5) * r0 * 5, by + (R() - .5) * r0 * 3, .5 + R() * 1.4, 0, 7); x.fill(); }
+      if (R() < .6) { x.fillRect(bx - .8, by, 1.6, r0 * (1.5 + R() * 2)); } }
+    ROCKTEX = c.toDataURL(); return ROCKTEX;
   }
   // ================= attacks =================
   let peaceT = 0;
@@ -31217,7 +31277,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v752';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v753';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
