@@ -1264,8 +1264,14 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v752) the save's question on the grimoire's page */
+  .mt-book .mtb-left .mtb-ask { display: none; } .mt-book .mtb-left.ask > .mtb-btn { display: none; }
+  .mt-book .mtb-left.ask .mtb-ask { display: grid; justify-items: center; gap: 4px; padding: 0 10%; text-align: center; }
+  .mtb-ask p { margin: 0 0 4px; font: italic 400 clamp(10px, 1cqw, 13px) var(--label); color: #3a2214; line-height: 1.3; } .mtb-ask p b { color: #7a0c06; font-style: normal; }
+  .mtb-btn.sm { font-size: clamp(14px, 1.5cqw, 20px); padding: 4px 6px; } .mtb-btn.sm.keep { color: #4a3a2a; }
+
   /* (v751) the war-table HUD */
-  .dpanel { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 1; font-family: var(--label); }
+  .dpanel { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; z-index: 1; font-family: var(--label); cursor: default; }
   .dpanel[hidden] { display: none; }
   .dpanel .dp-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: drop-shadow(0 -6px 10px rgba(0,0,0,.55)); }
   .dpanel [data-go] { pointer-events: auto; cursor: pointer; }
@@ -1295,26 +1301,45 @@
   .dp-bar span { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; font: 700 12px/1 var(--ui); color: #fff; letter-spacing: .04em; text-shadow: 0 0 2px #000, 0 1px 1px #000, 0 0 4px #000; font-variant-numeric: tabular-nums; }
   .dp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; margin-top: 3px; font: 600 12px var(--ui); color: #e8dcc0; text-shadow: 0 1px 1px #000; font-variant-numeric: tabular-nums; }
   .dp-stats span { white-space: nowrap; } .dp-stats b { color: #d8b060; margin-right: 4px; font-weight: 400; }
-  .dp-menu { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 12px; }
-  .dp-med { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; position: relative; color: #f6dc98;
-    background: radial-gradient(circle at 50% 30%, rgba(255,228,170,.2), rgba(255,228,170,0) 46%), radial-gradient(circle closest-side, #241a10 0 70%, #120c07 76%, #050302 78% 81%, rgba(0,0,0,0) 82%),
-      conic-gradient(from 200deg, #4a3214, #e9c56e 12%, #8a6226 24%, #3a2710 38%, #b88a3e 52%, #f6da8e 63%, #7a5620 76%, #3a2710 88%, #4a3214);
-    box-shadow: 0 0 0 1.5px #0a0603, 0 4px 10px rgba(0,0,0,.7); transition: filter .15s, transform .15s; }
-  .dp-med b { font-size: 20px; line-height: 1; text-shadow: 0 1px 2px #000; } .dp-med small { position: absolute; bottom: 100%; margin-bottom: 6px; opacity: 0; transition: opacity .15s; pointer-events: none; background: rgba(10,7,4,.9); padding: 2px 6px; box-shadow: 0 0 0 1px #8a6428; font: 600 9.5px var(--label); letter-spacing: .1em; text-transform: uppercase; color: #b8a07a; white-space: nowrap; }
-  .dp-med:hover { filter: brightness(1.3); transform: translateY(-1px); } .dp-med:hover small { opacity: 1; }
   .dp-gold { position: absolute; right: 22px; top: 50px; font: 700 15px var(--ui); color: #ffd870; text-shadow: 0 1px 2px #000; } .dp-gold b { color: #e6b040; }
   /* the rest of the HUD, moved to fit round the panel */
-  body.dota .vh-bars { display: none !important; }
-  body.dota .ab-bar { left: var(--dabx) !important; transform: none !important; bottom: calc(var(--dph) * .5 - 40px) !important; justify-items: start; z-index: 3; }
-  body.dota .ab-slots { background: none !important; border: 0 !important; box-shadow: none !important; border-image: none !important; padding: 0 !important; gap: 6px !important; }
-  body.dota .ab-slot, body.dota .ab-slot img.gic, body.dota .ab-qp, body.dota .ab-qp img.gic { width: 54px !important; height: 54px !important; }
-  body.dota .ab-slot, body.dota .ab-qp { box-shadow: 0 0 0 2px #0a0603, 0 0 0 3.5px #8a6428, 0 0 0 4.5px #f0cf82, 0 4px 8px rgba(0,0,0,.7) !important; border-radius: 3px; }
-  body.dota .ab-stat { margin-bottom: 8px; }
-  body.dota .vh-fx { bottom: calc(var(--dph) + 14px) !important; }
-  body.dota .prompt { bottom: calc(var(--dph) + 18px) !important; }
-  body.dota .vh-kit { bottom: calc(var(--dph) + 10px) !important; }
-  body.dota .vh-sneak { bottom: calc(var(--dph) + 64px) !important; }
-  body.dota .vh-where.plate { top: auto !important; bottom: calc(var(--dph) - 6px) !important; left: 18px !important; width: auto !important; transform: none; z-index: 2; }
+  body.dota:not(.dotac) .vh-bars { display: none !important; }
+  body.dota:not(.dotac) .ab-bar { left: var(--dabx) !important; transform: none !important; bottom: calc(var(--dph) * .5 - 40px) !important; justify-items: start; z-index: 3; }
+  body.dota:not(.dotac) .ab-slots { background: none !important; border: 0 !important; box-shadow: none !important; border-image: none !important; padding: 0 !important; gap: 6px !important; }
+  body.dota:not(.dotac) .ab-slot, body.dota:not(.dotac) .ab-slot img.gic, body.dota:not(.dotac) .ab-qp, body.dota:not(.dotac) .ab-qp img.gic { width: 54px !important; height: 54px !important; }
+  body.dota:not(.dotac) .ab-slot, body.dota:not(.dotac) .ab-qp { box-shadow: 0 0 0 2px #0a0603, 0 0 0 3.5px #8a6428, 0 0 0 4.5px #f0cf82, 0 4px 8px rgba(0,0,0,.7) !important; border-radius: 3px; }
+  body.dota:not(.dotac) .ab-stat { margin-bottom: 8px; }
+  body.dota:not(.dotac) .vh-fx { bottom: calc(var(--dph) + 14px) !important; }
+  body.dota:not(.dotac) .prompt { bottom: calc(var(--dph) + 18px) !important; }
+  body.dota:not(.dotac) .vh-kit { bottom: calc(var(--dph) + 10px) !important; }
+  body.dota:not(.dotac) .vh-sneak { bottom: calc(var(--dph) + 64px) !important; }
+  body.dota:not(.dotac) .vh-where.plate { top: auto !important; bottom: calc(var(--dph) - 6px) !important; left: 18px !important; width: auto !important; transform: none; z-index: 2; }
+
+  /* (v752) spread out: the abilities in the middle of the screen, words for the menus at the right */
+  body.dota:not(.dotac) .ab-bar { left: 50% !important; transform: translateX(-50%) !important; justify-items: center !important; bottom: calc(var(--dph) * .5 - 42px) !important; }
+  body.dota:not(.dotac) .ab-slots { gap: 10px !important; }
+  .dp-st { gap: 7px !important; }
+  .dp-stats { gap: 5px 14px !important; margin-top: 5px !important; }
+  .dp-links { position: absolute; right: 26px; bottom: 18px; display: grid; grid-template-columns: auto auto; justify-items: end; gap: 8px 22px; }
+  .dp-links span { font: 600 11.5px var(--label); letter-spacing: .16em; text-transform: uppercase; color: #b8a07a; text-shadow: 0 1px 2px #000; padding: 1px 2px; transition: color .15s; }
+  .dp-links span:hover { color: #ffe1a0; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(240,207,130,.6); }
+  .dp-gold { right: 28px !important; top: 46px !important; }
+  /* (v752) on a phone or a touch screen: a plate at the top left, portrait, name, bars */
+  .dpanel.compact { left: max(8px, env(safe-area-inset-left, 0px)); top: 6px; bottom: auto; right: auto; width: min(300px, 40vw); height: 70px; border-radius: 8px;
+    background: linear-gradient(#2c2620, #13100d); box-shadow: 0 0 0 1.5px #0a0603, 0 0 0 3px #8a6428, 0 0 0 4px #f0cf82, 0 6px 14px rgba(0,0,0,.6); }
+  .dpanel.compact .dp-por { left: 5px; top: 5px; width: 54px; height: 60px; border-radius: 6px; box-shadow: inset 0 0 0 1px #000, 0 0 0 1.5px #8a6428; }
+  .dpanel.compact .dp-lv { width: 22px; height: 22px; left: 1px; bottom: 1px; } .dpanel.compact .dp-lv span { font-size: 11px; }
+  .dpanel.compact .dp-st { position: absolute; left: 66px; right: 8px; top: 5px; gap: 3px !important; }
+  .dpanel.compact .dp-name b { font-size: 12px; } .dpanel.compact .dp-name small { font-size: 9.5px; }
+  .dpanel.compact .dp-bar { height: 12px; } .dpanel.compact .dp-bar span { font-size: 9.5px; }
+  .dpanel.compact .dp-gold { position: absolute; left: auto; right: 6px !important; top: 3px !important; font-size: 11px; }
+  body.dota.dotac .vh-bars { display: none !important; }
+  body.dota.dotac .vh-toasts { top: 84px !important; }
+  body.dota.dotac .vh-fx { top: 150px !important; }
+  body.dota.dotac .vh-kit { top: 84px !important; }
+  body.dota.dotac .ab-slot, body.dota.dotac .ab-qp { box-shadow: 0 0 0 1.5px #0a0603, 0 0 0 2.5px #8a6428, 0 0 0 3.5px #f0cf82 !important; border-radius: 3px; }
+  .dpanel:not(.compact) .dp-st { height: auto !important; } .dp-name { min-height: 18px; flex: none; }
+  .dpanel:not(.compact) .dp-st { gap: 5px !important; } .dpanel:not(.compact) .dp-bar { height: 16px; } .dpanel:not(.compact) .dp-stats { margin-top: 2px !important; gap: 3px 14px !important; }
 
   /* (v750) the phone's controls, again: round, in the manner of the old real-time games' command rings. Every button is a
      disc of dark stone in a ring of worked bronze-gold (bright where the light catches it), the big strike button with a
@@ -27858,7 +27883,7 @@ o=]#########=>
     const leaves = [];
     for (let k = 0; k < 7; k++) { const lf = document.createElement('div'); lf.className = 'mtb-leaf'; lf.style.setProperty('--k', k);
       const fr = img(paintPage(bw, bh, 40 + k, 1), 'mtb-face mtb-front'), bk = document.createElement('div'); bk.className = 'mtb-face mtb-back'; bk.appendChild(img(paintPage(bw, bh, 50 + k, -1), 'mtb-paper'));
-      if (k === 6) { const n = document.createElement('div'); n.className = 'mtb-left'; n.innerHTML = `<button class="mtb-btn" data-go="new">New Game<small>a new soul</small></button>`; bk.appendChild(n); }
+      if (k === 6) { const n = document.createElement('div'); n.className = 'mtb-left'; n.innerHTML = `<button class="mtb-btn" data-go="new">New Game<small>a new soul</small></button><div class="mtb-ask"><p>A new soul gives up <b class="mtb-who"></b>, kept by the Fairy.</p><button class="mtb-btn sm" data-go="newyes">Begin anew</button><button class="mtb-btn sm keep" data-go="newno">Keep the tale</button></div>`; bk.appendChild(n); }
       lf.appendChild(fr); lf.appendChild(bk); book.appendChild(lf); leaves.push(lf); }
     { const cv = document.createElement('div'); cv.className = 'mtb-leaf mtb-cover'; const fr = img(paintCover(bw + 2, bh + 2, 666), 'mtb-face mtb-front'), bk = document.createElement('div'); bk.className = 'mtb-face mtb-back';
       const inner = paintPage(bw, bh, 60, -1); { const x = inner.getContext('2d'); x.fillStyle = 'rgba(40,16,10,.86)'; x.fillRect(0, 0, bw, bh); } bk.appendChild(img(inner, 'mtb-paper'));
@@ -27890,13 +27915,15 @@ o=]#########=>
     // the soft shadows of the things on the wood
     // waking things: the mouse wakes them by passing over; a finger by a first touch, and acts on the second
     const tend = document.createElement('canvas'); tend.className = 'mtb-tend'; book.appendChild(tend);
-    const wake = (node, on) => { const was = node.classList.contains('on'); node.classList.toggle('on', on); if (node === dag) el.classList.toggle('bleed', on); if (node === book && on && !was) bookTendrils(book, tend); };
+    const wake = (node, on) => { const was = node.classList.contains('on'); node.classList.toggle('on', on); if (node === dag) el.classList.toggle('bleed', on); if (node === book && on && !was) bookTendrils(book, tend); if (node === book && !on) { const lp = book.querySelector('.mtb-left'); if (lp) lp.classList.remove('ask'); } };
     for (const node of [book, skull, dag]) {
       node.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') wake(node, true); });
       node.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') wake(node, false); });
       node.addEventListener('click', e => { if (e.target.closest('button')) return; if (!node.classList.contains('on')) { [book, skull, dag].forEach(n2 => n2 !== node && wake(n2, false)); wake(node, true); } });
     }
     el.addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (!b) return; const owner = b.closest('.mt-book,.mt-skull,.mt-dagger'); if (owner && !owner.classList.contains('on')) { wake(owner, true); return; }
+      if (b.dataset.go === 'new' && menuSave) { const lp = b.closest('.mtb-left'), who = lp.querySelector('.mtb-who'); who.textContent = `${menuSave.name}'s journey (level ${menuSave.lvl})`; lp.classList.add('ask'); return; }   // (v752) the save's question, on the page
+      if (b.dataset.go === 'newyes') { bookRite('new'); return; } if (b.dataset.go === 'newno') { b.closest('.mtb-left').classList.remove('ask'); return; }
       if (b.dataset.go === 'new' || b.dataset.go === 'cont') { if (!b.disabled) bookRite(b.dataset.go); return; }
       sfx(90, 160, .25, 'sine', .04);
       const go = { new: 'newBtn', cont: 'contSave', set: 'setBtn', exit: 'quitBtn' }[b.dataset.go], t = document.getElementById(go); if (t && !t.disabled) t.click(); });
@@ -27934,8 +27961,8 @@ o=]#########=>
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
     const cap = document.createElement('div'); cap.className = 'rite-cap'; cap.innerHTML = kind === 'cont' ? '<b>The Fairy remembers…</b>' : ''; vp.appendChild(cap);
     book.classList.add('rite'); MT.el.classList.add('riting'); MCY.t = 0; if (MCY.ph) { MCY.ph = 2; MCY.t = 99; } sfx(70, 38, .9, 'sawtooth', .035); setTimeout(() => sfx(180, 40, .5, 'sine', .04), 260);
-    const R = mtRng(Date.now() & 0xffff), D = Math.hypot(W, H), N = 7;
-    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + R() * .6, dir: k % 2 ? 1 : -1, len: .8 + R() * .3, w: 34 + R() * 22, ph: R() * 6, curl: 1.5 + R() * .9, hook: .7 + R() * .8, dl: R() * .1 }));
+    const R = mtRng(Date.now() & 0xffff), D = Math.hypot(W, H), N = 5, spin = R() < .5 ? 1 : -1;   // (v752)
+    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + (R() - .5) * .2, dir: spin, len: .92 + R() * .1, w: 40 + R() * 10, ph: R() * 6, curl: 1.55 + R() * .2, hook: .9, dl: k * .045 }));
     const t0 = performance.now(), GROW = 560, DARK0 = 330, DARK1 = 720, OUT = 380;
     let swapped = false, swapT = 0;
     const ease = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
@@ -27949,12 +27976,12 @@ o=]#########=>
       // the tendrils: thick at the book, tapering, sweeping out and round the screen, the tips hooking; lit violet along one edge
       for (const q of T) { const g = ease(ms / GROW - q.dl); if (g <= 0) continue; const L = q.len * g, steps = 54, P = [];
         for (let i = 0; i <= steps; i++) { const f = i / steps, u = f * L, tip = Math.max(0, (f - .82) / .18), r = D * .86 * Math.pow(u, .95) * (1 + .1 * Math.sin(u * 7 + q.ph + ms * .01));
-          const th = q.a0 + q.dir * (Math.pow(u, 1.25) * q.curl + tip * tip * q.hook) + Math.sin(u * 11 - ms * .016 + q.ph) * .06 + Math.sin(u * 4.5 + q.ph * 2) * .22 * u;
+          const th = q.a0 + q.dir * (Math.pow(u, 1.25) * q.curl + tip * tip * q.hook) + Math.sin(u * 6 - ms * .006 + q.ph) * .045 * u;
           P.push([ox + Math.cos(th) * r, oy + Math.sin(th) * r, q.w * Math.pow(1 - f, 1.25) * (.45 + .55 * g) + .5]); }
         x.save(); x.globalAlpha = fade; x.shadowColor = 'rgba(140,50,255,.9)'; x.shadowBlur = 22; ribbon(P, 1); x.fillStyle = '#050208'; x.fill(); x.shadowBlur = 0;
         const lit = P.map(([a, b2, w]) => [a, b2, w * .35]); x.globalAlpha = fade * .5; ribbon(lit.map(([a, b2, w], i) => [a - w * .9, b2 - w * .9, w]), 1); x.fillStyle = 'rgba(120,60,200,.55)'; x.fill();
         x.globalAlpha = fade; x.strokeStyle = 'rgba(190,120,255,.4)'; x.lineWidth = 1; ribbon(P, 1); x.stroke(); x.restore();
-        glyphRibbon(x, P, 15, 13, '#c9a0ff', ms, fade * .9); }   // (v749) the glyphs that shimmer round them
+        glyphRibbon(x, P, 22, 12, '#c9a0ff', ms, fade * .7); }   // (v749) the glyphs that shimmer round them
       // the dark, closing out from the book, its rim burning violet
       const dk = ease((ms - DARK0) / (DARK1 - DARK0));
       if (dk > 0) { const rr = dk * D * 1.05 + 1; x.save(); x.globalAlpha = fade;
@@ -27969,7 +27996,7 @@ o=]#########=>
     };
     RITE = { ready: false, swap() {
       book.classList.remove('rite');
-      if (kind === 'new') { const b = document.getElementById('newBtn'); if (b) b.click();
+      if (kind === 'new') { showCreate();
         const f = document.getElementById('campFog'); if (f) { f.classList.add('instant', 'dusk'); void f.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { f.classList.remove('instant'); RITE.ready = true; }));  } else RITE.ready = true; return; }
       cap.classList.add('on');
       setTimeout(async () => { const t1 = performance.now(); try { const cb = document.getElementById('contSave'); if (cb && !cb.disabled) await continueSave(); } catch (e) { console.error('continue', e); }
@@ -27983,7 +28010,7 @@ o=]#########=>
     const x = cv.getContext('2d'), sx = w * 1.2, sy = h * .15, t0 = performance.now(), R = mtRng(t0 & 0xffff);
     // the leaves turn on this schedule (it matches the stylesheet): the cover, then seven leaves
     const starts = [.2, ...[...Array(7)].map((_, k) => .36 + k * .075)], DUR = .34, END = starts[starts.length - 1] + DUR + .28;
-    const arms = [{ by: .97, ph: R() * 6, w: 12 }, { by: .03, ph: R() * 6, w: 10 }, { by: .55, ph: R() * 6, w: 4.5 }];
+    const arms = [{ by: .96, ph: R() * 6, w: 9 }, { by: .04, ph: R() * 6, w: 8 }];   // (v752) two, top and bottom
     const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const step = now => {
       if (!book.classList.contains('on')) { x.clearRect(0, 0, cv.width, cv.height); return; }
@@ -27993,7 +28020,7 @@ o=]#########=>
       const out = t < END ? Math.min(1, t / .2) : Math.max(0, 1 - (t - END) / .25);
       if (out <= 0 && t > END) { x.clearRect(0, 0, CW, CH); return; }
       for (const a of arms) { const bx = sx, by2 = sy + a.by * h, tx = sx + (ex - sx) * (a.by === .55 ? .6 : 1) * out, ty = sy + (a.by === .55 ? .5 + Math.sin(t * 6 + a.ph) * .2 : a.by) * h + Math.sin(t * 9 + a.ph) * 6;
-        const N = 26, pts = []; for (let i = 0; i <= N; i++) { const f = i / N, mx = bx + (tx - bx) * f, my = by2 + (ty - by2) * f, bow = Math.sin(f * Math.PI) * (a.by > .5 ? 1 : -1) * h * .12 * out, wig = Math.sin(f * 10 - t * 14 + a.ph) * 3 * f;
+        const N = 26, pts = []; for (let i = 0; i <= N; i++) { const f = i / N, mx = bx + (tx - bx) * f, my = by2 + (ty - by2) * f, bow = Math.sin(f * Math.PI) * (a.by > .5 ? 1 : -1) * h * .12 * out, wig = Math.sin(f * 6 - t * 6 + a.ph) * 2 * f;
           pts.push([mx + wig * .3, my + bow + wig, a.w * (1 - f * .9) * (.4 + .6 * out)]); }
         x.save(); x.shadowColor = 'rgba(150,60,255,.9)'; x.shadowBlur = 10; x.beginPath();
         for (let i = 0; i < pts.length; i++) { const [px, py, ww] = pts[i], [qx, qy] = pts[Math.min(N, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)], nx = -(qy - ry), ny = qx - rx, nl = Math.hypot(nx, ny) || 1; x[i ? 'lineTo' : 'moveTo'](px + nx / nl * ww, py + ny / nl * ww); }
@@ -28033,36 +28060,34 @@ o=]#########=>
   // The minimap sits in its own frame at the bottom left; beside it the hero's portrait, alive (breathing, glancing about,
   // flinching when struck), with the level on a gem ringed by experience; then the name, the health, mana and stamina bars
   // and a few stats; the abilities in a tray in the middle with buffs and harms above them; the menus as medallions to the
-  // right. The world goes on behind it. Desktop only (the phone keeps its own controls) ----
+  // right. The world goes on behind it. (v752) Spread out, the medallions gone (plain words in their place), the abilities
+  // in the middle of the screen; on a phone or a touch screen it shrinks to a plate at the top left (portrait, name, bars) ----
   const DOTA = { el: null, key: '', L: null, por: null, porSig: '', porT: 0, porK: 0, hp0: 0, hitT: 0 };
-  const dotaOn = () => !touchUI && !document.body.classList.contains('phone');
+  const dotaOn = () => true, dotaCompact = () => touchUI || document.body.classList.contains('phone');
   function dotaLayout(W, H) {
-    const PH = Math.round(Math.max(150, Math.min(236, H * .235))), top = H - PH, S = PH - 30;
-    const mm = [14, top + 18, S, S - 6];
-    const por = [mm[0] + S + 26, top + 10, Math.round(PH * .74), PH - 22];
-    const st = [por[0] + por[2] + 14, top + 22, Math.max(230, Math.min(300, W * .2)), PH - 34];
-    const abx = st[0] + st[2] + 22, right = W - 14;
+    const PH = Math.round(Math.max(150, Math.min(220, H * .215))), top = H - PH, S = PH - 32;
+    const mm = [16, top + 20, S, S - 6];
+    const por = [mm[0] + S + 34, top + 14, Math.round(PH * .7), PH - 28];
+    const abx = Math.round(W / 2), stx = por[0] + por[2] + 20, st = [stx, top + 16, Math.max(200, Math.min(320, abx - 250 - stx)), PH - 38];
+    const right = W - 14;
     return { W, H, PH, top, mm, por, st, abx, right };
   }
   // the panel itself, painted once per size: its outline steps down from the map to the middle and again to the right
   function dotaPaint(L) {
     const { W, PH } = L, rise = 0, c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * dpr); c.height = Math.round(PH * dpr);
     const x = c.getContext('2d'); x.scale(dpr, dpr);
-    const yA = 0, yB = 8, yC = 26, xB = L.mm[0] + L.mm[2] + 12, xC = L.abx - 8, xD = Math.min(W - 250, xC + 460), yD = 40;
+    const yA = 0, yB = 10, yC = 22, xB = L.mm[0] + L.mm[2] + 16, xC = Math.max(xB + 40, L.abx - 260), xD = Math.min(W - 230, L.abx + 260), yD = 34;
     const outline = () => { x.beginPath(); x.moveTo(0, PH); x.lineTo(0, yA + 10); x.lineTo(10, yA); x.lineTo(xB - 14, yA); x.lineTo(xB, yB); x.lineTo(xC - 16, yB); x.lineTo(xC, yC); x.lineTo(xD, yC); x.lineTo(xD + 16, yD); x.lineTo(W, yD); x.lineTo(W, PH); x.closePath(); };
     // dark iron, a little warm, with a grain and plates
     outline(); const g = x.createLinearGradient(0, 0, 0, PH); g.addColorStop(0, '#36302a'); g.addColorStop(.18, '#221d18'); g.addColorStop(1, '#0f0c0a'); x.fillStyle = g; x.fill();
     x.save(); outline(); x.clip();
     for (let i = 0; i < 900; i++) { const px = h2(i, 1) * W, py = h2(i, 2) * PH; x.fillStyle = `rgba(${h2(i, 3) < .5 ? '255,230,190' : '0,0,0'},${.03 + h2(i, 4) * .05})`; x.fillRect(px, py, 1 + h2(i, 5) * 2, 1); }
-    for (let px = 160; px < W; px += 170 + (px % 3) * 7) { x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(px, 0, 1.5, PH); x.fillStyle = 'rgba(255,220,170,.06)'; x.fillRect(px + 1.5, 0, 1, PH); }
-    // knotwork bands along the bottom
-    x.strokeStyle = 'rgba(200,160,90,.16)'; x.lineWidth = 1; for (let px = 0; px < W; px += 14) { x.beginPath(); x.moveTo(px, PH - 10); x.lineTo(px + 7, PH - 4); x.lineTo(px + 14, PH - 10); x.stroke(); }
     x.restore();
     // the bronze trim along the top edge, lit from above; rivets along it
     const trim = (w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(0, yA + 10); x.lineTo(10, yA); x.lineTo(xB - 14, yA); x.lineTo(xB, yB); x.lineTo(xC - 16, yB); x.lineTo(xC, yC); x.lineTo(xD, yC); x.lineTo(xD + 16, yD); x.lineTo(W, yD); x.stroke(); };
     trim(6, '#0a0705'); trim(3.5, '#8a6428'); trim(1.4, '#f0cf82');
     const rivet = (rx, ry) => { const rg = x.createRadialGradient(rx - 1, ry - 1, .5, rx, ry, 4); rg.addColorStop(0, '#ffe7a8'); rg.addColorStop(.5, '#a87a32'); rg.addColorStop(1, '#2a1c0a'); x.fillStyle = rg; x.beginPath(); x.arc(rx, ry, 3.2, 0, 7); x.fill(); };
-    for (let px = 30; px < W - 20; px += 46) { const ry = px < xB - 14 ? yA : px < xC - 16 ? yB : px < xD ? yC : yD; rivet(px, ry + 9); }
+    for (let px = 40; px < W - 20; px += 120) { const ry = px < xB - 14 ? yA : px < xC - 16 ? yB : px < xD ? yC : yD; rivet(px, ry + 9); }
     // a sunk well with a bronze frame (cut through when it is the map's window)
     const well = (r, clear, rad = 6) => { const [wx, wy, ww, wh] = [r[0], r[1] - L.top, r[2], r[3]];
       const rr = (X, Y, Ww, Hh, R) => { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + Ww, Y, X + Ww, Y + Hh, R); x.arcTo(X + Ww, Y + Hh, X, Y + Hh, R); x.arcTo(X, Y + Hh, X, Y, R); x.arcTo(X, Y, X + Ww, Y, R); x.closePath(); };
@@ -28073,7 +28098,7 @@ o=]#########=>
       for (const [cx, cy] of [[wx - 4, wy - 4], [wx + ww + 4, wy - 4], [wx - 4, wy + wh + 4], [wx + ww + 4, wy + wh + 4]]) rivet(cx, cy); };
     well(L.mm, true, 4); well(L.por, false, 8);
     // the tray under the abilities, and the plate of the right with its sockets
-    { const ty = yC + 16, tw = Math.min(xD - xC - 10, 440); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(xC + 6, ty, tw, PH - ty - 12); x.strokeStyle = 'rgba(240,207,130,.25)'; x.strokeRect(xC + 6.5, ty + .5, tw, PH - ty - 12); }
+    { const ty = yC + 18, tw = xD - xC - 20; x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(xC + 10, ty, tw, PH - ty - 14); x.strokeStyle = 'rgba(240,207,130,.18)'; x.strokeRect(xC + 10.5, ty + .5, tw, PH - ty - 14); }
     return c;
   }
   // the portrait: the hero's head and shoulders, from the bag's own stage-lit bakes; three glances, crossfaded now and then
@@ -28081,7 +28106,7 @@ o=]#########=>
     const sig = inv4Sig();
     if (DOTA.porSig === sig && DOTA.por) return; DOTA.porSig = sig;
     const frames = [];
-    for (const k of [0, 1, 23]) { let F = null; try { F = inv4Bake('look', 3.6, k); } catch (e) { console.error('portrait', e); } if (!F) continue;
+    for (const k of [0, 1, 23]) { let F = null; try { F = inv4Bake('look', dotaCompact() ? 2.6 : 3.6, k); } catch (e) { console.error('portrait', e); } if (!F) continue;
       const c = F.c, x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let y0 = -1, cx = 0, n = 0;
       for (let j = 0; j < c.height && y0 < 0; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { y0 = j; break; }
       let y1 = c.height; for (let j = c.height - 1; j >= 0; j--) { let any = false; for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { any = true; break; } if (any) { y1 = j; break; } }
@@ -28093,6 +28118,10 @@ o=]#########=>
     frames.forEach((f, i) => { f.className = 'dp-pf' + (i ? '' : ' on'); box.insertBefore(f, box.firstChild); });
   }
   function dotaBuild(L) {
+    if (L.compact) { const el = document.createElement('div'); el.className = 'dpanel compact';
+      el.innerHTML = `<div class="dp-por" data-go="stats" title="Character"><i class="dp-light"></i><i class="dp-hurt"></i><b class="dp-lv"><span></span></b></div>
+        <div class="dp-st"><div class="dp-name"><b></b><small></small></div><div class="dp-bar hp" data-go="stats"><i></i><u></u><span></span></div><div class="dp-bar mp" data-go="stats"><i></i><u></u><span></span></div><div class="dp-bar st" data-go="stats"><i></i><u></u><span></span></div><div class="dp-stats" hidden></div></div><div class="dp-gold" data-go="inv"></div>`;
+      return el; }
     const el = document.createElement('div'); el.className = 'dpanel'; el.style.height = L.PH + 'px';
     const bg = dotaPaint(L); bg.className = 'dp-bg'; el.appendChild(bg);
     const p = L.por, s = L.st, rel = r => `left:${r[0]}px;top:${r[1] - L.top}px;width:${r[2]}px;height:${r[3]}px`;
@@ -28105,7 +28134,7 @@ o=]#########=>
         <div class="dp-bar st" data-go="stats"><i></i><u></u><span></span></div>
         <div class="dp-stats" data-go="stats"></div>
       </div>
-      <div class="dp-menu">${[['inv', 'Inventory', '◈'], ['stats', 'Character', '♜'], ['skl', 'Skills', '✦'], ['quests', 'Quests', '❖'], ['map', 'Map', '◎']].map(([go, t, g]) => `<span class="dp-med" data-go="${go}" title="${t}"><b>${g}</b><small>${t}</small></span>`).join('')}</div>
+      <div class="dp-links">${[['inv', 'Inventory'], ['stats', 'Character'], ['skl', 'Skills'], ['quests', 'Quests'], ['map', 'Map']].map(([go, t]) => `<span data-go="${go}">${t}</span>`).join('')}</div>
       <div class="dp-gold" data-go="inv"></div>`);
     return el;
   }
@@ -28113,9 +28142,12 @@ o=]#########=>
     const on = dotaOn() && state === 'play' && !(G && G.intro);
     document.body.classList.toggle('dota', dotaOn());
     if (!on) { if (DOTA.el) DOTA.el.hidden = true; return; }
-    const W = vp.clientWidth, H = vp.clientHeight, key = W + 'x' + H;
-    if (!DOTA.el || DOTA.key !== key) { const L = dotaLayout(W, H); const el = dotaBuild(L); if (DOTA.el) DOTA.el.remove(); DOTA.el = el; DOTA.key = key; DOTA.L = L; DOTA.porSig = ''; DOTA.por = null;
-      document.body.style.setProperty('--dph', L.PH + 'px'); document.body.style.setProperty('--dabx', L.abx + 'px'); }
+    const W = vp.clientWidth, H = vp.clientHeight, cmp = dotaCompact(), key = W + 'x' + H + (cmp ? 'c' : '');
+    document.body.classList.toggle('dotac', cmp);
+    if (!DOTA.el || DOTA.key !== key) { const L = cmp ? { compact: true, W, H, PH: 0, abx: W / 2 } : dotaLayout(W, H); const el = dotaBuild(L);
+      el.addEventListener('pointerdown', e => { if (!e.target.closest('[data-go]')) { e.stopPropagation(); e.preventDefault(); } });   // the panel is not the world: no strike, no grab
+      el.addEventListener('mousedown', e => { if (!e.target.closest('[data-go]')) e.stopPropagation(); }); el.addEventListener('click', e => e.stopPropagation()); if (DOTA.el) DOTA.el.remove(); DOTA.el = el; DOTA.key = key; DOTA.L = L; DOTA.porSig = ''; DOTA.por = null;
+      document.body.style.setProperty('--dph', (cmp ? 0 : L.PH) + 'px'); document.body.style.setProperty('--dabx', L.abx + 'px'); }
     if (DOTA.el.parentNode !== vhud) vhud.insertBefore(DOTA.el, vhud.firstChild);
     DOTA.el.hidden = false;
     const el = DOTA.el, now = performance.now();
@@ -28137,7 +28169,7 @@ o=]#########=>
     if (now - (DOTA.stT || 0) > 500) { DOTA.stT = now; let html = '';
       try { const [lo, hi] = D.melee(P); const rows = [['⚔', `${Math.round(lo)}–${Math.round(hi)}`, 'Damage'], ['⛨', D.armor(P), 'Armour'], ['➶', D.speed(P).toFixed(1), 'Move speed'], ['✧', Math.round(D.crit(P) * 100) + '%', 'Critical'], ['◌', Math.round(D.dodge(P) * 100) + '%', 'Dodge'], ['⟳', '×' + (1 / D.haste(P)).toFixed(2), 'Attack speed']];
         html = rows.map(([g, v, t]) => `<span title="${t}"><b>${g}</b>${v}</span>`).join(''); } catch (_) {}
-      const s0 = el.querySelector('.dp-stats'); if (s0._h !== html) { s0._h = html; s0.innerHTML = html; }
+      const s0 = el.querySelector('.dp-stats'); if (!s0.hidden && s0._h !== html) { s0._h = html; s0.innerHTML = html; }
       const gd = `<b>◉</b> ${P.gold | 0}`; const g0 = el.querySelector('.dp-gold'); if (g0._h !== gd) { g0._h = gd; g0.innerHTML = gd; } }
   }
   // ================= attacks =================
@@ -31185,7 +31217,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v751';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v752';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -41192,7 +41224,7 @@ o=]#########=>
       const tcw = Math.max(2, Math.round(cols / 95)), tch = Math.max(1, Math.round(tcw * cellW / cellH));
       const ph = document.body.classList.contains('phone'); let tw2 = ph ? 13 : 15, th2 = Math.min(ph ? 9 : 11, Math.floor((rows * (ph ? .24 : .3)) / tch));
       let mc = cols - tw2 * tcw - 2, mr = 1;
-      if (DOTA.L && state === 'play' && document.body.classList.contains('dota')) { const L = DOTA.L, x0d = (vpW - cv.width / scale) / 2, y0d = (vpH - cv.height / scale) / 2, cwc = cellW / scale, chc = cellH / scale;   // (v751) in the panel's frame
+      if (DOTA.L && DOTA.L.mm && state === 'play' && document.body.classList.contains('dota') && !document.body.classList.contains('dotac')) { const L = DOTA.L, x0d = (vpW - cv.width / scale) / 2, y0d = (vpH - cv.height / scale) / 2, cwc = cellW / scale, chc = cellH / scale;   // (v751) in the panel's frame
         tw2 = Math.max(5, Math.floor(L.mm[2] / cwc / tcw) - 1); th2 = Math.max(4, Math.floor(L.mm[3] / chc / tch) - 1); mc = Math.round((L.mm[0] - x0d) / cwc) + 1; mr = Math.round((L.mm[1] - y0d) / chc) + 1; }
       mmCells = [mc - 1, mr - 1, mc + tw2 * tcw, mr + th2 * tch];
       mmWin = { mc, mr, tcw, tch, gx0: Math.floor(P.x) - (tw2 >> 1), gy0: Math.floor(P.y) - (th2 >> 1), tw2, th2 };
@@ -41409,7 +41441,7 @@ o=]#########=>
   let lockErrToast = false;
   // (v712) in play, a click anywhere on the view takes the mouse back (not only one that lands on the canvas itself)
   document.addEventListener('pointerdown', e => { if (state !== 'play' || !fine || e.pointerType === 'touch' || document.pointerLockElement === cv) return;
-    const t = e.target; if (!t || t === cv || !vp.contains(t) || t.closest('button, input, select, textarea, a, [role="button"]')) return; lock(); }, true);
+    const t = e.target; if (!t || t === cv || !vp.contains(t) || t.closest('button, input, select, textarea, a, [role="button"], .dpanel, [data-go], [data-bs], [data-qp]')) return; lock(); }, true);   // (v752) the panel is not the world
   cv.addEventListener('contextmenu', e => e.preventDefault());
   let drag = null;
   cv.addEventListener('pointermove', e => {
