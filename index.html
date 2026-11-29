@@ -1264,6 +1264,44 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v755) the table's things, larger; the open book sits a little further right so its left page stays on screen */
+  body .mt-book.on { transform: translate(60%, 1%) scale(1.05) rotate(-1.5deg); }
+  @keyframes mtrite755 { 0% { transform: translate(60%, 1%) scale(1.05) rotate(-1.5deg); } 15% { transform: translate(59%, 0%) scale(1.07) rotate(-3.5deg); } 30% { transform: translate(61%, 2%) scale(1.04) rotate(.5deg); }
+    45% { transform: translate(59.5%, .5%) scale(1.06) rotate(-2.5deg); } 60% { transform: translate(60.5%, 1.5%) scale(1.05) rotate(-.5deg); } 100% { transform: translate(60%, 1%) scale(1.05) rotate(-1.5deg); } }
+  body .mt-book.rite { animation-name: mtrite755 !important; }
+  .mtable canvas.mt-ritet { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  /* (v755) Settings and Exit written on the skull and the blade themselves */
+  body .mtable .mt-skull .mt-set, body .mtable .mt-dagger .mt-exit { left: 50% !important; top: 50% !important; bottom: auto !important; z-index: 4; padding: .25em .9em;
+    font-size: clamp(20px, 2.3cqw, 34px) !important; background: radial-gradient(closest-side, rgba(0,0,0,.72), rgba(0,0,0,.4) 60%, rgba(0,0,0,0)); transform: translate(-50%, -50%) scale(.85) !important; }
+  body .mtable .mt-skull .mt-set { top: 66% !important; }
+  body .mtable .mt-dagger .mt-exit { top: 46% !important; left: 54% !important; }
+  body .mtable .mt-skull.on .mt-set, body .mtable .mt-dagger.on .mt-exit { transform: translate(-50%, -50%) scale(1) !important; }
+  /* (v755) idle twitches: each thing on the table stirs now and then on its own beat */
+  @keyframes mtidleB { 0%, 84%, 100% { rotate: 0deg; translate: 0 0; } 85.5% { rotate: -1.4deg; translate: -2px 1px; } 87% { rotate: 1deg; translate: 2px -1px; } 88.5% { rotate: -.6deg; translate: -1px 1px; } 90% { rotate: .3deg; translate: 0 0; } 92% { rotate: 0deg; } }
+  @keyframes mtidleS { 0%, 78%, 100% { rotate: 0deg; translate: 0 0; } 79% { rotate: 4deg; translate: 0 -3px; } 80.5% { rotate: -3deg; translate: 1px -1px; } 82% { rotate: 2deg; translate: 0 0; } 83.5% { rotate: -1deg; } 85% { rotate: 0deg; } }
+  @keyframes mtclackA { 0%, 79% { opacity: 1; } 79.5% { opacity: 0; } 81% { opacity: 1; } 82% { opacity: 0; } 83%, 100% { opacity: 1; } }
+  @keyframes mtclackB { 0%, 79% { opacity: 0; } 79.5% { opacity: 1; } 81% { opacity: 0; } 82% { opacity: 1; } 83%, 100% { opacity: 0; } }
+  @keyframes mteyeidle { 0%, 78%, 100% { opacity: 0; transform: scale(.3); } 80% { opacity: .75; transform: scale(.7); } 86% { opacity: .2; transform: scale(.5); } 90% { opacity: 0; } }
+  @keyframes mtidleD { 0%, 88%, 100% { rotate: 0deg; translate: 0 0; } 89% { rotate: -2deg; translate: 0 -3px; } 90.5% { rotate: 1.4deg; translate: 0 1px; } 92% { rotate: -.6deg; translate: 0 0; } 93.5% { rotate: 0deg; } }
+  @keyframes mtglint { 0%, 88% { opacity: 0; } 90% { opacity: .9; } 94%, 100% { opacity: 0; } }
+  body .mtable .mt-book:not(.on):not(.rite) { animation: mtidleB 5.3s ease-in-out .9s infinite; }
+  body .mtable .mt-skull:not(.on) { animation: mtidleS 3.7s ease-in-out .3s infinite; }
+  body .mtable .mt-skull:not(.on) .mts-a { animation: mtclackA 3.7s steps(1, end) .3s infinite; }
+  body .mtable .mt-skull:not(.on) .mts-b { animation: mtclackB 3.7s steps(1, end) .3s infinite; }
+  body .mtable .mt-skull:not(.on) .mts-eye { animation: mteyeidle 3.7s ease-out .3s infinite; }
+  body .mtable .mt-dagger:not(.on) { animation: mtidleD 6.1s ease-in-out 2.2s infinite; }
+  body .mtable .mt-dagger:not(.on) .mtd-edge { animation: mtglint 6.1s ease-in-out 2.2s infinite; }
+  /* (v755) the first thing the title asks for */
+  .mtable .mt-hint { position: absolute; pointer-events: none; z-index: 2; transform: translateY(-50%); white-space: nowrap; font: 400 clamp(17px, 1.9cqw, 28px) var(--display); color: #d8c2ff; letter-spacing: .05em;
+    text-shadow: 0 0 10px rgba(150,80,255,.85), 0 0 26px rgba(90,30,200,.6), 0 2px 2px #000, 0 0 3px #000; opacity: 0; animation: mthintin .8s ease-out 1.4s forwards, mthint 2.2s ease-in-out 2.2s infinite; transition: opacity .25s; }
+  .mtable .mt-hint small { display: block; padding-left: 1.4em; font: italic 400 .62em var(--label); color: #b9a6d8; letter-spacing: .08em; }
+  .mtable .mt-hint b { display: inline-block; margin-right: .3em; animation: mthintarrow 1.1s ease-in-out infinite; }
+  @keyframes mthintin { to { opacity: 1; } }
+  @keyframes mthint { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.35); } }
+  @keyframes mthintarrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+  .mtable.woke .mt-hint, .mtable.riting .mt-hint { animation: none; opacity: 0 !important; }
+  @media (prefers-reduced-motion: reduce) { body .mtable .mt-book, body .mtable .mt-skull, body .mtable .mt-dagger, body .mtable .mt-skull *, .mtable .mt-hint b { animation: none !important; } .mtable .mt-hint { opacity: 1; } }
+
   /* (v754) the plate grows out of the screen's corner as rock: no rim of its own, broken edges, a shadow under its lip */
   body .dpanel.compact { background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(3px -2px 5px rgba(0,0,0,.75)) drop-shadow(1px 0 1px rgba(0,0,0,.6)); }
   body .dpanel.compact .dp-rock { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
@@ -27916,9 +27954,9 @@ o=]#########=>
     // (v748) a narrower table: its edge from 39% of the width at the top to 21.5% at the bottom; the name and the things on it
     // set down a line parallel to that edge (the wood is painted as a right-hand table and turned half round onto the left)
     const s = Math.min(H, W * .62), ta = .5, line = y => W * (.257 - .178 * y / H);
-    const bw = s * .24, bh = s * .32, by = H * .14, sky = H * .58, dy = H * .845;
+    const bw = s * .275, bh = s * .36, by = H * .06, sky = H * .555, dy = H * .85;   // (v755) larger
     const ex0 = W * .785, ex1 = W * .61, ang = -.32, cx = W * .83, cy = H * .7;
-    return { ex0, ex1, s, line, book: { w: bw, h: bh, x: line(by + bh / 2) - bw / 2, y: by }, skull: { cx: line(sky), cy: sky, size: s * .2 }, dag: { cx: line(dy), cy: dy, len: s * .36 },
+    return { ex0, ex1, s, line, book: { w: bw, h: bh, x: line(by + bh / 2) - bw / 2, y: by }, skull: { cx: line(sky), cy: sky, size: s * .25 }, dag: { cx: line(dy), cy: dy, len: s * .44 },
       title: { cx: line(H * .065) / W }, cand: [W * .3, H * .35], pcand: [W * .7, H * .65],
       cloth: { cx, cy, ang, hw: W * .155, top: -H * .62, bot: H * 1.3, tear: { u: -W * .0759 + H * .0945, v: -W * .0252 - H * .2847, len: s * .15, w: 9, c: Math.cos(ta), s: Math.sin(ta) } },
       edge: [W * .39, W * .215] };
@@ -27953,6 +27991,7 @@ o=]#########=>
       const inner = paintPage(bw, bh, 60, -1); { const x = inner.getContext('2d'); x.fillStyle = 'rgba(40,16,10,.86)'; x.fillRect(0, 0, bw, bh); } bk.appendChild(img(inner, 'mtb-paper'));
       cv.appendChild(fr); cv.appendChild(bk); book.appendChild(cv); }
     el.appendChild(book);
+    { const hn = document.createElement('div'); hn.className = 'mt-hint'; hn.innerHTML = `<b>◂</b>${touchUI ? 'Tap' : 'Press'} the book<small>to begin</small>`; hn.style.left = (B.x + B.w + 14) + 'px'; hn.style.top = (B.y + B.h * .5) + 'px'; el.appendChild(hn); }   // (v755)
     // the skull, its jaw-dropped double, the eyes' fire, the green it throws on the wood
     const Sk = L.skull, sw = Math.round(Sk.size / PX), sc = 1.25 / sw;
     const sk0 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(0), mat: boneMat }), sk1 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(.36), mat: boneMat });
@@ -27979,7 +28018,7 @@ o=]#########=>
     // the soft shadows of the things on the wood
     // waking things: the mouse wakes them by passing over; a finger by a first touch, and acts on the second
     const tend = document.createElement('canvas'); tend.className = 'mtb-tend'; book.appendChild(tend);
-    const wake = (node, on) => { const was = node.classList.contains('on'); node.classList.toggle('on', on); if (node === dag) el.classList.toggle('bleed', on); if (node === book && on && !was) bookTendrils(book, tend); if (node === book && !on) { const lp = book.querySelector('.mtb-left'); if (lp) lp.classList.remove('ask'); } };
+    const wake = (node, on) => { const was = node.classList.contains('on'); node.classList.toggle('on', on); if (node === book && on) el.classList.add('woke'); if (node === dag) el.classList.toggle('bleed', on); if (node === book && on && !was) bookTendrils(book, tend); if (node === book && !on) { const lp = book.querySelector('.mtb-left'); if (lp) lp.classList.remove('ask'); } };
     for (const node of [book, skull, dag]) {
       node.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') wake(node, true); });
       node.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') wake(node, false); });
@@ -27999,7 +28038,7 @@ o=]#########=>
     let el = null; try { el = buildTable(); } catch (e) { console.error('menu table', e); }
     if (!el) { ov.classList.remove('mt-on'); if (MT.el && MT.el.parentNode) MT.el.remove(); return; }
     if (el.parentNode !== ov) ov.insertBefore(el, ov.firstChild);
-    ov.classList.add('mt-on'); el.querySelectorAll('.on').forEach(n => n.classList.remove('on')); el.classList.remove('bleed');
+    ov.classList.add('mt-on'); el.querySelectorAll('.on').forEach(n => n.classList.remove('on')); el.classList.remove('bleed', 'woke');
     const cs = document.getElementById('contSave'), cb = el.querySelector('[data-go="cont"]'); if (cb) cb.disabled = !cs || cs.disabled;
     const own = { newBtn: '.mt-book', contSave: '.mt-book', setBtn: '.mt-skull', quitBtn: '.mt-dagger' };
     for (const [id, sel] of Object.entries(own)) { const b = document.getElementById(id), n = el.querySelector(sel); if (!b || !n || b.dataset.mt) continue; b.dataset.mt = 1;
@@ -28023,14 +28062,20 @@ o=]#########=>
     const ox = br.left - vr.left + (book.classList.contains('on') ? 0 : br.width / 2), oy = br.top - vr.top + br.height / 2;
     const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.className = 'rite'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); vp.appendChild(cv);
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    // (v755) the tendrils live on their own sheet laid UNDER the open book, so they come out from beneath its pages rather than
+    // being painted over it; a dark seep spreads from under the book first, and each one leaves from the book's own edge
+    const tr = MT.el.getBoundingClientRect(), ut = document.createElement('canvas'); ut.className = 'mt-ritet'; ut.width = Math.round(tr.width * dpr); ut.height = Math.round(tr.height * dpr); MT.el.insertBefore(ut, book);
+    const y = ut.getContext('2d'); y.scale(dpr, dpr); const tx0 = vr.left - tr.left, ty0 = vr.top - tr.top;
+    const open = book.classList.contains('on'), hw = open ? br.width * .97 : br.width / 2, hh = br.height * .46;
+    const rEdge = a => Math.min(hw / Math.max(.001, Math.abs(Math.cos(a))), hh / Math.max(.001, Math.abs(Math.sin(a))));
     const cap = document.createElement('div'); cap.className = 'rite-cap'; cap.innerHTML = kind === 'cont' ? '<b>The Fairy remembers…</b>' : ''; vp.appendChild(cap);
     book.classList.add('rite'); MT.el.classList.add('riting'); MCY.t = 0; if (MCY.ph) { MCY.ph = 2; MCY.t = 99; } sfx(70, 38, .9, 'sawtooth', .035); setTimeout(() => sfx(180, 40, .5, 'sine', .04), 260);
     const R = mtRng(Date.now() & 0xffff), D = Math.hypot(W, H), N = 5, spin = R() < .5 ? 1 : -1;   // (v752)
-    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + (R() - .5) * .2, dir: spin, len: .92 + R() * .1, w: 40 + R() * 10, ph: R() * 6, curl: 1.55 + R() * .2, hook: .9, dl: k * .045 }));
+    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + Math.PI / N * .5, dir: spin, len: .95, w: 46, ph: k * 1.3, curl: 1.25, hook: .7, dl: k * .03 }));   // (v755) identical, evenly round: none can cross another
     const t0 = performance.now(), GROW = 560, DARK0 = 330, DARK1 = 720, OUT = 380;
     let swapped = false, swapT = 0;
     const ease = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
-    const ribbon = (P, side) => { x.beginPath(); for (let i = 0; i < P.length; i++) { const [a, b2, w] = P[i], [a2, b3] = P[Math.min(P.length - 1, i + 1)], [a1, b1] = P[Math.max(0, i - 1)], nx = -(b3 - b1), ny = a2 - a1, nl = Math.hypot(nx, ny) || 1; x[i ? 'lineTo' : 'moveTo'](a + nx / nl * w, b2 + ny / nl * w); }
+    const ribbon = (x, P, side) => { x.beginPath(); for (let i = 0; i < P.length; i++) { const [a, b2, w] = P[i], [a2, b3] = P[Math.min(P.length - 1, i + 1)], [a1, b1] = P[Math.max(0, i - 1)], nx = -(b3 - b1), ny = a2 - a1, nl = Math.hypot(nx, ny) || 1; x[i ? 'lineTo' : 'moveTo'](a + nx / nl * w, b2 + ny / nl * w); }
       for (let i = P.length - 1; i >= 0; i--) { const [a, b2, w] = P[i], [a2, b3] = P[Math.min(P.length - 1, i + 1)], [a1, b1] = P[Math.max(0, i - 1)], nx = -(b3 - b1), ny = a2 - a1, nl = Math.hypot(nx, ny) || 1; x.lineTo(a - nx / nl * w * side, b2 - ny / nl * w * side); } x.closePath(); };
     const frame = now => {
       const ms = now - t0; x.clearRect(0, 0, W, H);
@@ -28038,14 +28083,17 @@ o=]#########=>
       // the edges of the screen darken first, as the tendrils run round them
       { const e = ease(ms / 500) * fade, vg = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, D * .62); vg.addColorStop(0, 'rgba(4,1,8,0)'); vg.addColorStop(1, `rgba(4,1,8,${.85 * e})`); x.fillStyle = vg; x.fillRect(0, 0, W, H); }
       // the tendrils: thick at the book, tapering, sweeping out and round the screen, the tips hooking; lit violet along one edge
-      for (const q of T) { const g = ease(ms / GROW - q.dl); if (g <= 0) continue; const L = q.len * g, steps = 54, P = [];
-        for (let i = 0; i <= steps; i++) { const f = i / steps, u = f * L, tip = Math.max(0, (f - .82) / .18), r = D * .86 * Math.pow(u, .95) * (1 + .1 * Math.sin(u * 7 + q.ph + ms * .01));
-          const th = q.a0 + q.dir * (Math.pow(u, 1.25) * q.curl + tip * tip * q.hook) + Math.sin(u * 6 - ms * .006 + q.ph) * .045 * u;
-          P.push([ox + Math.cos(th) * r, oy + Math.sin(th) * r, q.w * Math.pow(1 - f, 1.25) * (.45 + .55 * g) + .5]); }
-        x.save(); x.globalAlpha = fade; x.shadowColor = 'rgba(140,50,255,.9)'; x.shadowBlur = 22; ribbon(P, 1); x.fillStyle = '#050208'; x.fill(); x.shadowBlur = 0;
-        const lit = P.map(([a, b2, w]) => [a, b2, w * .35]); x.globalAlpha = fade * .5; ribbon(lit.map(([a, b2, w], i) => [a - w * .9, b2 - w * .9, w]), 1); x.fillStyle = 'rgba(120,60,200,.55)'; x.fill();
-        x.globalAlpha = fade; x.strokeStyle = 'rgba(190,120,255,.4)'; x.lineWidth = 1; ribbon(P, 1); x.stroke(); x.restore();
-        glyphRibbon(x, P, 22, 12, '#c9a0ff', ms, fade * .7); }   // (v749) the glyphs that shimmer round them
+      y.setTransform(dpr, 0, 0, dpr, 0, 0); y.clearRect(0, 0, tr.width, tr.height); y.translate(tx0, ty0);
+      { const sp = ease(ms / 260) * fade, sg = y.createRadialGradient(ox, oy, Math.min(hw, hh) * .5, ox, oy, Math.max(hw, hh) * (1.15 + .35 * sp));   // the seep from under the book
+        sg.addColorStop(0, `rgba(5,2,9,${.95 * sp})`); sg.addColorStop(.55, `rgba(20,6,36,${.7 * sp})`); sg.addColorStop(1, 'rgba(20,6,36,0)'); y.fillStyle = sg; y.fillRect(ox - hw * 3, oy - hh * 4, hw * 6, hh * 8); }
+      for (const q of T) { const g = ease(ms / GROW - q.dl); if (g <= 0) continue; const L = q.len * g, steps = 60, P = [], r0 = rEdge(q.a0) * .78;
+        for (let i = 0; i <= steps; i++) { const f = i / steps, u = f * L, tip = Math.max(0, (f - .82) / .18), r = r0 + D * .8 * Math.pow(u, .95) * (1 + .06 * Math.sin(u * 7 + q.ph + ms * .006));
+          const th = q.a0 + q.dir * (Math.pow(u, 1.3) * q.curl + tip * tip * q.hook) + Math.sin(u * 6 - ms * .006 + q.ph) * .04 * u;
+          P.push([ox + Math.cos(th) * r, oy + Math.sin(th) * r, q.w * Math.pow(1 - f, 1.2) * (.45 + .55 * g) + .5]); }
+        y.save(); y.globalAlpha = fade; y.shadowColor = 'rgba(140,50,255,.85)'; y.shadowBlur = 20; ribbon(y, P, 1); y.fillStyle = '#050208'; y.fill(); y.shadowBlur = 0;
+        const lit = P.map(([a, b2, w]) => [a, b2, w * .35]); y.globalAlpha = fade * .5; ribbon(y, lit.map(([a, b2, w]) => [a - w * .9, b2 - w * .9, w]), 1); y.fillStyle = 'rgba(120,60,200,.55)'; y.fill();
+        y.globalAlpha = fade; y.strokeStyle = 'rgba(190,120,255,.4)'; y.lineWidth = 1; ribbon(y, P, 1); y.stroke(); y.restore();
+        glyphRibbon(y, P, 22, 12, '#c9a0ff', ms, fade * .7); }   // (v749) the glyphs that shimmer round them
       // the dark, closing out from the book, its rim burning violet
       const dk = ease((ms - DARK0) / (DARK1 - DARK0));
       if (dk > 0) { const rr = dk * D * 1.05 + 1; x.save(); x.globalAlpha = fade;
@@ -28054,7 +28102,7 @@ o=]#########=>
       // the kindling at the book's heart
       if (!swapped) { const k = Math.min(1, ms / 180) * (1 - dk * .5), gg = x.createRadialGradient(ox, oy, 0, ox, oy, 120 + ms * .25); gg.addColorStop(0, `rgba(190,120,255,${.55 * k})`); gg.addColorStop(.25, `rgba(90,30,170,${.35 * k})`); gg.addColorStop(1, 'rgba(20,0,40,0)'); x.fillStyle = gg; x.fillRect(0, 0, W, H); }
       if (!swapped && ms >= DARK1 + 30) { swapped = true; RITE.swap(); swapT = now; }
-      if (swapped && now - swapT >= OUT && RITE.ready) { cv.remove(); cap.remove(); RITE = null; return; }
+      if (swapped && now - swapT >= OUT && RITE.ready) { cv.remove(); cap.remove(); ut.remove(); RITE = null; return; }
       if (swapped && !RITE.ready) swapT = now;   // (hold in the dark until the next screen is ready)
       requestAnimationFrame(frame);
     };
@@ -28091,6 +28139,8 @@ o=]#########=>
         for (let i = pts.length - 1; i >= 0; i--) { const [px, py, ww] = pts[i], [qx, qy] = pts[Math.min(N, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)], nx = -(qy - ry), ny = qx - rx, nl = Math.hypot(nx, ny) || 1; x.lineTo(px - nx / nl * ww, py - ny / nl * ww); }
         x.closePath(); x.fillStyle = '#060209'; x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(180,110,255,.45)'; x.lineWidth = .8; x.stroke(); x.restore();
         glyphRibbon(x, pts, 9, 9, '#c9a0ff', t * 1000, out * .9); }
+      for (const a of arms) { const gx = sx, gy = sy + a.by * h, rr = a.w * 2.6, sg = x.createRadialGradient(gx, gy, 0, gx, gy, rr); sg.addColorStop(0, `rgba(6,2,9,${out})`); sg.addColorStop(.45, `rgba(6,2,9,${.85 * out})`); sg.addColorStop(1, 'rgba(6,2,9,0)');   // (v755)
+        x.save(); x.translate(gx, gy); x.scale(.55, 1.4); x.translate(-gx, -gy); x.fillStyle = sg; x.fillRect(gx - rr, gy - rr, rr * 2, rr * 2); x.restore(); }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -31364,7 +31414,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v754';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v755';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
