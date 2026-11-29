@@ -1264,6 +1264,26 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v749) the name to the right, larger and heavier */
+  .overlay.menu-mode.mt-on .mtitle { left: auto !important; right: 3.2% !important; top: 3.5% !important; transform: none !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(255,170,70,.18)); }
+  /* the skull in glyphs: a faint body beneath, the letters over it; its energy a ring of green glyphs */
+  .mt-skull .mts-g { position: absolute; inset: 0; }
+  .mt-skull .mts-g canvas { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: auto; }
+  .mt-skull .mts-under { opacity: .5; filter: brightness(.7) drop-shadow(6px 11px 9px rgba(0,0,0,.85)) !important; image-rendering: pixelated !important; }
+  .mt-skull .mts-glyph { filter: drop-shadow(0 0 1px rgba(0,0,0,.9)) !important; }
+  .mt-skull .mts-b { opacity: 0; } .mt-skull.on .mts-a { opacity: 0; } .mt-skull.on .mts-b { opacity: 1; }
+  .mt-skull.on .mts-g canvas { animation: none !important; }
+  .mt-skull.on .mts-g { animation: mtskull 2.6s steps(1, end) infinite; }
+  .mt-skull .mts-aura { opacity: 0; filter: drop-shadow(0 0 3px rgba(90,255,50,.9)) drop-shadow(0 0 8px rgba(60,220,30,.6)) !important; image-rendering: auto !important; transition: opacity .3s; }
+  .mt-skull.on .mts-aura0 { animation: mtaura 0.36s steps(1, end) infinite !important; }
+  .mt-skull.on .mts-aura1 { animation: mtaura 0.36s steps(1, end) infinite reverse !important; }
+  @keyframes mtaura { 0% { opacity: 1; } 50% { opacity: 0; } }
+  /* the dagger: a glyph edge round it, glyph detail over the steel and the blood */
+  .mt-dagger canvas.mtd-edge, .mt-dagger canvas.mtd-ga, .mt-dagger canvas.mtd-gb { filter: none !important; image-rendering: auto; mix-blend-mode: screen; }
+  .mt-dagger .mtd-edge { opacity: .7; }
+  .mt-dagger .mtd-gb { transition: clip-path .9s cubic-bezier(.4,0,.6,1); }
+  .mt-dagger.on .mtd-gb { clip-path: inset(0 0 0 0) !important; }
+
   /* (v748) the name over the table's top, set on the same slant line as the things below it */
   .overlay.menu-mode.mt-on .mtitle { left: var(--mt-title-x, 24%) !important; top: 2.2% !important; transform: translateX(-50%); }
   /* the grimoire rises off the table toward you as it opens, and dark tendrils turn its leaves */
@@ -27081,9 +27101,10 @@ o=]#########=>
     // the shadow, then one step of dark iron below and to the right, then the gold
     for (const c of cells.values()) { x.fillStyle = 'rgba(0,0,0,.8)'; x.fillText(glyph(c), (c.x + .5 + .5) * cw, (c.y + .5 + .7) * chh); }
     for (const c of cells.values()) { if (c.k !== 'g' || has(c.x, c.y + 1)) continue; x.fillStyle = rgb([92, 62, 32]); x.fillText(glyph(c), (c.x + .5 + .18) * cw, (c.y + .5 + .42) * chh); }
+    if (o.girth) for (const c of cells.values()) { if (c.k !== 'g') continue; for (const [dx, dy, sh] of [[.3, .28, .5], [.22, .2, .62], [.12, .12, .78]]) { x.fillStyle = rgb([120 * sh, 80 * sh, 40 * sh]); x.fillText(glyph(c), (c.x + .5 + dx) * cw, (c.y + .5 + dy) * chh); } }   // (v749) girth: a deep iron extrusion
     for (const c of cells.values()) { const t = Math.max(0, Math.min(1, (c.y - 3) / 6)), top = c.k === 'g' && !has(c.x, c.y - 1), foot = c.k === 'g' && !has(c.x, c.y + 1);
       let col = c.k === 'b' ? [222, 178, 100] : [255 - t * 60, 230 - t * 96, 156 - t * 104]; if (top) col = col.map(v => Math.min(255, v * 1.15)); if (foot) col = col.map(v => v * .78);
-      x.fillStyle = rgb(col); x.fillText(glyph(c), (c.x + .5) * cw, (c.y + .5) * chh); }
+      x.fillStyle = rgb(col); if (o.girth) for (const dx of [-.09, .09]) x.fillText(glyph(c), (c.x + .5 + dx) * cw, (c.y + .5) * chh); x.fillText(glyph(c), (c.x + .5) * cw, (c.y + .5) * chh); }
     // two rivets on the blade, like the studs of a frame
     for (const rx of [Math.floor(Wd * .3), Math.floor(Wd * .7)]) { x.fillStyle = 'rgb(255,236,180)'; x.fillText('o', (rx + .5) * cw, 12.5 * chh); }
     void DENSE;
@@ -27448,6 +27469,34 @@ o=]#########=>
   // a seeded random for the painting (so the table is the same table every time)
   const mtRng = seed => { let s = seed >>> 0 || 1; return () => (s = Math.imul(s ^ (s >>> 15), 2246822519) + 0x9e3779b9 >>> 0, ((s ^ (s >>> 13)) >>> 0) / 4294967296); };
 
+  // ---- (v749) glyphs: the letters the world is made of, worked into the things on the table ----
+  const MT_GL = '#%&@$*+=<>/\\|^~:;!?ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊᛏᛒᛖᛗᛚᛜᛞᛟ', MT_RAMP = ' .`:-=+*#%@', MT_FONT = 'ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace';
+  const mtGl = (a, b) => MT_GL[Math.floor(h2(a, b) * MT_GL.length)];
+  // a sprite read as glyphs: each cell of it becomes a letter by its brightness, in its own colour
+  // mode 'fill': the thing itself drawn in letters; 'edge': only a ring of letters just outside its outline
+  function glyphOf(src, o) {
+    const sw = src.width, sh = src.height, d = src.getContext('2d').getImageData(0, 0, sw, sh).data, cw = o.cw, ch = o.ch, cols = Math.ceil(sw / cw), rows = Math.ceil(sh / ch);
+    const S = o.scale, dpr = Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = Math.round(sw * S * dpr); cv.height = Math.round(sh * S * dpr);
+    const x = cv.getContext('2d'); x.scale(dpr * S, dpr * S); x.font = `700 ${ch * 1.05}px ${MT_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const cell = (c, r) => { let a = 0, R0 = 0, G0 = 0, B0 = 0, n = 0; for (let j = r * ch; j < Math.min(sh, r * ch + ch); j++) for (let i = c * cw; i < Math.min(sw, c * cw + cw); i++) { const q = (j * sw + i) * 4; n++; if (d[q + 3] > 40) { a++; R0 += d[q]; G0 += d[q + 1]; B0 += d[q + 2]; } } return n ? [a / n, a ? R0 / a : 0, a ? G0 / a : 0, a ? B0 / a : 0] : [0, 0, 0, 0]; };
+    const G = []; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) G.push(cell(c, r));
+    const at = (c, r) => c < 0 || r < 0 || c >= cols || r >= rows ? null : G[r * cols + c];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const g = at(c, r), cx = (c + .5) * cw, cy = (r + .5) * ch;
+      if (o.mode === 'fill') { if (g[0] < .3) continue; const lum = (g[1] * .3 + g[2] * .55 + g[3] * .15) / 255, ch2 = o.chars ? o.chars(c, r, lum) : MT_RAMP[Math.max(1, Math.min(MT_RAMP.length - 1, Math.round(lum * 1.6 * (MT_RAMP.length - 1))))];
+        const k = o.bright || 1.25; x.fillStyle = `rgba(${Math.min(255, g[1] * k) | 0},${Math.min(255, g[2] * k) | 0},${Math.min(255, g[3] * k) | 0},${o.alpha || 1})`; x.fillText(ch2, cx, cy); continue; }
+      // 'edge': empty cells beside filled ones
+      if (g[0] > .25) continue; let near = 0; for (let b = -(o.reach || 1); b <= (o.reach || 1); b++) for (let a = -(o.reach || 1); a <= (o.reach || 1); a++) { const q = at(c + a, r + b); if (q && q[0] > .3) near = Math.max(near, 1 / (1 + Math.hypot(a, b) - 1)); }
+      if (!near) continue; x.globalAlpha = (o.alpha || 1) * near; x.fillStyle = o.col; x.fillText(mtGl(c * 7 + (o.seed || 0), r * 13), cx, cy); x.globalAlpha = 1; }
+    return cv;
+  }
+  // letters strung along the edges of a tendril: a shimmer of glyphs round the dark
+  function glyphRibbon(x, P, every, size, col, t, alpha) {
+    x.save(); x.font = `700 ${size}px ${MT_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 6;
+    let acc = 0; for (let i = 1; i < P.length; i++) { const [a, b, w] = P[i], [a0, b0] = P[i - 1], seg = Math.hypot(a - a0, b - b0); acc += seg; if (acc < every) continue; acc = 0;
+      const nx = -(b - b0) / (seg || 1), ny = (a - a0) / (seg || 1), tk = Math.floor(t / 90);
+      for (const sd of [1, -1]) { x.globalAlpha = alpha * (.55 + .45 * h2(i * 3 + (sd > 0 ? 1 : 0), tk)); x.fillText(mtGl(i + (sd > 0 ? 0 : 50), tk), a + nx * (w + size * .6) * sd, b + ny * (w + size * .6) * sd); } }
+    x.restore();
+  }
   // ---- a small ray-marcher for the things on the table: lit by the candle up and to the left, shadowed, with the hollows dark ----
   function sdfSprite(o) {
     const { w, h, s, sdf, mat } = o, th = o.pitch, ct = Math.cos(th), st = Math.sin(th), yw = o.yaw || 0, cy = Math.cos(yw), sy = Math.sin(yw);
@@ -27574,7 +27623,7 @@ o=]#########=>
           const weave = ((Math.floor(cu / 2) + Math.floor(cv / 2)) & 1) ? 1.06 : .94, bare = mtFbm(cu * .018 + 3, cv * .018, 3) > .66 ? 1.25 : 1, stain = mtFbm(cu * .012 + 11, cv * .012 + 5, 3) > .64 ? .7 : 1;
           let ck = (.68 + fold * .38) * (.82 + nap * .3) * weave * bare * stain; if (edge < 12) ck *= .7 + (edge / 12) * .3;
           const hem = Math.abs(Math.abs(cu) - (cloth.hw - 14)) < 2.4 && edge > 4;   // a stitched hem of faded thread
-          r = hem ? 84 * ck : 30 * ck; g = hem ? 58 * ck : 12 * ck; b = hem ? 30 * ck : 17 * ck;
+          r = hem ? 68 * ck : 24 * ck; g = hem ? 46 * ck : 9 * ck; b = hem ? 24 * ck : 14 * ck;
           // the shadow the cloth throws along its far side, a dark line under the fray
           if (cv > cloth.bot - 3 + fray) { r *= .5; g *= .5; b *= .5; }
           if (tearK < 0) { const th = h2(Math.floor(cu), Math.floor(cv)) > .5; r = th ? 74 : 52; g = th ? 34 : 22; b = th ? 40 : 28; }   // frayed threads at the rip
@@ -27636,6 +27685,12 @@ o=]#########=>
       for (let k = 0; k < 13; k++) { const a = k / 13 * Math.PI * 2, r0 = (R1 + R2) / 2, gx = cx + off + Math.cos(a) * r0, gy = cy + off + Math.sin(a) * r0, s = (R1 - R2) * .32;
         x.beginPath(); x.moveTo(gx - s, gy - s); x.lineTo(gx + s * (h2(k, 1) - .5), gy + s); if (h2(k, 2) < .5) { x.moveTo(gx + s, gy - s); x.lineTo(gx - s * .4, gy); } x.stroke(); } };
     stroke('rgba(200,150,70,.45)', 1, -1); stroke('rgba(12,4,2,.9)', 1.6, 0);
+    { // (v749) the ring's runes in glyphs, and a border of glyphs tooled round the cover
+      const fs = Math.max(4, Math.round((R1 - R2) * 1.1)); x.font = `700 ${fs}px ${MT_FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+      for (let k = 0; k < 16; k++) { const a = k / 16 * Math.PI * 2, r0 = R1 + fs * .9; x.save(); x.translate(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); x.rotate(a + Math.PI / 2); x.fillStyle = 'rgba(12,4,2,.85)'; x.fillText(mtGl(k, 3), .6, .6); x.fillStyle = 'rgba(214,160,80,.75)'; x.fillText(mtGl(k, 3), 0, 0); x.restore(); }
+      const bf = Math.max(4, Math.round(Math.min(w, h) * .055)); x.font = `700 ${bf}px ${MT_FONT}`;
+      const bord = (X, Y, k) => { x.fillStyle = 'rgba(10,4,2,.8)'; x.fillText(mtGl(k, 9), X + .5, Y + .5); x.fillStyle = 'rgba(176,128,70,.55)'; x.fillText(mtGl(k, 9), X, Y); };
+      let k = 0; for (let X = w * .22; X < w * .8; X += bf * .9) { bord(X, bf * 1.1, k++); bord(X, h - bf * 1.1, k++); } for (let Y = h * .2; Y < h * .82; Y += bf * 1.1) { bord(bf * 1.4, Y, k++); bord(w - bf * 2.2, Y, k++); } }
     // an eye at the star's heart
     x.fillStyle = 'rgba(10,4,2,.9)'; x.beginPath(); x.ellipse(cx, cy, R2 * .3, R2 * .14, 0, 0, 7); x.fill(); x.fillStyle = 'rgba(150,20,14,.9)'; x.beginPath(); x.arc(cx, cy, R2 * .08, 0, 7); x.fill();
     // iron corners with rivets, the clasp on the fore-edge
@@ -27654,8 +27709,10 @@ o=]#########=>
       const burn = Math.max(0, 1 - ed / 7), gut = side > 0 ? Math.max(0, 1 - i / (w * .12)) : Math.max(0, 1 - (w - 1 - i) / (w * .12)), k = (.82 + n * .26) * fox * (1 - burn * .65) * (1 - gut * .35);
       const q = (j * w + i) * 4; p[q] = 214 * k; p[q + 1] = 192 * k; p[q + 2] = 148 * k; p[q + 3] = 255; }
     x.putImageData(img, 0, 0);
-    x.strokeStyle = 'rgba(50,30,20,.42)'; x.lineWidth = 1;
-    for (let ln = 0; ln < 16; ln++) { const y = h * (.1 + ln * .052); if (y > h * .3 && y < h * .7) continue; let X = w * .14; x.beginPath(); while (X < w * .86) { const gw = 1.5 + R() * 3; x.moveTo(X, y); x.lineTo(X + gw * .5, y - 1.5 - R() * 1.5); x.lineTo(X + gw, y); X += gw + (R() < .2 ? 3 : 1); } x.stroke(); }
+    // (v749) lines of glyphs, in faded ink, the first of each passage in red
+    const fs = Math.max(4, Math.round(h / 22)); x.font = `700 ${fs}px ${MT_FONT}`; x.textBaseline = 'middle';
+    for (let ln = 0; ln < 18; ln++) { const y = h * (.08 + ln * .048); if (y > h * .3 && y < h * .7) continue; let X = w * .13, first = ln % 6 === 0;
+      while (X < w * .86) { const g = MT_GL[Math.floor(R() * MT_GL.length)]; x.fillStyle = first ? 'rgba(120,22,14,.75)' : `rgba(46,26,16,${.42 + R() * .25})`; x.fillText(g, X, y); X += fs * (.62 + R() * .2) + (R() < .14 ? fs * .7 : 0); first = false; } }
     x.strokeStyle = 'rgba(110,20,14,.35)'; x.beginPath(); x.arc(w * (side > 0 ? .72 : .28), h * .86, Math.min(w, h) * .06, 0, 7); x.stroke();
     return c;
   }
@@ -27675,10 +27732,10 @@ o=]#########=>
     // set down a line parallel to that edge (the wood is painted as a right-hand table and turned half round onto the left)
     const s = Math.min(H, W * .62), ta = .5, line = y => W * (.257 - .178 * y / H);
     const bw = s * .24, bh = s * .32, by = H * .14, sky = H * .58, dy = H * .845;
-    const ex0 = W * .785, ex1 = W * .61, ang = -.155, cx = W * .83, cy = H * .7;
+    const ex0 = W * .785, ex1 = W * .61, ang = -.32, cx = W * .83, cy = H * .7;
     return { ex0, ex1, s, line, book: { w: bw, h: bh, x: line(by + bh / 2) - bw / 2, y: by }, skull: { cx: line(sky), cy: sky, size: s * .2 }, dag: { cx: line(dy), cy: dy, len: s * .36 },
       title: { cx: line(H * .065) / W }, cand: [W * .3, H * .35], pcand: [W * .7, H * .65],
-      cloth: { cx, cy, ang, hw: W * .13, top: -H * .58, bot: H * 1.2, tear: { u: -W * .079 + H * .046, v: -W * .0123 - H * .296, len: s * .15, w: 9, c: Math.cos(ta), s: Math.sin(ta) } },
+      cloth: { cx, cy, ang, hw: W * .155, top: -H * .62, bot: H * 1.3, tear: { u: -W * .0759 + H * .0945, v: -W * .0252 - H * .2847, len: s * .15, w: 9, c: Math.cos(ta), s: Math.sin(ta) } },
       edge: [W * .39, W * .215] };
   }
   function buildTable() {
@@ -27716,7 +27773,8 @@ o=]#########=>
     const sk0 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(0), mat: boneMat }), sk1 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(.36), mat: boneMat });
     const skull = document.createElement('div'); skull.className = 'mt-skull'; skull.style.left = (Sk.cx - Sk.size / 2) + 'px'; skull.style.top = (Sk.cy - Sk.size / 2) + 'px'; skull.style.width = Sk.size + 'px'; skull.style.height = Sk.size + 'px';
     const sgl = document.createElement('i'); sgl.className = 'mt-skullglow'; skull.appendChild(sgl);
-    skull.appendChild(img(sk0, 'mts-a')); skull.appendChild(img(sk1, 'mts-b'));
+    { const g = { cw: 3, ch: 4, scale: PX, mode: 'fill', bright: 1.35 }; for (const [sp, cls] of [[sk0, 'mts-a'], [sk1, 'mts-b']]) { const w0 = document.createElement('div'); w0.className = 'mts-g ' + cls; w0.appendChild(img(sp, 'mts-under')); w0.appendChild(img(glyphOf(sp, g), 'mts-glyph')); skull.appendChild(w0); } }   // (v749) the skull in glyphs
+    for (const [k, seed] of [[0, 3], [1, 17]]) skull.appendChild(img(glyphOf(sk1, { cw: 3, ch: 4, scale: PX, mode: 'edge', reach: 2, col: '#9dff6a', alpha: .95, seed }), 'mts-aura mts-aura' + k));   // its energy, edged in green glyphs
     for (const sx of [-1, 1]) { const [ex, ey] = sk0.proj(sx * .135, -.04, .3), e = document.createElement('i'); e.className = 'mts-eye'; e.style.left = (ex / sw * 100) + '%'; e.style.top = (ey / sw * 100) + '%'; skull.appendChild(e); }
     const sbt = document.createElement('button'); sbt.className = 'mt-word mt-set'; sbt.dataset.go = 'set'; sbt.textContent = 'Settings'; skull.appendChild(sbt);
     el.appendChild(skull);
@@ -27726,8 +27784,10 @@ o=]#########=>
     { const [tx, ty] = d0.proj(.8, 0, 0), tipX = D.cx - dw * PX / 2 + tx * PX, tipY = D.cy - dh * PX / 2 + ty * PX, pw = Math.ceil(D.len * .5 / PX), ph = Math.ceil(D.len * .26 / PX), bp = paintBlood(pw, ph, 13);
       put(bp, tipX - pw * PX * .35, tipY - ph * PX * .5, 'mt-pool'); bp.style.transformOrigin = '35% 50%'; el.appendChild(bp); }
     const dag = document.createElement('div'); dag.className = 'mt-dagger'; dag.style.left = (D.cx - dw * PX / 2) + 'px'; dag.style.top = (D.cy - dh * PX / 2) + 'px'; dag.style.width = dw * PX + 'px'; dag.style.height = dh * PX + 'px';
+    dag.appendChild(img(glyphOf(d0, { cw: 2, ch: 3, scale: PX, mode: 'edge', reach: 1, col: 'rgba(200,196,186,.8)', alpha: .55, seed: 5 }), 'mtd-edge'));
     dag.appendChild(img(d0, 'mtd-a')); dag.appendChild(img(d1, 'mtd-b'));
-    { const [, hy] = d0.proj(-.05, .04, 0), h = Math.max(0, Math.min(100, hy / dh * 100)); d1.style.clipPath = `inset(${h}% 0 ${100 - h}% 0)`; }   // (v748) the blood runs down from the hilt
+    { const dg = { cw: 2, ch: 3, scale: PX, mode: 'fill', bright: 1.5, alpha: .5, chars: (c, r, lum) => lum > .62 ? '/' : lum > .4 ? '|' : lum > .22 ? ':' : '.' }; const a = img(glyphOf(d0, dg), 'mtd-ga'), b2 = img(glyphOf(d1, { ...dg, chars: (c, r, lum) => lum > .3 ? '%' : '~' }), 'mtd-gb'); dag.appendChild(a); dag.appendChild(b2); dag._gb = b2; }   // (v749) glyph detail over the steel, and over the blood
+    { const [, hy] = d0.proj(-.05, .04, 0), h = Math.max(0, Math.min(100, hy / dh * 100)); d1.style.clipPath = `inset(${h}% 0 ${100 - h}% 0)`; dag._gb.style.clipPath = d1.style.clipPath; }   // (v748) the blood runs down from the hilt
     for (let k = 0; k < 4; k++) { const dr = document.createElement('i'); dr.className = 'mtd-drip'; dr.style.setProperty('--k', k); const [qx, qy] = d0.proj(.2 + k * .14, .03, (k % 2 ? 1 : -1) * .05); dr.style.left = (qx / dw * 100) + '%'; dr.style.top = (qy / dh * 100) + '%'; dag.appendChild(dr); }
     const dbt = document.createElement('button'); dbt.className = 'mt-word mt-exit'; dbt.dataset.go = 'exit'; dbt.textContent = 'Exit'; dag.appendChild(dbt);
     el.appendChild(dag);
@@ -27779,7 +27839,7 @@ o=]#########=>
     const cap = document.createElement('div'); cap.className = 'rite-cap'; cap.innerHTML = kind === 'cont' ? '<b>The Fairy remembers…</b>' : ''; vp.appendChild(cap);
     book.classList.add('rite'); MT.el.classList.add('riting'); MCY.t = 0; if (MCY.ph) { MCY.ph = 2; MCY.t = 99; } sfx(70, 38, .9, 'sawtooth', .035); setTimeout(() => sfx(180, 40, .5, 'sine', .04), 260);
     const R = mtRng(Date.now() & 0xffff), D = Math.hypot(W, H), N = 7;
-    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + R() * .6, dir: k % 2 ? 1 : -1, len: .8 + R() * .3, w: 20 + R() * 16, ph: R() * 6, curl: 1.5 + R() * .9, hook: .7 + R() * .8, dl: R() * .1 }));
+    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + R() * .6, dir: k % 2 ? 1 : -1, len: .8 + R() * .3, w: 34 + R() * 22, ph: R() * 6, curl: 1.5 + R() * .9, hook: .7 + R() * .8, dl: R() * .1 }));
     const t0 = performance.now(), GROW = 560, DARK0 = 330, DARK1 = 720, OUT = 380;
     let swapped = false, swapT = 0;
     const ease = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
@@ -27797,7 +27857,8 @@ o=]#########=>
           P.push([ox + Math.cos(th) * r, oy + Math.sin(th) * r, q.w * Math.pow(1 - f, 1.25) * (.45 + .55 * g) + .5]); }
         x.save(); x.globalAlpha = fade; x.shadowColor = 'rgba(140,50,255,.9)'; x.shadowBlur = 22; ribbon(P, 1); x.fillStyle = '#050208'; x.fill(); x.shadowBlur = 0;
         const lit = P.map(([a, b2, w]) => [a, b2, w * .35]); x.globalAlpha = fade * .5; ribbon(lit.map(([a, b2, w], i) => [a - w * .9, b2 - w * .9, w]), 1); x.fillStyle = 'rgba(120,60,200,.55)'; x.fill();
-        x.globalAlpha = fade; x.strokeStyle = 'rgba(190,120,255,.4)'; x.lineWidth = 1; ribbon(P, 1); x.stroke(); x.restore(); }
+        x.globalAlpha = fade; x.strokeStyle = 'rgba(190,120,255,.4)'; x.lineWidth = 1; ribbon(P, 1); x.stroke(); x.restore();
+        glyphRibbon(x, P, 15, 13, '#c9a0ff', ms, fade * .9); }   // (v749) the glyphs that shimmer round them
       // the dark, closing out from the book, its rim burning violet
       const dk = ease((ms - DARK0) / (DARK1 - DARK0));
       if (dk > 0) { const rr = dk * D * 1.05 + 1; x.save(); x.globalAlpha = fade;
@@ -27826,7 +27887,7 @@ o=]#########=>
     const x = cv.getContext('2d'), sx = w * 1.2, sy = h * .15, t0 = performance.now(), R = mtRng(t0 & 0xffff);
     // the leaves turn on this schedule (it matches the stylesheet): the cover, then seven leaves
     const starts = [.2, ...[...Array(7)].map((_, k) => .36 + k * .075)], DUR = .34, END = starts[starts.length - 1] + DUR + .28;
-    const arms = [{ by: .97, ph: R() * 6, w: 6.5 }, { by: .03, ph: R() * 6, w: 5.5 }, { by: .55, ph: R() * 6, w: 4.5 }];
+    const arms = [{ by: .97, ph: R() * 6, w: 12 }, { by: .03, ph: R() * 6, w: 10 }, { by: .55, ph: R() * 6, w: 4.5 }];
     const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
     const step = now => {
       if (!book.classList.contains('on')) { x.clearRect(0, 0, cv.width, cv.height); return; }
@@ -27841,7 +27902,8 @@ o=]#########=>
         x.save(); x.shadowColor = 'rgba(150,60,255,.9)'; x.shadowBlur = 10; x.beginPath();
         for (let i = 0; i < pts.length; i++) { const [px, py, ww] = pts[i], [qx, qy] = pts[Math.min(N, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)], nx = -(qy - ry), ny = qx - rx, nl = Math.hypot(nx, ny) || 1; x[i ? 'lineTo' : 'moveTo'](px + nx / nl * ww, py + ny / nl * ww); }
         for (let i = pts.length - 1; i >= 0; i--) { const [px, py, ww] = pts[i], [qx, qy] = pts[Math.min(N, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)], nx = -(qy - ry), ny = qx - rx, nl = Math.hypot(nx, ny) || 1; x.lineTo(px - nx / nl * ww, py - ny / nl * ww); }
-        x.closePath(); x.fillStyle = '#060209'; x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(180,110,255,.45)'; x.lineWidth = .8; x.stroke(); x.restore(); }
+        x.closePath(); x.fillStyle = '#060209'; x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(180,110,255,.45)'; x.lineWidth = .8; x.stroke(); x.restore();
+        glyphRibbon(x, pts, 9, 9, '#c9a0ff', t * 1000, out * .9); }
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -30641,7 +30703,7 @@ o=]#########=>
   // the menus' title, wherever one is shown: GLYPHCRAWL in the block letter, as wide as the menu lets it be
   function blockTitles(root) { (root || document).querySelectorAll('h1.mtitle:not(.btd)').forEach(h => { const w = Math.min(880, (h.parentElement || document.body).clientWidth || innerWidth * .8, innerWidth * .9);
     h.classList.add('btd'); h.setAttribute('aria-label', 'Glyphcrawl'); h.textContent = ''; const small = h.closest('.menu-mode') && innerWidth / Math.max(1, innerHeight) >= 1.05;   // (v746) on the title's table: small
-    h.appendChild(logoMark(small ? { maxW: Math.min(w, innerWidth * .27), maxH: innerHeight * .1 } : { maxW: w, maxH: Math.min(170, innerHeight * .24) })); }); }   // (v743) the mark
+    h.appendChild(logoMark(small ? { maxW: innerWidth * .42, maxH: innerHeight * .22, girth: 1 } : { maxW: w, maxH: Math.min(170, innerHeight * .24) })); }); }   // (v743) the mark
   try { new MutationObserver(() => blockTitles(ov)).observe(ov, { childList: true }); } catch (e) {}
   function showBanner(text, warm) {
     // boss banners: blackletter over a torn band of shadow; blood-red when one rises, bone-and-gold when it falls
@@ -30891,7 +30953,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v748';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v749';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
