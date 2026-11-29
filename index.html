@@ -1264,6 +1264,30 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v748) the name over the table's top, set on the same slant line as the things below it */
+  .overlay.menu-mode.mt-on .mtitle { left: var(--mt-title-x, 24%) !important; top: 2.2% !important; transform: translateX(-50%); }
+  /* the grimoire rises off the table toward you as it opens, and dark tendrils turn its leaves */
+  .mt-book { transition: transform .38s cubic-bezier(.2,.8,.3,1); }
+  .mt-book.on { transform: translate(52%, 1%) scale(1.16) rotate(-1.5deg); }
+  .mt-book::before { transition: left .5s .15s, transform .38s, box-shadow .38s !important; }
+  .mt-book.on::before { transform: translate(18px, 26px) translateZ(-30px); box-shadow: 18px 30px 34px 12px rgba(0,0,0,.72) !important; }
+  .mt-book.rite { animation-name: mtrite748 !important; }
+  @keyframes mtrite748 { 0% { transform: translate(52%, 1%) scale(1.16) rotate(-1.5deg); } 15% { transform: translate(51%, 0%) scale(1.18) rotate(-3.5deg); } 30% { transform: translate(53%, 2%) scale(1.15) rotate(.5deg); }
+    45% { transform: translate(51.5%, .5%) scale(1.17) rotate(-2.5deg); } 60% { transform: translate(52.5%, 1.5%) scale(1.16) rotate(-.5deg); } 100% { transform: translate(52%, 1%) scale(1.16) rotate(-1.5deg); } }
+  .mt-book .mtb-leaf { transition-duration: .34s !important; transition-timing-function: cubic-bezier(.45,0,.55,1) !important; transition-delay: calc((6 - var(--k)) * .03s) !important; }
+  .mt-book .mtb-cover { transition-delay: .2s !important; }
+  .mt-book.on .mtb-cover { transition-delay: .2s !important; }
+  .mt-book.on .mtb-leaf:not(.mtb-cover) { transition-delay: calc(.36s + var(--k) * .075s) !important; }
+  .mt-book.on .mtb-right { transition-delay: .95s !important; }
+  .mt-book .mtb-tend { position: absolute; left: -120%; top: -15%; width: 240%; height: 130%; pointer-events: none; transform: translateZ(30px); }
+  /* the creation's fog can close at once, behind the rite's dark */
+  .campfog2.instant .fs, .campfog2.instant i, .campfog2.instant s { transition: none !important; }
+  /* the dagger lies down the slant now: its word to its right, its blood from the hilt down */
+  .mt-dagger .mt-exit { left: 118% !important; top: 42% !important; }
+  .mt-dagger.on .mtd-b { clip-path: inset(0 0 0 0) !important; }
+  .mt-book .mtb-cover { transform: translateZ(12px) rotateY(0) !important; }
+  .mt-book.on .mtb-cover { transform: translateZ(1px) rotateY(-179deg) !important; }
+
   /* (v746) with the table up, the list leaves the screen (it stays for the keyboard and for readers, out of sight); the
      name sits small at the table's top, the test switch and the version low on the right */
   .overlay.menu-mode.mt-on { background: none !important; padding: 0 !important; }
@@ -27647,12 +27671,15 @@ o=]#########=>
 
   // ---- building the table into the title screen ----
   function mtLayout(W, H) {
-    // (v747) final places on the left; the wood is painted as a right-hand table and turned half round onto the left
-    // (so its slanted edge runs from half the width at the top to 38% at the bottom; the cloth hangs in from the bottom)
-    const s = Math.min(H, W * .62), cand = [W * .405, H * .5], ta = .5;
-    return { ex0: W * .62, ex1: W * .5, s, book: { w: s * .26, h: s * .35, x: W * .175, y: H * .19 }, skull: { cx: W * .235, cy: H * .665, size: s * .22 }, dag: { cx: W * .255, cy: H * .885, len: s * .46 },
-      cloth: { cx: W * .78, cy: H * .7, ang: -.13, hw: W * .195, top: -H * .55, bot: H * 1.2, tear: { u: -W * .114 + H * .036, v: -W * .015 - H * .278, len: s * .19, w: 10, c: Math.cos(ta), s: Math.sin(ta) } }, cand, pcand: [W - cand[0], H - cand[1]],
-      edge: [W * .5, W * .38] };
+    // (v748) a narrower table: its edge from 39% of the width at the top to 21.5% at the bottom; the name and the things on it
+    // set down a line parallel to that edge (the wood is painted as a right-hand table and turned half round onto the left)
+    const s = Math.min(H, W * .62), ta = .5, line = y => W * (.257 - .178 * y / H);
+    const bw = s * .24, bh = s * .32, by = H * .14, sky = H * .58, dy = H * .845;
+    const ex0 = W * .785, ex1 = W * .61, ang = -.155, cx = W * .83, cy = H * .7;
+    return { ex0, ex1, s, line, book: { w: bw, h: bh, x: line(by + bh / 2) - bw / 2, y: by }, skull: { cx: line(sky), cy: sky, size: s * .2 }, dag: { cx: line(dy), cy: dy, len: s * .36 },
+      title: { cx: line(H * .065) / W }, cand: [W * .3, H * .35], pcand: [W * .7, H * .65],
+      cloth: { cx, cy, ang, hw: W * .13, top: -H * .58, bot: H * 1.2, tear: { u: -W * .079 + H * .046, v: -W * .0123 - H * .296, len: s * .15, w: 9, c: Math.cos(ta), s: Math.sin(ta) } },
+      edge: [W * .39, W * .215] };
   }
   function buildTable() {
     const W = ov.clientWidth, H = ov.clientHeight; if (W < 500 || W / H < 1.05) return null;   // (a narrow screen keeps only the list)
@@ -27660,6 +27687,7 @@ o=]#########=>
     if (MT.el && MT.key === key) return MT.el;
     const L = mtLayout(W, H), el = document.createElement('div'); el.className = 'mtable'; el.setAttribute('aria-hidden', 'true');
     const put = (c, X, Y, cls = '') => { c.className = cls; c.style.left = X + 'px'; c.style.top = Y + 'px'; c.style.width = c.width * PX + 'px'; c.style.height = c.height * PX + 'px'; return c; };
+    ov.style.setProperty('--mt-title-x', (L.title.cx * 100) + '%');
     { const wd = put(paintTable(W, H, PX, { ...L, cand: L.pcand }), 0, 0, 'mt-wood'); wd.style.transform = 'rotate(180deg)'; el.appendChild(wd); }
     // (v746) a torch somewhere off to the left throws a warm, wavering light over the wood; the far corners sink into shadow
     { const clip = `polygon(0 0, ${L.edge[0]}px 0, ${L.edge[1]}px ${H}px, 0 ${H}px)`; for (const cls of ['mt-torch', 'mt-vig']) { const t = document.createElement('i'); t.className = cls; t.style.clipPath = clip; el.appendChild(t); } }
@@ -27667,7 +27695,7 @@ o=]#########=>
     {  // (v747) the candle itself is out of sight; only its light falls on the wood
       const gl = document.createElement('i'); gl.className = 'mt-candlelight'; gl.style.left = L.cand[0] + 'px'; gl.style.top = L.cand[1] + 'px'; el.appendChild(gl); }
     // the blood pool (under the dagger, grows when it bleeds)
-    const D = L.dag, ang = -.32;
+    const D = L.dag, ang = -1.87;
     // the grimoire
     const B = L.book, bw = Math.round(B.w / PX), bh = Math.round(B.h / PX);
     const book = document.createElement('div'); book.className = 'mt-book'; book.style.left = B.x + 'px'; book.style.top = B.y + 'px'; book.style.width = B.w + 'px'; book.style.height = B.h + 'px';
@@ -27675,9 +27703,9 @@ o=]#########=>
     book.appendChild(img(paintPage(bw, bh, 31, 1), 'mtb-block'));   // the page block under everything: the right-hand page
     const rp = document.createElement('div'); rp.className = 'mtb-right'; rp.innerHTML = `<button class="mtb-btn" data-go="cont">Continue<small>the tale</small></button>`; book.appendChild(rp);
     const leaves = [];
-    for (let k = 0; k < 3; k++) { const lf = document.createElement('div'); lf.className = 'mtb-leaf'; lf.style.setProperty('--k', k);
+    for (let k = 0; k < 7; k++) { const lf = document.createElement('div'); lf.className = 'mtb-leaf'; lf.style.setProperty('--k', k);
       const fr = img(paintPage(bw, bh, 40 + k, 1), 'mtb-face mtb-front'), bk = document.createElement('div'); bk.className = 'mtb-face mtb-back'; bk.appendChild(img(paintPage(bw, bh, 50 + k, -1), 'mtb-paper'));
-      if (k === 2) { const n = document.createElement('div'); n.className = 'mtb-left'; n.innerHTML = `<button class="mtb-btn" data-go="new">New Game<small>a new soul</small></button>`; bk.appendChild(n); }
+      if (k === 6) { const n = document.createElement('div'); n.className = 'mtb-left'; n.innerHTML = `<button class="mtb-btn" data-go="new">New Game<small>a new soul</small></button>`; bk.appendChild(n); }
       lf.appendChild(fr); lf.appendChild(bk); book.appendChild(lf); leaves.push(lf); }
     { const cv = document.createElement('div'); cv.className = 'mtb-leaf mtb-cover'; const fr = img(paintCover(bw + 2, bh + 2, 666), 'mtb-face mtb-front'), bk = document.createElement('div'); bk.className = 'mtb-face mtb-back';
       const inner = paintPage(bw, bh, 60, -1); { const x = inner.getContext('2d'); x.fillStyle = 'rgba(40,16,10,.86)'; x.fillRect(0, 0, bw, bh); } bk.appendChild(img(inner, 'mtb-paper'));
@@ -27693,19 +27721,20 @@ o=]#########=>
     const sbt = document.createElement('button'); sbt.className = 'mt-word mt-set'; sbt.dataset.go = 'set'; sbt.textContent = 'Settings'; skull.appendChild(sbt);
     el.appendChild(skull);
     // the dagger, clean and bloodied
-    const dw = Math.round(D.len / PX), dh = Math.round(D.len * .44 / PX), ds = 1.3 / dw;
+    const dw = Math.round(D.len * .55 / PX), dh = Math.round(D.len / PX), ds = 1.18 / dh;
     const d0 = sdfSprite({ w: dw, h: dh, s: ds, pitch: 1.0, yaw: ang, cy: .02, ox: .18, sdf: daggerSDF(false), mat: daggerMat }), d1 = sdfSprite({ w: dw, h: dh, s: ds, pitch: 1.0, yaw: ang, cy: .02, ox: .18, sdf: daggerSDF(true), mat: daggerMat });
-    { const [tx, ty] = d0.proj(.8, 0, 0), tipX = D.cx - D.len / 2 + tx * PX, tipY = D.cy - dh * PX / 2 + ty * PX, pw = Math.ceil(D.len * .5 / PX), ph = Math.ceil(D.len * .26 / PX), bp = paintBlood(pw, ph, 13);
+    { const [tx, ty] = d0.proj(.8, 0, 0), tipX = D.cx - dw * PX / 2 + tx * PX, tipY = D.cy - dh * PX / 2 + ty * PX, pw = Math.ceil(D.len * .5 / PX), ph = Math.ceil(D.len * .26 / PX), bp = paintBlood(pw, ph, 13);
       put(bp, tipX - pw * PX * .35, tipY - ph * PX * .5, 'mt-pool'); bp.style.transformOrigin = '35% 50%'; el.appendChild(bp); }
-    const dag = document.createElement('div'); dag.className = 'mt-dagger'; dag.style.left = (D.cx - D.len / 2) + 'px'; dag.style.top = (D.cy - dh * PX / 2) + 'px'; dag.style.width = D.len + 'px'; dag.style.height = dh * PX + 'px';
+    const dag = document.createElement('div'); dag.className = 'mt-dagger'; dag.style.left = (D.cx - dw * PX / 2) + 'px'; dag.style.top = (D.cy - dh * PX / 2) + 'px'; dag.style.width = dw * PX + 'px'; dag.style.height = dh * PX + 'px';
     dag.appendChild(img(d0, 'mtd-a')); dag.appendChild(img(d1, 'mtd-b'));
-    { const [hx] = d0.proj(-.05, .04, 0), [tx] = d0.proj(.78, .04, 0); dag.style.setProperty('--h0', (Math.min(hx, tx) / dw * 100) + '%'); dag.style.setProperty('--h1', (100 - Math.max(hx, tx) / dw * 100) + '%'); dag.classList.toggle('tipleft', tx < hx); }
+    { const [, hy] = d0.proj(-.05, .04, 0), h = Math.max(0, Math.min(100, hy / dh * 100)); d1.style.clipPath = `inset(${h}% 0 ${100 - h}% 0)`; }   // (v748) the blood runs down from the hilt
     for (let k = 0; k < 4; k++) { const dr = document.createElement('i'); dr.className = 'mtd-drip'; dr.style.setProperty('--k', k); const [qx, qy] = d0.proj(.2 + k * .14, .03, (k % 2 ? 1 : -1) * .05); dr.style.left = (qx / dw * 100) + '%'; dr.style.top = (qy / dh * 100) + '%'; dag.appendChild(dr); }
     const dbt = document.createElement('button'); dbt.className = 'mt-word mt-exit'; dbt.dataset.go = 'exit'; dbt.textContent = 'Exit'; dag.appendChild(dbt);
     el.appendChild(dag);
     // the soft shadows of the things on the wood
     // waking things: the mouse wakes them by passing over; a finger by a first touch, and acts on the second
-    const wake = (node, on) => { node.classList.toggle('on', on); if (node === dag) el.classList.toggle('bleed', on); };
+    const tend = document.createElement('canvas'); tend.className = 'mtb-tend'; book.appendChild(tend);
+    const wake = (node, on) => { const was = node.classList.contains('on'); node.classList.toggle('on', on); if (node === dag) el.classList.toggle('bleed', on); if (node === book && on && !was) bookTendrils(book, tend); };
     for (const node of [book, skull, dag]) {
       node.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') wake(node, true); });
       node.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') wake(node, false); });
@@ -27748,7 +27777,7 @@ o=]#########=>
     const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.className = 'rite'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); vp.appendChild(cv);
     const x = cv.getContext('2d'); x.scale(dpr, dpr);
     const cap = document.createElement('div'); cap.className = 'rite-cap'; cap.innerHTML = kind === 'cont' ? '<b>The Fairy remembers…</b>' : ''; vp.appendChild(cap);
-    book.classList.add('rite'); MT.el.classList.add('riting'); sfx(70, 38, .9, 'sawtooth', .035); setTimeout(() => sfx(180, 40, .5, 'sine', .04), 260);
+    book.classList.add('rite'); MT.el.classList.add('riting'); MCY.t = 0; if (MCY.ph) { MCY.ph = 2; MCY.t = 99; } sfx(70, 38, .9, 'sawtooth', .035); setTimeout(() => sfx(180, 40, .5, 'sine', .04), 260);
     const R = mtRng(Date.now() & 0xffff), D = Math.hypot(W, H), N = 7;
     const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + R() * .6, dir: k % 2 ? 1 : -1, len: .8 + R() * .3, w: 20 + R() * 16, ph: R() * 6, curl: 1.5 + R() * .9, hook: .7 + R() * .8, dl: R() * .1 }));
     const t0 = performance.now(), GROW = 560, DARK0 = 330, DARK1 = 720, OUT = 380;
@@ -27783,11 +27812,39 @@ o=]#########=>
     };
     RITE = { ready: false, swap() {
       book.classList.remove('rite');
-      if (kind === 'new') { const b = document.getElementById('newBtn'); if (b) b.click(); RITE.ready = true; return; }
+      if (kind === 'new') { const b = document.getElementById('newBtn'); if (b) b.click();
+        const f = document.getElementById('campFog'); if (f) { f.classList.add('instant'); void f.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { f.classList.remove('instant'); RITE.ready = true; })); } else RITE.ready = true; return; }
       cap.classList.add('on');
       setTimeout(async () => { const t1 = performance.now(); try { const cb = document.getElementById('contSave'); if (cb && !cb.disabled) await continueSave(); } catch (e) { console.error('continue', e); }
         setTimeout(() => { cap.classList.remove('on'); RITE && (RITE.ready = true); }, Math.max(0, 650 - (performance.now() - t1))); }, 60); } };
     requestAnimationFrame(frame);
+  }
+  // (v748) the tendrils that turn the grimoire's leaves: out of the spine, reaching for the corner of each leaf as it turns,
+  // drawing back into the binding once the book lies open at its page
+  function bookTendrils(book, cv) {
+    const w = book.offsetWidth, h = book.offsetHeight, dpr = Math.min(2, devicePixelRatio || 1), CW = w * 2.4, CH = h * 1.3; cv.width = Math.round(CW * dpr); cv.height = Math.round(CH * dpr);
+    const x = cv.getContext('2d'), sx = w * 1.2, sy = h * .15, t0 = performance.now(), R = mtRng(t0 & 0xffff);
+    // the leaves turn on this schedule (it matches the stylesheet): the cover, then seven leaves
+    const starts = [.2, ...[...Array(7)].map((_, k) => .36 + k * .075)], DUR = .34, END = starts[starts.length - 1] + DUR + .28;
+    const arms = [{ by: .97, ph: R() * 6, w: 6.5 }, { by: .03, ph: R() * 6, w: 5.5 }, { by: .55, ph: R() * 6, w: 4.5 }];
+    const ease = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    const step = now => {
+      if (!book.classList.contains('on')) { x.clearRect(0, 0, cv.width, cv.height); return; }
+      const t = (now - t0) / 1000; x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, CW, CH);
+      // the leaf being turned now, and where its free edge is
+      let k = starts.findIndex(s0 => t < s0 + DUR); if (k < 0) k = starts.length - 1; const p = ease(Math.max(0, Math.min(1, (t - starts[k]) / DUR))), ex = sx + w * Math.cos(Math.PI * p);
+      const out = t < END ? Math.min(1, t / .2) : Math.max(0, 1 - (t - END) / .25);
+      if (out <= 0 && t > END) { x.clearRect(0, 0, CW, CH); return; }
+      for (const a of arms) { const bx = sx, by2 = sy + a.by * h, tx = sx + (ex - sx) * (a.by === .55 ? .6 : 1) * out, ty = sy + (a.by === .55 ? .5 + Math.sin(t * 6 + a.ph) * .2 : a.by) * h + Math.sin(t * 9 + a.ph) * 6;
+        const N = 26, pts = []; for (let i = 0; i <= N; i++) { const f = i / N, mx = bx + (tx - bx) * f, my = by2 + (ty - by2) * f, bow = Math.sin(f * Math.PI) * (a.by > .5 ? 1 : -1) * h * .12 * out, wig = Math.sin(f * 10 - t * 14 + a.ph) * 3 * f;
+          pts.push([mx + wig * .3, my + bow + wig, a.w * (1 - f * .9) * (.4 + .6 * out)]); }
+        x.save(); x.shadowColor = 'rgba(150,60,255,.9)'; x.shadowBlur = 10; x.beginPath();
+        for (let i = 0; i < pts.length; i++) { const [px, py, ww] = pts[i], [qx, qy] = pts[Math.min(N, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)], nx = -(qy - ry), ny = qx - rx, nl = Math.hypot(nx, ny) || 1; x[i ? 'lineTo' : 'moveTo'](px + nx / nl * ww, py + ny / nl * ww); }
+        for (let i = pts.length - 1; i >= 0; i--) { const [px, py, ww] = pts[i], [qx, qy] = pts[Math.min(N, i + 1)], [rx, ry] = pts[Math.max(0, i - 1)], nx = -(qy - ry), ny = qx - rx, nl = Math.hypot(nx, ny) || 1; x.lineTo(px - nx / nl * ww, py - ny / nl * ww); }
+        x.closePath(); x.fillStyle = '#060209'; x.fill(); x.shadowBlur = 0; x.strokeStyle = 'rgba(180,110,255,.45)'; x.lineWidth = .8; x.stroke(); x.restore(); }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
   // ================= attacks =================
   let peaceT = 0;
@@ -30584,7 +30641,7 @@ o=]#########=>
   // the menus' title, wherever one is shown: GLYPHCRAWL in the block letter, as wide as the menu lets it be
   function blockTitles(root) { (root || document).querySelectorAll('h1.mtitle:not(.btd)').forEach(h => { const w = Math.min(880, (h.parentElement || document.body).clientWidth || innerWidth * .8, innerWidth * .9);
     h.classList.add('btd'); h.setAttribute('aria-label', 'Glyphcrawl'); h.textContent = ''; const small = h.closest('.menu-mode') && innerWidth / Math.max(1, innerHeight) >= 1.05;   // (v746) on the title's table: small
-    h.appendChild(logoMark(small ? { maxW: Math.min(w, innerWidth * .34), maxH: innerHeight * .12 } : { maxW: w, maxH: Math.min(170, innerHeight * .24) })); }); }   // (v743) the mark
+    h.appendChild(logoMark(small ? { maxW: Math.min(w, innerWidth * .27), maxH: innerHeight * .1 } : { maxW: w, maxH: Math.min(170, innerHeight * .24) })); }); }   // (v743) the mark
   try { new MutationObserver(() => blockTitles(ov)).observe(ov, { childList: true }); } catch (e) {}
   function showBanner(text, warm) {
     // boss banners: blackletter over a torn band of shadow; blood-red when one rises, bone-and-gold when it falls
@@ -30834,7 +30891,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v747';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v748';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
