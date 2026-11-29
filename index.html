@@ -1264,6 +1264,26 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v744) the room behind you in the bag, from above and out of focus */
+  canvas.inv4room { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 6; display: none; opacity: 0; transition: opacity .4s;
+    filter: blur(3.5px) saturate(.85) brightness(.82) contrast(1.05); transform: scale(1.05); }
+  body.inv4on canvas.inv4room { display: block; } body.inv4on:not(.inv4closing) canvas.inv4room { opacity: 1; }
+  body.phone canvas.inv4room { filter: blur(2.5px) saturate(.85) brightness(.8); }
+  /* (v744) a chain's name in the log: struck in old gold, the finishers larger and hotter */
+  .vh-toasts div.combo { font-family: "Cinzel", Georgia, serif; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: #ffe2a0; transform-origin: 0 50%;
+    background: linear-gradient(90deg, rgba(74,36,8,.92), rgba(42,20,5,.6) 55%, rgba(20,10,2,0)); border-left: 3px solid #f2c063; padding: 3px 46px 3px 12px;
+    text-shadow: 0 0 6px rgba(255,170,60,.6), 0 1px 0 #000; font-size: 12px; box-shadow: inset 0 1px 0 rgba(255,214,140,.14), inset 0 -1px 0 rgba(0,0,0,.5); }
+  .vh-toasts div.combo .cmb-n::before, .vh-toasts div.combo .cmb-n::after { content: '⟡'; color: #e0a64a; font-size: .8em; margin: 0 .55em; letter-spacing: 0; vertical-align: .08em; }
+  .vh-toasts div.combo.cf0 { font-size: 11px; color: #ecd09a; letter-spacing: .12em; border-left-color: #b98a44; padding: 2px 40px 2px 10px; }
+  .vh-toasts div.combo.cf1 { font-size: 14px; border-left-color: #ffd27a; }
+  .vh-toasts div.combo.cf2 { font-size: 16px; color: #fff0cc; border-left-color: #ff9a3c; background: linear-gradient(90deg, rgba(120,40,8,.94), rgba(66,20,4,.62) 55%, rgba(24,8,2,0));
+    text-shadow: 0 0 10px rgba(255,120,40,.85), 0 0 2px rgba(255,240,200,.7), 0 1px 0 #000; }
+  .vh-toasts div.combo.ct2 .cmb-n::before, .vh-toasts div.combo.ct2 .cmb-n::after { content: '✠'; color: #ffcf6a; }
+  .vh-toasts div.combo.hot { filter: brightness(1.45) saturate(1.15); }
+  body.phone .vh-toasts div.combo { -webkit-line-clamp: 1; padding-right: 22px; }
+  .journal li.combo { color: #e9be6c; font-family: "Cinzel", Georgia, serif; text-transform: uppercase; letter-spacing: .09em; font-size: .92em; }
+  .journal li.combo .cmb-n::before { content: '⟡ '; color: #b98a44; } .journal li.combo.cf2 { color: #ffa860; } .journal li.combo.cf0 { color: #c9a874; }
+
   /* (v743) weapon plates in the bag and on the hands */
   .tile .ic img.wic { width: 100%; max-width: 46px; aspect-ratio: 1; height: auto; display: block; image-rendering: pixelated; margin: 0 auto; }
   .tile:has(img.wic) { padding: 2px; } .tile:has(img.wic) .tn { font-size: 9px; }
@@ -18046,7 +18066,7 @@ o=]#########=>
     // the plate is built once per boss; its fill, trail and fade are set in place (rebuilding it every tick made phones re-lay the HUD)
     const bossHtml = boss && bossIn > 0 ? `<div class="vh-boss"><div class="bn">${esc(boss.name)} <small>Lv ${boss.lvl}</small></div><div class="bb"><i></i><u></u></div></div>` : '';
     const now = performance.now();
-    const toasts = TOASTS.slice(-3).filter(t => now - t.t < 4500).map(t => `<div class="${t.cls}" style="opacity:${Math.min(1, Math.ceil((4500 - (now - t.t)) / 900 * 5) / 5)}">${t.msg}</div>`).join('');
+    const toasts = TOASTS.slice(-3).filter(t => now - t.t < 4500).map(t => toastHtml(t, now)).join('');
     hudPart(0, `<div class="vh-toasts">${toasts}</div>`);
     hudPart(1, bossHtml);
     if (bossHtml) { const el = hudSlots[1].firstChild, bi = el.querySelector('i'), bu = el.querySelector('u');
@@ -19004,7 +19024,7 @@ o=]#########=>
   }
   const nrm3 = a => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
   const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-  let POSE_OVR = null, HEAD_NOD = 0, HEAD_TURN = 0, BAKE_TALL = 0, BODY_LEAN = 0, BAKE_RES = 1, BAKE_SQ = false;   // (v741) BAKE_RES/BAKE_SQ: a finer bake with square pixels   // a cutscene can hand the doll a pose of its own (a swing, a cast, a claw)
+  let POSE_OVR = null, HEAD_NOD = 0, HEAD_TURN = 0, BAKE_TALL = 0, BODY_LEAN = 0, BAKE_RES = 1, BAKE_SQ = false, BAKE_LIT = false;   // (v741) BAKE_RES/BAKE_SQ: a finer bake with square pixels   // a cutscene can hand the doll a pose of its own (a swing, a cast, a claw)
   function dollPose(p, t) {
     if (POSE_OVR) return POSE_OVR;
     let Q = DOLL_POSE[p.cls === 'magus' ? 'staff' : ({ skirm: 'wolf', long: 'wolf', bolt: 'dragon', shade: 'twin', night: 'twin', phantom: 'twin', oath: 'dragon', cantor: 'staff', warden: 'dragon', apoth: 'twin', venom: 'twin', trans: 'twin' })[p.sub] || p.sub] || DOLL_POSE.one;
@@ -19089,9 +19109,17 @@ o=]#########=>
     if (BARE) { add(withB((x, y, z) => Math.max(TS(.007)(x, y, z), y - .965, .84 - y), [0, .9, -.01, .22]), LIN); for (const sx of S) add(limb(sx, 't', .007, 0, .13), LIN);
       if (FEM) add(withB((x, y, z) => Math.max(TS(.008)(x, y, z), Math.abs(y - 1.268) - .066), [0, 1.27, 0, .2]), LIN); }
     add(sdLimb([0, 1.4, -.01], [0, 1.54, .006], h => (FEM ? .043 : .052) - .008 * h), SKIN);
-    if (!RB || RB.head === 'human') add(blend([sdEll(0, 1.62, .01, .102, .124, .112), sdSph(0, 1.6, .112, .018)], .02), SKIN);   // a beast's or a Gorrim's head is made with its people below
+    if (!RB || RB.head === 'human') {   // (v744) a face, not a doll's: skull and jaw, a brow over set eyes, cheekbones, a bridged nose, lips, ears (a beast's or a Gorrim's head is made with its people below)
+      const FINE = BAKE_RES >= 2 || DQ >= 3, FF = FEM ? .8 : 1;
+      const sk = [sdEll(0, 1.64, -.006, .1, .108, .108), sdEll(0, 1.585, .028, FEM ? .074 : .08, .07, .084), sdSph(0, 1.542, .07, FEM ? .026 : .031),
+        sdCap(-.05, 1.656, .087, .05, 1.656, .087, .016 * FF), sdCap(0, 1.648, .1, 0, 1.6, .118, .009, FEM ? .013 : .016)];
+      if (FINE) for (const sx of S) sk.push(sdSph(sx * .052, 1.606, .07, .027));
+      let hd = blend(sk, .018); if (FINE) for (const sx of S) hd = cut(hd, sdEll(sx * .041, 1.634, .104, .023, .013, .017));
+      add(hd, SKIN); const EYEM = mat([44, 33, 28]);
+      for (const sx of S) { add(sdEll(sx * .041, 1.634, FINE ? .09 : .095, .012, .0075, .006), EYEM); if (FINE) add(sdEll(sx * .099, 1.624, -.004, .014, .03, .022), SKIN); }
+      if (FINE) add(sdBox(0, 1.566, .108, .021, .0028, .006, .002), mat(SKIN.c.map(v => v * .6)));
+    }
     for (const sx of S) {
-      if (!RB || RB.head === 'human') add(sdEll(sx * .045, 1.638, .098, .016, .012, .01), DARK);
       const j = J[sx];
       add(limb(sx, 'u'), TUN);
       add(limb(sx, 'f'), SKIN);
@@ -19165,7 +19193,10 @@ o=]#########=>
       } else if (A === 'jerkin' || A === 'vest' || A === 'coat' || A === 'scale') {
         const JK = TS(.01); add(JK, bm);
         if (A !== 'vest') for (const sx of S) add(sleeve(sx, 0, A === 'coat' ? 1.35 : .55, .012), bm);
-        if (A === 'jerkin') add(sdCap(-.15, 1.4, frontZ(JK, -.15, 1.4) + .002, .13, 1.04, frontZ(JK, .13, 1.04) + .002, .012), mat(bm.c.map(v => v * .6), { pat: 'leather' }));
+        if (A === 'jerkin') {   // (v744) its skirts over the hips, so no bare seat of the breeches shows; a standing collar
+          skirt(bm, 1.0, .845, FEM ? .2 : .18, FEM ? .226 : .204);
+          add(cut(sdEll(0, 1.432, -.006, .086, .03, .082), sdEll(0, 1.45, -.002, .058, .07, .058)), mat(bm.c.map(v => v * .82), { pat: 'leather' }));
+        }
         if (A === 'vest') for (let k = 0; k < 4; k++) { const y = 1.12 + k * .075, z0 = frontZ(JK, .035, y) + .003, z1 = frontZ(JK, .035, y + .04) + .003; add(sdCap(-.035, y, z0, .035, y + .04, z1, .005), mat([40, 28, 20])); add(sdCap(.035, y, z0, -.035, y + .04, z1, .005), mat([40, 28, 20])); }
         if (A === 'coat') { skirt(bm, .98, .52, .17, .27); add(sdEll(0, 1.45, -.02, .16, .05, .125), dim(.8)); for (let y = 1.02; y <= 1.36; y += .085) add(sdSph(0, y, frontZ(JK, 0, y) + .004, .01), TR); }
         if (A === 'scale') { const sc = { ...bm, metal: .35 }; bands(sc, 1.0, 1.38, 7, .198, .138); skirt(dim(.9), .97, .78, .17, .2); }
@@ -19294,7 +19325,11 @@ o=]#########=>
       for (const sx of S) {
         const { K, A: An } = J[sx], x = An[0], z = An[2];
         if (A === 'greaves' || A === 'sabatons') { add(legS(sx, .018, .96, 1.92), fm); add(footS(sx, .014, A === 'sabatons' ? .03 : 0), fm); if (A === 'sabatons') for (let q = 0; q < 3; q++) add(sdEll(x, .055 - q * .006, z + .07 + q * .035, .05, .03 - q * .004, .016), fm); add(sdEll(K[0], K[1], K[2] + .035, .048, .05, .04), fm); }
-        else if (A === 'warboots' || A === 'boots' || A === 'pilgrim') { add(legS(sx, .012, 1.42, 1.95), fm); add(footS(sx, .01), fm); if (A === 'warboots') { const c = L3(K, An, .43); add(sdEll(c[0], c[1], c[2], .078, .03, .072), tOf(feet) >= 2 ? TR : mat(fm.c.map(v => v * .8), { metal: 1 })); } }
+        else if (A === 'warboots' || A === 'boots' || A === 'pilgrim') { add(legS(sx, .012, 1.42, 1.95), fm); add(footS(sx, .01), fm);
+          { const FS = footS(sx, .016), c = L3(K, An, .43); add(withB((x, y, z) => Math.max(FS(x, y, z), y - An[1] + .106), FS.b), mat([44, 33, 26], { pat: 'leather' }));   // (v744) the sole
+            add(sdEll(x, An[1] - .07, z - .042, .042, .045, .03), mat(fm.c.map(v => v * .85), { pat: 'leather' }));   // the heel's counter
+            if (A !== 'warboots') add(sdEll(c[0], c[1], c[2], .068, .022, .066), mat(fm.c.map(v => v * .8), { pat: 'leather' })); }   // the turned cuff
+          if (A === 'warboots') { const c = L3(K, An, .43); add(sdEll(c[0], c[1], c[2], .078, .03, .072), tOf(feet) >= 2 ? TR : mat(fm.c.map(v => v * .8), { metal: 1 })); } }
         else if (A === 'treads') { add(capP(L3(K, An, .75), [x, .1, z], .06, .05), mat(fm.c.map(v => v * .8 + 30), { pat: 'cloth' })); add(footS(sx, .008), fm); }
         else if (A === 'moccasin' || A === 'slippers') add(footS(sx, .006), fm);
         else add(below(footS(sx, .004), .035), fm);
@@ -19320,7 +19355,12 @@ o=]#########=>
       else if (A === 'barbute') { add(cut(cut(sdEll(0, 1.63, 0, .13, .165, .138), sdBox(0, 1.648, .12, .07, .012, .06)), sdBox(0, 1.6, .12, .018, .05, .06)), hdm); add(sdSph(0, 1.62, .02, .1), DARK); }
       else if (A === 'bascinet') { add(cut(blend([sdEll(0, 1.64, 0, .13, .155, .138), sdCap(0, 1.72, -.03, 0, 1.87, -.09, .08, .004)], .03), sdBox(0, 1.64, .12, .085, .012, .06)), hdm); add(sdCap(0, 1.635, .07, 0, 1.6, .2, .078, .016), hdm); add(sdBox(0, 1.655, .165, .045, .005, .03), DARK); add(sdSph(0, 1.63, .02, .1), DARK); }
       else if (A === 'great') { add(cut(sdBox(0, 1.64, 0, .128, .16, .132, .05), sdBox(0, 1.655, .12, .09, .01, .06)), hdm); add(sdSph(0, 1.63, .02, .1), DARK); add(sdBox(0, 1.6, .133, .01, .055, .005), ht >= 2 ? TR : hdm); for (let k = 0; k < 3; k++) add(sdSph(.05, 1.59 - k * .025, .133, .006), DARK); }
-      else if (A === 'cap') add(below(sdEll(0, 1.67, 0, .116, .08, .126), 1.635), hdm);
+      else if (A === 'cap') {   // (v744) a fitted leather cap, low at the nape and up at the brow, a rolled rim, a seam over the crown
+        const cp = sdEll(0, 1.655, -.01, .117, .104, .127), cy = (y, z) => 1.642 + .22 * z - y;
+        add(withB((x, y, z) => Math.max(cp(x, y, z), cy(y, z)), [0, 1.68, -.01, .16]), hdm);
+        add(withB((x, y, z) => Math.max(cp(x, y, z) - .007, Math.abs(cy(y, z)) - .009), [0, 1.63, -.01, .17]), mat(hdm.c.map(v => v * .78), { pat: 'leather' }));
+        add(withB((x, y, z) => Math.max(Math.abs(cp(x, y, z) - .002) - .0035, Math.abs(x) - .0035, cy(y, z) + .02), [0, 1.72, -.01, .15]), mat(hdm.c.map(v => v * .6), { pat: 'leather' }));
+      }
       else if (A === 'coif') add(cut(sdEll(0, 1.6, -.005, .13, .19, .138), sdEll(0, 1.62, .1, .075, .085, .09)), hdm);
       else if (A === 'mask') { add(below(sdEll(0, 1.67, 0, .116, .08, .126), 1.635), hdm); add(sdBox(0, 1.595, .102, .085, .028, .022, .014), mat(hdm.c.map(v => v * .55), { pat: 'leather' })); }
       else if (A === 'lhood' || A === 'hood' || A === 'cowl') {
@@ -19353,7 +19393,7 @@ o=]#########=>
       if (body && !body.set && !gkArmSet(body)) {
         const lk = lookOf(body), bm = itemMat(body), cl = body.kind === 'cloth';
         const ring = (y, rx, rzz, th, m) => add(withB((x, yy, z) => Math.max(BSURF(x, yy, z) - .007, Math.abs(yy - y) - th), [0, y, 0, .32]), m);   // v628: round whatever is worn there
-        const belt = (y, m, bk) => { ring(y, .182, .125, .024, m); const bz = frontZ(BSURF, 0, y); add(sdBox(0, y, bz + .01, .028, .03, .008, .006), bk); add(sdBox(0, y, bz + .016, .014, .014, .006, .003), DARK); };
+        const belt = (y, m, bk) => { ring(y, .182, .125, .019, m); const bz = frontZ(BSURF, .012, y); add(cut(sdBox(.014, y, bz + .006, .016, .018, .005, .003), sdBox(.014, y, bz + .006, .008, .01, .02)), bk); add(sdBox(.014, y, bz + .009, .0025, .011, .0025), bk); add(sdBox(-.022, y, frontZ(BSURF, -.022, y) + .004, .022, .012, .003, .002), m); };   // (v744) a plain belt
         if (body.kind === 'heavy') {
           if (lk === 0) { ring(1.455, .15, .112, .03, glowM(body, 2, bm)); belt(1.0, STR, glowM(body, 1, BRASS)); for (const sx of S) add(sdSph(sx * .12, 1.0, fz(sx * .12, 1.0) - .004, .011), glowM(body, 3, IRON)); }
           else if (lk === 1) {
@@ -19384,7 +19424,7 @@ o=]#########=>
           if (lk === 0) {
             for (let k = 0; k < 5; k++) { const a = k / 4, b2 = (k + 1) / 4; if (k === 4) break; const x0 = .17 - a * .3, y0 = 1.4 - a * .38, x1 = .17 - b2 * .3, y1 = 1.4 - b2 * .38; add(sdCap(x0, y0, fz(x0, y0) + .004, x1, y1, fz(x1, y1) + .004, .016), STR); }   // a bandolier, shoulder to hip
             for (const q of [.3, .65]) { const x = .17 - q * .3, y = 1.4 - q * .38; add(sdBox(x, y, fz(x, y) + .016, .016, .016, .006, .004), glowM(body, 1, BRASS)); }
-            belt(1.0, DK(bm.c), glowM(body, 2, BRASS)); add(sdBox(.13, .94, .11, .04, .04, .025, .01), DK(bm.c)); add(sdSph(.13, .97, .137, .008), glowM(body, 3, BRASS));   // a pouch at the hip
+            belt(1.0, DK(bm.c), glowM(body, 2, BRASS)); add(sdBox(.185, .925, .07, .026, .032, .02, .009), DK(bm.c)); add(sdSph(.185, .95, .093, .006), glowM(body, 3, BRASS));   // a pouch at the hip (v744: at the side)
           } else if (lk === 1) {
             for (let y = 1.06; y <= 1.38; y += .06) for (let x = -.12; x <= .121; x += .06) add(sdSph(x, y, fz(x, y) - .003, .009), glowM(body, (Math.round(x / .06) + Math.round(y / .06)) % 2 ? 3 : 4, IRON));   // a grid of studs
             belt(.99, DK(bm.c), glowM(body, 1, IRON)); add(sdEll(0, .99, 0, .19, .036, .132), DK(bm.c));
@@ -19392,8 +19432,13 @@ o=]#########=>
             for (let k = 0; k < 5; k++) { const y = 1.08 + k * .06; add(sdCap(-.03, y, fz(-.03, y) + .003, .03, y + .045, fz(.03, y) + .003, .004), glowM(body, 2, STR)); add(sdCap(.03, y, fz(.03, y) + .003, -.03, y + .045, fz(-.03, y) + .003, .004), glowM(body, 2, STR)); for (const sx of S) add(sdSph(sx * .03, y, fz(sx * .03, y), .006), glowM(body, 4, BRASS)); }   // laced down the front
             add(sdEll(0, 1.45, -.01, .2, .055, .15), mat([158, 136, 110], { pat: 'hair' })); belt(1.0, DK(bm.c), glowM(body, 1, BRASS));   // a fur collar
           } else {
-            for (let y = 1.04; y <= 1.38; y += .045) add(sdEll(0, y, .004, (y < 1.17 ? .166 : .207), .005, (y < 1.17 ? .112 : .136)), glowM(body, 4, DK(bm.c)));   // quilting
-            for (const sx of S) { add(sdCap(sx * .14, 1.45, .1, sx * .14, 1.2, fz(sx * .14, 1.2) + .004, .012), STR); add(sdBox(sx * .14, 1.3, fz(sx * .14, 1.3) + .012, .014, .014, .005, .003), glowM(body, 2, BRASS)); add(sdBox(sx * .13, .93, .1, .035, .036, .022, .01), DK(bm.c)); add(sdSph(sx * .13, .96, .124, .007), glowM(body, 3, BRASS)); }
+            { // (v744) a yoke, the front's seam with horn buttons beside it, a pouch at either side
+              const seam = (xs, ys, m, r, off) => { for (let k = 0; k + 1 < xs.length; k++) add(sdCap(xs[k], ys[k], fz(xs[k], ys[k]) + off, xs[k + 1], ys[k + 1], fz(xs[k + 1], ys[k + 1]) + off, r), m); };
+              const SEAM = mat(bm.c.map(v => v * .55), { pat: 'leather' }), TOG = glowM(body, 3, mat([222, 204, 168]));
+              seam([-.15, -.07, 0, .07, .15], [1.37, 1.39, 1.395, 1.39, 1.37], SEAM, .003, -.001);
+              seam([.012, .012, .012, .012], [1.39, 1.27, 1.15, 1.03], SEAM, .0035, -.001);
+              for (const y of [1.34, 1.25, 1.16, 1.07]) add(sdSph(.026, y, fz(.026, y) + .001, .0065), TOG);
+              for (const sx of S) { add(sdBox(sx * .185, .925, .07, .026, .032, .02, .009), DK(bm.c)); add(sdBox(sx * .185, .952, .09, .027, .01, .008, .004), DK(bm.c)); add(sdSph(sx * .185, .944, .1, .006), glowM(body, 3, BRASS)); } }
             belt(1.0, DK(bm.c), glowM(body, 1, BRASS));
           }
         } else {
@@ -19413,9 +19458,9 @@ o=]#########=>
           else if (lk === 2) for (const sx of S) { let px = sx * .1, py = 1.72, pz = 0; for (let k = 1; k <= 5; k++) { const a = k / 5, nx = sx * (.1 + a * .12), ny = 1.72 + a * .12 - a * a * .02, nz = -a * a * .06; add(sdCap(px, py, pz, nx, ny, nz, .03 * (1 - a) + .004, .03 * (1 - a - .2) + .003), a > .6 ? glowM(head, 5, BONE) : BONE); px = nx; py = ny; pz = nz; } }   // horns
           else if (lk === 3) { for (const sx of S) add(sdBox(sx * .1, 1.57, .07, .022, .06, .05, .015), hm2); add(below(sdEll(0, 1.49, -.01, .16, .07, .14), 1.53), { ...hm2, pat: 'chain' }); add(sdEll(0, 1.7, 0, .135, .014, .142), glowM(head, 2, TRh)); }   // cheek guards and an aventail
         } else if (head.kind === 'light') {
-          if (lk === 1) { add(sdEll(0, 1.665, 0, .125, .012, .134), STR); add(sdBox(0, 1.665, .134, .016, .014, .006, .004), glowM(head, 1, BRASS)); }
+          if (lk === 1) { for (const sx of S) add(sdSph(sx * .113, 1.634, .03, .008), glowM(head, 1, BRASS)); }   // (v744) rivets at the temples, not a strap round the brow
           else if (lk === 2) { add(sdCap(-.1, 1.7, -.02, -.18, 1.92, -.12, .014, .003), glowM(head, 3, mat([210, 196, 170]))); add(sdCap(-.11, 1.72, -.03, -.15, 1.86, -.08, .009, .002), mat([120, 60, 40])); }
-          else if (lk === 3) { add(sdEll(0, 1.63, -.005, .14, .03, .15), mat([160, 138, 112], { pat: 'hair' })); add(sdSph(.11, 1.64, .06, .014), glowM(head, 4, BRASS)); }
+          else if (lk === 3) { { const fe = sdEll(0, 1.645, -.01, .132, .11, .142); add(withB((x, y, z) => Math.max(fe(x, y, z), Math.abs(1.642 + .22 * z - y) - .015), [0, 1.64, -.01, .19]), mat([160, 138, 112], { pat: 'hair' })); }  /* (v744) along the cap's rim */ add(sdSph(.11, 1.64, .06, .014), glowM(head, 4, BRASS)); }
         } else {
           if (lk === 1) add(sdEll(0, 1.69, -.01, .135, .014, .148), glowM(head, 2, TRh));
           else if (lk === 2) { add(sdCap(0, 1.68, -.13, 0, 1.52, -.2, .006), mat([180, 156, 110])); add(sdEll(0, 1.5, -.205, .018, .04, .018), glowM(head, 1, TRh)); }
@@ -19454,7 +19499,8 @@ o=]#########=>
           } else if (feet.kind === 'light') {
             if (lk === 1) add(sdBox(x + sx * .05, .1, z + .03, .006, .016, .016, .004), glowM(feet, 1, BRASS));
             else if (lk === 2) add(sdEll(c[0], c[1] + .05, c[2], .078, .04, .074), glowM(feet, 3, mat([160, 138, 112], { pat: 'hair' })));
-            else if (lk === 3) for (const f of [.55, .75]) { const q = L3(K, An, f); add(sdCap(q[0] - .05, q[1] + .03, q[2] + .05, q[0] + .05, q[1] - .03, q[2] + .05, .006), glowM(feet, 2, STR)); add(sdCap(q[0] + .05, q[1] + .03, q[2] + .05, q[0] - .05, q[1] - .03, q[2] + .05, .006), STR); }
+            else if (lk === 3) { const BT = legS(sx, .012, 1.42, 1.95), LC = glowM(feet, 2, STR), at = (x, y) => [x, y, frontZ(BT, x, y) + .0015];   // (v744) laced flat down the shin
+              for (const f of [.5, .6, .7, .8]) { const q = L3(K, An, f); add(capP(at(q[0] - .017, q[1] + .012), at(q[0] + .017, q[1] - .012), .0035, .0035), LC); add(capP(at(q[0] + .017, q[1] + .012), at(q[0] - .017, q[1] - .012), .0035, .0035), LC); } }
           } else {
             if (lk === 1) for (const f of [.6, .75, .9]) { const q = L3(K, An, f); add(sdEll(q[0], q[1], q[2], .05, .007, .05), glowM(feet, 2, mat([200, 186, 160], { pat: 'cloth' }))); }
             else if (lk === 2) { add(sdCap(x, .1, z + .05, x + sx * .05, .02, z + .07, .005), glowM(feet, 1, mat(DYE(feet)))); }
@@ -19954,7 +20000,11 @@ o=]#########=>
         }
         if (hs === 'braid' || hs === 'tail') { chain(curve(nD(4, 7), u => [0, 1.6 - u * (hs === 'tail' ? .3 : .42), -.115 - u * .05]), .03, .016, k => k % 2 && DQ >= 2 ? HD : HAIR); if (DQ >= 2) add(sdEll(0, 1.6 - (hs === 'tail' ? .31 : .43), -.165, .022, .012, .022), mat([150, 110, 60], { metal: .5 })); }
         if (hs === 'twin') for (const sx of S) { chain(curve(nD(3, 6), u => [sx * (.098 + u * .03), 1.6 - u * .3, -.02 + u * .1]), .027, .016, k => k % 2 && DQ >= 2 ? HD : HAIR); if (DQ >= 1) add(sdSph(sx * .128, 1.29, .085, .014), RB.head === 'gorrim' ? IVORY : mat([120, 150, 90])); }   // bone beads; reed beads
-        if (RB.beard === 'stub') add(front(under(sdEll(0, 1.56, .045, .098, .06, .088), 1.566), .03), mat(HC.map((v, i) => v * .55 + RB.c[i] * .3), { pat: 'hair' }));
+        if (RB.beard === 'stub') {   // (v744) a short beard close along the jaw, a moustache over the lip
+          const BC = mat(HC.map((v, i) => v * 1.05 + RB.c[i] * .12), { pat: 'hair' });
+          add(withB((x, y, z) => Math.max(blend([sdEll(0, 1.582, .03, (FEM ? .074 : .08) + .006, .076, .09), sdSph(0, 1.542, .072, .036)], .02)(x, y, z), y - 1.563 - Math.max(0, Math.abs(x) - .028) * .6, .03 - z), [0, 1.55, .06, .12]), BC);
+          for (const sx of S) add(capP([sx * .004, 1.58, .124], [sx * .036, 1.567, .108], .0085, .0055), BC);
+        }
         if (RB.beard === 'full' || RB.beard === 'braid') { add(front(under(sdEll(0, 1.555, .05, .1, .068, .092), 1.568), .02), HAIR); add(sdCap(-.04, 1.585, .112, .04, 1.585, .112, .01), HAIR); add(sdCap(0, 1.52, .1, 0, 1.47, .11, .04, .028), HAIR);
           if (RB.beard === 'braid') { chain(curve(nD(2, 5), u => [0, 1.47 - u * .15, .115 + u * .02]), .022, .012, k => k % 2 ? HD : HAIR); add(sdSph(0, 1.31, .136, .012), mat([150, 110, 60], { metal: .5 })); } }
       }
@@ -20228,7 +20278,7 @@ o=]#########=>
     // a torch held up or out, or a second sabre, reaches past the usual frame: give those figures room so nothing is cut off
     const hero = typeof P !== 'undefined' && P && p.name === P.name && !p.royal, offT = hero && p.gear && p.gear.offhand && p.gear.offhand.family === 'torch';   // the hero only: guards' torches keep their own frames
     if (offT || (hero && p.sub === 'twin')) aw = Math.max(aw, 88);
-    const tall = BAKE_TALL || (offT ? 12 : 0), RS = BAKE_RES || 1, ah = Math.round((76 + tall) * RS), unit = 2.2 / 76 / RS, ux = BAKE_SQ ? unit : unit * .62, y0 = 2.18 + tall * unit * RS; aw = Math.round(aw * (BAKE_SQ ? RS * .62 : RS)); const n = aw * ah;   // a tall bake has headroom for an arm (and a torch) raised high
+    const LIT = BAKE_LIT, tall = BAKE_TALL || (offT ? 12 : 0), RS = BAKE_RES || 1, ah = Math.round((76 + tall) * RS), unit = 2.2 / 76 / RS, ux = BAKE_SQ ? unit : unit * .62, y0 = 2.18 + tall * unit * RS; aw = Math.round(aw * (BAKE_SQ ? RS * .62 : RS)); const n = aw * ah;   // a tall bake has headroom for an arm (and a torch) raised high
     dollScene.tips = null; POSE_OVR = pose; let parts; try { parts = dollScene(p, stance ? dollPoseT0 + 6 : dollPoseT0); } finally { POSE_OVR = null; }
     const cy = Math.cos(yaw), sy = Math.sin(yaw);
     // (v634) each hand's blade, from the guard to the point, as seen in this bake: [across, up, toward the viewer] in the doll's units
@@ -20256,6 +20306,7 @@ o=]#########=>
         const vnx = (nx * cy - nz * sy) / nl, vnz = (nx * sy + nz * cy) / nl, vny = ny / nl;
         const lam = Math.max(0, (vnx * K[0] + vny * K[1] + vnz * K[2]) / kl), j = row * aw + col;
         let r = m.c[0] * (.3 + lam * .85), g = m.c[1] * (.3 + lam * .85), b = m.c[2] * (.32 + lam * .8);
+        if (LIT) [r, g, b] = bakeLit(m, px, wy, pz, nx / nl, ny / nl, nz / nl, vnx, vny, vnz, scene);   // (v744) the bag's stage light
         if (m.metal) { const sp = Math.pow(Math.max(0, vny * .6 + vnz * .8), 18) * m.metal; r += 200 * sp; g += 190 * sp; b += 170 * sp; }
         if (m.emit) { r = m.emit[0]; g = m.emit[1]; b = m.emit[2]; def.E[j] = 1; }
         def.A[j] = 1; def.Cr[j] = Math.min(255, r); def.Cg[j] = Math.min(255, g); def.Cb[j] = Math.min(255, b); def.Cd[j] = .86;
@@ -25275,7 +25326,7 @@ o=]#########=>
     } else { atkCd *= step === 1 ? .9 : step === 2 ? 1.12 : 1; actT = atkCd; }
     cmbSetMove(hs, ['A', 'B', 'C'][step]);
     CMB.until = CMB.clock + atkCd + cmbWin(h);
-    if (step === 2) { sfx(200, 90, .12, 'square', .03); if (!bow) kick = { wa: P.a + Math.PI, t: .16, max: .16, k: .25 }; }
+    if (step === 2) { cmbLog(CMB.kind, 0, h); sfx(200, 90, .12, 'square', .03); if (!bow) kick = { wa: P.a + Math.PI, t: .16, max: .16, k: .25 }; }
   }
   // a power blow: RMB, the chain's finisher
   function cmbPower(preview) {
@@ -25295,8 +25346,7 @@ o=]#########=>
     cmbSetMove(hs, ['P1', 'P2', 'P3'][fin]);
     CMB.step = -1; CMB.until = 0; CMB.fin = fin; CMB.finT = CMB.clock; CMB.kind = kind;
     if (fin > 0) {
-      const nm = (CMB_FIN_NAMES[kind] || CMB_FIN_NAMES.sword)[fin], col = cmbClassCol();
-      log(`${nm}!`, 'good');
+      const col = cmbClassCol(); cmbLog(kind, fin, hs[0]);   // (v744)
       if (fin === 1 && kind !== 'bow' && kind !== 'cast' && !whirl) CMB.spin = { t: 0, dur: .42 };   // a full turn on the spot
       if (fin === 2 && kind !== 'bow' && kind !== 'cast') {   // a short leap forward and down onto the floor before you
         const c = Math.cos(P.a), s = Math.sin(P.a); let d = 0; while (d < .7 && !dashBlocked(P.x + c * (d + .1), P.y + s * (d + .1), .22, c, s)) d += .1;
@@ -25370,6 +25420,7 @@ o=]#########=>
   }
   // the chain's marks under the middle of the view: lit for the blows taken, a ring for a finisher ready
   function cmbHud(t) {
+    return;   // (v744) a chain shows only in its blows and its name in the log
     if (state !== 'play' || !P) return;
     const open = CMB.clock <= CMB.until && CMB.step >= 0, finK = CMB.clock - CMB.finT;
     if (!open && !(finK < .5 && CMB.fin > 0)) return;
@@ -26226,9 +26277,9 @@ o=]#########=>
     const st = dollPose(P, dollPoseT0 + 6), F = st.F.map(f => [f[0], f[2]]), R = st.R, ra = st.ra;
     const low = [R[0], R[1] - .12, R[2] - .04];
     switch (name) {
-      case 'look': return { pose: mkPose({ R: low, ra, L: [.27, 1.0, .16], la: [.1, .95, .25], F }), nod: .12 };
-      case 'reach': return { pose: mkPose({ R: low, ra, L: [.16, 1.2, .42], la: [-.05, .45, 1], F }), nod: .08 };
-      case 'tap': return { pose: mkPose({ R: low, ra, L: [.1, 1.24, .56], la: [-.1, .25, 1], F }), nod: .05 };
+      case 'look': { const T = talkPose(P), up = v => [v[0], v[1] + .03, v[2] + .07]; return { pose: mkPose({ R: up(T.R), ra: T.ra, L: T.la[1] < 0 ? up(T.L) : T.L, la: T.la, F: [[-.165, .06], [.175, -.05]] }), nod: .02 }; }   // (v744) at ease and upright, the elbows a little bent
+      case 'reach': { const T = talkPose(P); return { pose: mkPose({ R: T.R, ra: T.ra, L: [.16, 1.2, .42], la: [-.05, .45, 1], F: [[-.165, .06], [.175, -.05]] }), nod: .04 }; }
+      case 'tap': { const T = talkPose(P); return { pose: mkPose({ R: T.R, ra: T.ra, L: [.1, 1.24, .56], la: [-.1, .25, 1], F: [[-.165, .06], [.175, -.05]] }), nod: .03 }; }
       case 'raise': return { pose: mkPose({ R: [-.16, 1.3, .34], ra: [-.15, .95, .3], L: [.27, 1.0, .16], la: [.1, .95, .25], F }), nod: -.05 };
     }
     return { pose: null, nod: 0 };
@@ -26506,9 +26557,9 @@ o=]#########=>
   // one pose at one heading, baked at a resolution, as a job worked a little each frame
   function inv4Job(name, res, k = 0) {
     const ps = name === 'stance' ? { pose: null, nod: 0 } : inv3Pose(name);
-    const n0 = HEAD_NOD, t0 = HEAD_TURN, r0 = BAKE_RES, q0 = BAKE_SQ;
-    HEAD_NOD = ps.nod; HEAD_TURN = name === 'stance' || k ? 0 : INV4_HEAD; BAKE_RES = res; BAKE_SQ = true;
-    try { return bakeHeroJob(P, true, -1, INV4_YAW + k * INV4_STEP, ps.pose, 84); } finally { HEAD_NOD = n0; HEAD_TURN = t0; BAKE_RES = r0; BAKE_SQ = q0; }
+    const n0 = HEAD_NOD, t0 = HEAD_TURN, r0 = BAKE_RES, q0 = BAKE_SQ, l0 = BAKE_LIT, b0 = BODY_LEAN;
+    HEAD_NOD = ps.nod; HEAD_TURN = name === 'stance' || k ? 0 : INV4_HEAD; BAKE_RES = res; BAKE_SQ = true; BAKE_LIT = true; BODY_LEAN = -.035;   // (v744) lit as on a stage; the chest up
+    try { return bakeHeroJob(P, true, -1, INV4_YAW + k * INV4_STEP, ps.pose, 84); } finally { HEAD_NOD = n0; HEAD_TURN = t0; BAKE_RES = r0; BAKE_SQ = q0; BAKE_LIT = l0; BODY_LEAN = b0; }
   }
   function inv4Bake(name, res, k = 0) { const j = inv4Job(name, res, k); j.step(); const F = inv4Paint(j.def); if (F) F.R = res; return F; }
   function inv4Paint(d) {
@@ -26578,6 +26629,7 @@ o=]#########=>
     const I = INV4;
     try { I.raw['look@0c'] = inv4Bake('look', 1.6, 0); I.L = inv4Layout(I.raw['look@0c']); } catch (e) { console.error('inv4 bake', e); }
     document.body.classList.add('inv4on'); hc.classList.remove('out'); void hc.offsetWidth; hc.classList.add('in');
+    requestAnimationFrame(() => inv4Room(true));   // (v744) the room behind
     I.sig = inv4Sig();
     const loop = () => { if (INV4 !== I) return;
       if (!I.closing && performance.now() - I.t0 > 750) {   // (the first fine bakes wait for the menu to settle)
@@ -26589,6 +26641,7 @@ o=]#########=>
   }
   function inv4Draw() {
     const I = INV4, c = document.getElementById('inv4hero'); if (!I || !c || !I.L) return;
+    if (!I.closing) inv4Room();
     const dpr = Math.min(2, devicePixelRatio || 1), LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720;
     if (c.width !== Math.round(LWp * dpr) || c.height !== Math.round(LHp * dpr)) { c.width = Math.round(LWp * dpr); c.height = Math.round(LHp * dpr); const F0 = I.raw['look@0'] || I.raw['look@0c']; if (F0) I.L = inv4Layout(F0); }
     const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
@@ -27021,6 +27074,130 @@ o=]#########=>
     else if (MCY.ph === 2 && MCY.t > DARK) { MCY.ph = 0; MCY.t = 0; f.classList.remove('on'); }
   }
   function menuCycleOff() { if (MENU_VIEW || MCY.ph) { MENU_VIEW = null; MCY.ph = 0; MCY.t = 0; MCY.i = 0; if (MCY.el) MCY.el.classList.remove('on'); } }
+  // ---- (v744) the chain's names. No marks on the screen any more: a chain is told only by its blows and by its name, struck
+  // into the log as it lands. Each weapon has names for the third quick blow and for both finishers, at three ranks of
+  // skill (a novice's, an adept's, a master's), two or more to a rank, so the same chain is seldom called the same twice ----
+  const CMB_NAMES2 = (() => {
+    const R = {
+      sword:  ['Cross Cut|Rising Edge|Back-edge / Hawk’s Return|Reverse Feint / Riposte of Ashes|Third Verse',
+               'Whirling Edge|Wheel of Steel / Sabre Gale|Circle of Knives / Crown of Blades|Tempest Waltz',
+               'Crowning Blow|Heavy Cut / Falling Star|Judgement Edge / Kingsbane|Last Rite of Steel'],
+      great:  ['Iron Undercut|Heaving Swing / Oxen Break|Shoulder Drive / Sunder Verse|Giant’s Measure',
+               'Great Wheel|Millstone / Reaping Gale|Iron Cyclone / Wheel of Ruin|The Grinding Year',
+               'Sundering Blow|Executioner’s Fall / Mountain Cleaver|Headsman’s Due / Doom of Kings|Sky-splitter'],
+      dagger: ['Quick Gut|Pricking Thrust / Adder’s Kiss|Hamstring / Whisper Knife|Three Fangs',
+               'Flicker Wheel|Knife Dance / Ribbon of Cuts|Viper Spin / Thousand Cuts|Widow’s Waltz',
+               'Falling Fang|Gutting Leap / Heart Finder|Shadow Drop / Silent Verdict|Final Whisper'],
+      spear:  ['Haft Rap|Second Thrust / Boar Check|Lancing Return / Wyrm’s Tongue|Spine Seeker',
+               'Haft Wheel|Sweeping Ring / Storm of Points|Wheel of Thorns / Hedge of Spears|Gale Halberd',
+               'Skyfall Impale|Driving Thrust / Pinning Strike|Hunter’s Spike / Heaven’s Spear|Dragon Lance'],
+      scythe: ['Hook Pull|Low Reap / Gleaner’s Cut|Chaff Sweep / Widow’s Harvest|Crow’s Toll',
+               'Harvest Wheel|Reaping Arc / Winnowing Gale|Field of Crows / Moonwheel|Black Harvest',
+               'Grave Fall|Sowing Drop / Last Sheaf|Mourner’s Hook / Death’s Due|Pale Reaper'],
+      mace:   ['Knuckle Rap|Low Crack / Skull Knock|Rib Breaker / Anvil Verse|Third Bell',
+               'Iron Wheel|Smiter’s Turn / Bone Mill|Crushing Round / Forge Storm|Hammer Gale',
+               'Bone-breaker|Earthsplitter / Graveshaker|Holy Hammer / Worldbreaker|Thunder Anvil'],
+      flail:  ['Chain Snap|Link Lash / Ball and Chain|Coiled Whip / Serpent Bell|Gallows Swing',
+               'Storm of Links|Chain Wheel / Iron Hurricane|Ringing Gale / Bell Tempest|Dervish of Iron',
+               'Bell-crusher|Chain Lash / Steeple Fall|Morningstar / Toll of the Dead|Hangman’s Bell'],
+      staff:  ['Butt Strike|Quarter Rap / Pilgrim’s Knock|Reed Snap / Oak Verse|Rod of Ages',
+               'Twirling Ward|Staff Wheel / Windmill|Ward of Rings / Spiral Sermon|Elder Gyre',
+               'Pillar Fall|Staff Drive / Pilgrim’s Hammer|Rooted Strike / Worldtree Fall|Sage’s Rebuke'],
+      shield: ['Rim Knock|Shield Shove / Boss Breaker|Wall Push / Bulwark Verse|Gate Crash',
+               'Rim Wheel|Spinning Guard / Turtle Turn|Ring of Oak / Fortress Wheel|Bastion Gale',
+               'Bulwark Fall|Shield Ram / Crushing Wall|Tower Drop / Fall of the Gate|Bastion’s Wrath'],
+      fist:   ['Jab and Cross|Elbow / Liver Shot|Brawler’s Hook / Iron Knuckles|Third Bell',
+               'Spinning Back-fist|Whirlwind Fist / Tavern Tornado|Cyclone Elbow / Hurricane Hands|Wheel of Fists',
+               'Hammerfall|Haymaker / Skullcrack|Meteor Fist / Titan’s Knuckle|Fist of the Mountain'],
+      claw:   ['Rake|Swipe / Bloodletter|Shredding Return / Beast Verse|Gutter Rake',
+               'Beast Wheel|Raking Claws / Feral Spin|Tooth and Talon / Frenzy Gyre|Wild Hunt',
+               'Pounce|Mauling Drop / Throat Finder|Alpha’s Leap / Apex Pounce|Moon-maddened'],
+      torch:  ['Ember Flick|Spark Lash / Cinder Brand|Scorch Return / Kindling Verse|Ash Rite',
+               'Ring of Fire|Flame Wheel / Blazing Circle|Pyre Dance / Inferno Gyre|Sun Wheel',
+               'Pyre Fall|Brand Strike / Bonfire|Hearthbreaker / Wildfire|Dragon’s Hearth'],
+      bow:    ['Snap Shot|Quick Loose / Hawk’s Eye|Drawn Shaft / Third Feather|Gale Arrow',
+               'Twin Draw|Split Shot / Brace of Shafts|Fan of Arrows / Raining Feathers|Storm Volley',
+               'Heartseeker|Power Shot / Eyepiercer|Longshot / Kingslayer|Sky Spear'],
+      cast:   ['Spark|Mote / Flare|Arc Spark / Rune Verse|Third Sign',
+               'Split Bolt|Twin Bolts / Prism Bolt|Fork of Light / Hydra Bolt|Star Scatter',
+               'Grand Bolt|Great Bolt / Arcane Lance|Burning Word / Sunder Word|The Last Sign'],
+    };
+    const out = {}; for (const [k, v] of Object.entries(R)) out[k] = v.map(s => s.split(' / ').map(t => t.split('|')));
+    return out;
+  })();
+  // a name for a blow of the chain (fin 0: the third quick blow; 1: the wheel; 2: the fall), by the hand's skill
+  function cmbLog(kind, fin, h) {
+    const T = CMB_NAMES2[kind] || CMB_NAMES2.sword;
+    let lv = 10; try { lv = skLvl(P, cmbSkill(h || 'R')); } catch (_) {}
+    const tier = lv >= 70 ? 2 : lv >= 35 ? 1 : 0;
+    // mostly your own rank's names; now and then one of the ranks below, as a master still throws a plain cut
+    const r = tier && Math.random() < .25 ? Math.floor(Math.random() * tier) : tier, pool = T[fin][r];
+    let nm = pool[Math.floor(Math.random() * pool.length)];
+    if (nm === CMB.lastNm && pool.length > 1) nm = pool[(pool.indexOf(nm) + 1) % pool.length];
+    CMB.lastNm = nm;
+    log(`<span class="cmb-n">${nm}</span>`, `combo cf${fin} ct${tier}`);
+  }
+  // the toasts: a chain's name slams in large and settles, bright for a moment; the rest as they were
+  function toastHtml(t, now) {
+    const a = now - t.t, op = Math.min(1, Math.ceil((4500 - a) / 900 * 5) / 5);
+    if (!/\bcombo\b/.test(t.cls)) return `<div class="${t.cls}" style="opacity:${op}">${t.msg}</div>`;
+    let st = `opacity:${op}`, hot = a < 520 ? ' hot' : '';
+    if (a < 300) { const k = Math.round(a / 30) / 10, e = 1 - (1 - k) * (1 - k) * (1 - k); st += `;transform:translateX(${(-18 * (1 - e)).toFixed(1)}px) scale(${(1.55 - .55 * e).toFixed(3)})`; }
+    return `<div class="${t.cls}${hot}" style="${st}">${t.msg}</div>`;
+  }
+  // ---- (v744) behind you in the bag: the room you stand in, seen from above and blurred, not a black wall. The map's own
+  // drawing, made once into a canvas of its own (the map keeps its place and its view), the room laid under your feet ----
+  function inv4Room(force) {
+    if (!G || !P || !INV4) return;
+    let c = document.getElementById('inv4room');
+    if (!c) { c = document.createElement('canvas'); c.id = 'inv4room'; c.className = 'inv4room'; c.setAttribute('aria-hidden', 'true'); const bg = document.getElementById('inv4bg'); vp.insertBefore(c, bg || vp.firstChild); }
+    const dpr = Math.min(2, window.devicePixelRatio || 1), BW = Math.max(200, c.clientWidth), BH = Math.max(200, c.clientHeight);
+    if (!force && c.width === Math.round(BW * dpr) && c.height === Math.round(BH * dpr) && c.dataset.lvl === String(mapLvl())) return;
+    const real = document.getElementById('fullmap'); if (real) real.id = 'fullmap-v744';
+    const save = { cur: MAPV.cur, tgt: MAPV.tgt, focus: MAPV.focus, fade: MAPV.fade, lvl: MAPV.lvl, geo: MAPV.geo, labels: MAPV.labels };
+    c.id = 'fullmap';
+    try {
+      const z = PHONE ? 30 : 44, tl = .7, cs = Math.cos(MAP_YAW), sn = Math.sin(MAP_YAW), L = INV4.L;
+      // where you stand, under the figure's feet: the screen offset turned back into the map's ground
+      const u = ((L ? L.ax + BW * .08 : BW * .27) - BW / 2) / z, v = (BH * .52 - BH / 2) / (z * tl), dx = u * cs + v * sn, dy = -u * sn + v * cs;
+      MAPV.lvl = mapLvl(); MAPV.cur = { cx: P.x - dx, cy: P.y - dy, zoom: z, yaw: MAP_YAW, tilt: tl }; MAPV.tgt = { ...MAPV.cur }; MAPV.focus = null; MAPV.fade = 1;
+      drawFullMap(false); c.dataset.lvl = String(MAPV.lvl);
+    } catch (e) { console.error('inv4 room', e); }
+    finally { Object.assign(MAPV, save); c.id = 'inv4room'; if (real) real.id = 'fullmap'; }
+  }
+  // the hero as the bag shows him: lit as on a stage (a warm key from the windows' side, a cool fill, the hollows shaded),
+  // and the stuff of things on him: the weave of cloth, the grain of leather, strands of hair, the rings of mail
+  const vh3 = (i, j, k) => { let h = (i * 374761393 + j * 668265263 + k * 1274126177) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  function vn3(x, y, z) {
+    const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), fx = x - i, fy = y - j, fz = z - k;
+    const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz), L = (a, b, t) => a + (b - a) * t;
+    return L(L(L(vh3(i, j, k), vh3(i + 1, j, k), u), L(vh3(i, j + 1, k), vh3(i + 1, j + 1, k), u), v),
+             L(L(vh3(i, j, k + 1), vh3(i + 1, j, k + 1), u), L(vh3(i, j + 1, k + 1), vh3(i + 1, j + 1, k + 1), u), v), w);
+  }
+  function bakeTex(m, x, y, z) {
+    switch (m.pat) {
+      case 'cloth': return .88 + .16 * vn3(x * 70, y * 70, z * 70) + .05 * Math.sin((x + z) * 640) * Math.sin(y * 640);
+      case 'leather': return .8 + .3 * vn3(x * 34, y * 34, z * 34) + .06 * vn3(x * 140, y * 140, z * 140);
+      case 'hair': case 'fur': return .68 + .5 * vn3(x * 150, y * 12, z * 150);
+      case 'feather': return .74 + .4 * vn3(x * 60, y * 22, z * 60);
+      case 'skin': return .95 + .1 * vn3(x * 40, y * 40, z * 40);
+      case 'chain': return Math.sin(x * 520) + Math.sin(y * 520) + Math.sin(z * 520) > 0 ? 1.06 : .72;
+      case 'scale': return .8 + .3 * vn3(x * 90, y * 90, z * 90);
+    }
+    if (m.metal) return .9 + .16 * vn3(x * 12, y * 150, z * 12);
+    return .93 + .12 * vn3(x * 30, y * 30, z * 30);
+  }
+  function bakeLit(m, x, y, z, nx, ny, nz, vx, vy, vz, sc) {
+    const sk = m.pat === 'skin', d = vx * .56 + vy * .6 + vz * .57, key = sk ? Math.max(0, (d + .32) / 1.32) : Math.max(0, d);
+    const fill = Math.max(0, -vx * .78 + vy * .12 + vz * .5), top = Math.max(0, vy), tex = bakeTex(m, x, y, z);
+    const ao = Math.max(0, Math.min(1, sc(x + nx * .028, y + ny * .028, z + nz * .028) / .028)), occ = .45 + .55 * ao;
+    let r = m.c[0] * tex * ((.15 + .09 * top) + key * 1.0 + fill * .24) * occ,
+        g = m.c[1] * tex * ((.155 + .095 * top) + key * .9 + fill * .29) * occ,
+        b = m.c[2] * tex * ((.18 + .12 * top) + key * .74 + fill * .4) * occ;
+    if (sk) { const s2 = (1 - key) * .12; r += m.c[0] * s2; g += m.c[1] * s2 * .35; }   // the warmth of skin in its shadow
+    if (m.pat === 'leather' && !m.metal) { const sp = Math.pow(Math.max(0, vx * .3 + vy * .32 + vz * .9), 14) * .22; r += 120 * sp; g += 100 * sp; b += 80 * sp; }
+    return [r, g, b];
+  }
   // ================= attacks =================
   let peaceT = 0;
   const inPeace = () => { const town = (G.town && G.town !== 'farm' && !G.cityK) || !!G.herbHouse; if (!G.cityK && !town) return false; const now = performance.now(); if (state === 'play' && now - peaceT > 5000) { peaceT = now; log(G.herbHouse ? 'Not in her house.' : town ? 'Not here. These people have enough to bury.' : 'Steel stays sheathed in the King’s city: the watch would have you in irons. Outside the north gate it is another matter.'); } return true; };
@@ -30065,7 +30242,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v743';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v744';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
