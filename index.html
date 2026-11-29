@@ -1264,6 +1264,35 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v754) the plate grows out of the screen's corner as rock: no rim of its own, broken edges, a shadow under its lip */
+  body .dpanel.compact { background: none !important; box-shadow: none !important; border-radius: 0 !important; filter: drop-shadow(3px -2px 5px rgba(0,0,0,.75)) drop-shadow(1px 0 1px rgba(0,0,0,.6)); }
+  body .dpanel.compact .dp-rock { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; pointer-events: none; }
+  body .dpanel.compact > :not(.dp-rock) { z-index: 1; }
+  body.dota.dotac:not(.touchui) .dpanel.compact { left: 0 !important; bottom: 0 !important; width: 396px !important; height: 106px !important; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-por { left: 12px !important; top: 20px !important; width: 72px !important; height: 78px !important; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-st { left: 96px !important; top: 18px !important; right: 26px !important; }
+  body.dota.dotac:not(.touchui) .dpanel.compact .dp-gold { top: 20px !important; right: 28px !important; }
+  body.dota.dotac:not(.touchui) .vh-fx { bottom: 120px !important; }
+  body.touchui.dota.dotac .dpanel.compact { left: 0 !important; top: 0 !important; width: min(322px, 43vw) !important; height: 86px !important; }
+  body.touchui.dota.dotac .dpanel.compact .dp-por { left: 8px; top: 6px; }
+  body.touchui.dota.dotac .dpanel.compact .dp-st { right: 22px; top: 5px; }
+  body.touchui.dota.dotac .dpanel.compact .dp-gold { right: 24px !important; }
+  body.dota.dotac.touchui .vh-toasts { top: 90px !important; }
+  /* the name and the path in cast iron */
+  body .dpanel.compact .dp-name { align-items: baseline; gap: 8px; }
+  body .dpanel.compact .dp-name b { font: 900 18px var(--display) !important; letter-spacing: .05em; color: #7d838a !important;
+    text-shadow: 0 -1px 0 rgba(230,236,240,.35), 0 1px 0 #050505, 0 2px 2px rgba(0,0,0,.9), 1px 0 0 rgba(0,0,0,.6) !important; }
+  body .dpanel.compact .dp-name small { font: 800 11px var(--label) !important; font-style: normal !important; text-transform: uppercase; letter-spacing: .14em; color: #6a7076 !important;
+    text-shadow: 0 -1px 0 rgba(230,236,240,.25), 0 1px 0 #050505, 0 1px 2px rgba(0,0,0,.9) !important; }
+  body.touchui .dpanel.compact .dp-name b { font-size: 14px !important; } body.touchui .dpanel.compact .dp-name small { font-size: 9px !important; }
+  /* the level in Roman numerals */
+  body .dpanel.compact .dp-lv span { font: 800 11px var(--display) !important; letter-spacing: .02em; color: #ffe6a0; }
+  body:not(.touchui) .dpanel.compact .dp-lv { width: 30px !important; height: 30px !important; }
+  /* the living liquids */
+  body .dpanel.compact .dp-bar .dp-liq { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 1; image-rendering: pixelated; pointer-events: none; }
+  body .dpanel.compact .dp-bar.hp i, .dpanel.compact .dp-bar.mp i { opacity: 0 !important; }
+  body .dpanel.compact .dp-bar.hp u { background: rgba(120,10,14,.45) !important; } body .dpanel.compact .dp-bar.mp u { background: rgba(150,210,255,.22) !important; }
+
   /* (v753) the hero's plate on every screen: on a slab of cracked, mossy, blood-spattered rock; the portrait and the bars
      rimmed as the phone's skills are; the health in blood, the mana in sparkling holy water, the stamina in shadowed notches */
   .dpanel.compact { background: var(--rock) center / cover, #3a3632 !important; box-shadow: 0 0 0 1.5px #0a0603, 0 0 0 2.5px #8a6428, 0 0 0 3.5px #f0cf82, 0 6px 16px rgba(0,0,0,.65), inset 0 0 12px rgba(0,0,0,.4) !important; }
@@ -28154,8 +28183,8 @@ o=]#########=>
   }
   function dotaBuild(L) {
     if (L.compact) { const el = document.createElement('div'); el.className = 'dpanel compact'; try { el.style.setProperty('--rock', `url(${rockTex()})`); } catch (_) {}
-      el.innerHTML = `<div class="dp-por" data-go="stats" title="Character"><i class="dp-light"></i><i class="dp-hurt"></i><b class="dp-lv"><span></span></b></div>
-        <div class="dp-st"><div class="dp-name"><b></b><small></small></div><div class="dp-bar hp" data-go="stats"><i></i><u></u><span></span></div><div class="dp-bar mp" data-go="stats"><i></i><u></u><span></span></div><div class="dp-bar st" data-go="stats"><i></i><u></u><span></span></div><div class="dp-stats" hidden></div></div><div class="dp-gold" data-go="inv"></div>`;
+      el.innerHTML = `<div class="dp-rock"></div><div class="dp-por" data-go="stats" title="Character"><i class="dp-light"></i><i class="dp-hurt"></i><b class="dp-lv"><span></span></b></div>
+        <div class="dp-st"><div class="dp-name"><b></b><small></small></div><div class="dp-bar hp" data-go="stats"><i></i><u></u><canvas class="dp-liq"></canvas><span></span></div><div class="dp-bar mp" data-go="stats"><i></i><u></u><canvas class="dp-liq"></canvas><span></span></div><div class="dp-bar st" data-go="stats"><i></i><u></u><span></span></div><div class="dp-stats" hidden></div></div><div class="dp-gold" data-go="inv"></div>`;
       return el; }
     const el = document.createElement('div'); el.className = 'dpanel'; el.style.height = L.PH + 'px';
     const bg = dotaPaint(L); bg.className = 'dp-bg'; el.appendChild(bg);
@@ -28186,6 +28215,8 @@ o=]#########=>
     if (DOTA.el.parentNode !== vhud) vhud.insertBefore(DOTA.el, vhud.firstChild);
     DOTA.el.hidden = false;
     const el = DOTA.el, now = performance.now();
+    if (el.classList.contains('compact')) { const rw = el.offsetWidth, rh = el.offsetHeight, ori = touchUI || document.body.classList.contains('phone') ? 'tl' : 'bl', rk = rw + 'x' + rh + ori;   // (v754) the rock, cut to the plate
+      if (rw && el._rk !== rk && !el._rkBusy) { el._rkBusy = 1; rockSlab(rw, rh, ori).then(u => { const r = el.querySelector('.dp-rock'); if (r) r.style.backgroundImage = `url(${u})`; el._rk = rk; el._rkBusy = 0; }).catch(() => { el._rkBusy = 0; }); } }
     if (!DOTA.por && now - (DOTA.porT || 0) > 400) { DOTA.porT = now; setTimeout(() => { try { if (state === 'play') dotaPortrait(); } catch (e) { console.error(e); } }, 30); }
     else if (DOTA.por && DOTA.porSig !== inv4Sig() && now - DOTA.porT > 1500) { DOTA.porT = now; DOTA.porSig = '?'; setTimeout(() => { try { DOTA.por = null; dotaPortrait(); } catch (e) { } }, 30); }
     // a glance now and then
@@ -28199,8 +28230,11 @@ o=]#########=>
       const i = b.firstElementChild, u = i.nextElementSibling; if (i.style.width !== w) i.style.width = w; const tr = b._tr = Math.max(v / m * 100, (b._tr ?? 100) - .6); const uw = tr.toFixed(1) + '%'; if (u.style.width !== uw) u.style.width = uw;
       const t = `${Math.max(0, Math.ceil(v))} / ${m}${ward ? '  +' + ward : ''}`; if (b._t !== t) { b._t = t; b.lastElementChild.textContent = t; } };
     bar('hp', P.hp, P.maxHp, P.ward > 0 ? Math.round(P.ward) : 0); bar('mp', P.mp, P.maxMp); bar('st', P.st, P.maxSt);
+    for (const k of ['hp', 'mp']) { const b = el.querySelector('.dp-bar.' + k), cv = b && b.querySelector('.dp-liq'); if (!cv || b.hidden) continue;   // (v754) the liquids, live
+      if (cv.width !== b.clientWidth || cv.height !== b.clientHeight) { cv.width = b.clientWidth; cv.height = b.clientHeight; }
+      liquidDraw(cv, k === 'hp' ? P.hp / Math.max(1, P.maxHp) : P.mp / Math.max(1, P.maxMp), k, now / 1000); }
     set('.dp-name b', P.name); set('.dp-name small', `${SUBS[P.sub] ? SUBS[P.sub].name : ''} ${CLASSES[P.cls] ? CLASSES[P.cls].name : ''}`.trim());
-    { const lv = el.querySelector('.dp-lv'), f = Math.max(0, Math.min(1, P.xp / Math.max(1, xpNeed()))); const deg = Math.round(f * 360) + 'deg'; if (lv._d !== deg) { lv._d = deg; lv.style.setProperty('--xp', deg); } set('.dp-lv span', String(P.lvl)); }
+    { const lv = el.querySelector('.dp-lv'), f = Math.max(0, Math.min(1, P.xp / Math.max(1, xpNeed()))); const deg = Math.round(f * 360) + 'deg'; if (lv._d !== deg) { lv._d = deg; lv.style.setProperty('--xp', deg); } set('.dp-lv span', toRoman(P.lvl)); }
     if (now - (DOTA.stT || 0) > 500) { DOTA.stT = now; let html = '';
       try { const [lo, hi] = D.melee(P); const rows = [['⚔', `${Math.round(lo)}–${Math.round(hi)}`, 'Damage'], ['⛨', D.armor(P), 'Armour'], ['➶', D.speed(P).toFixed(1), 'Move speed'], ['✧', Math.round(D.crit(P) * 100) + '%', 'Critical'], ['◌', Math.round(D.dodge(P) * 100) + '%', 'Dodge'], ['⟳', '×' + (1 / D.haste(P)).toFixed(2), 'Attack speed']];
         html = rows.map(([g, v, t]) => `<span title="${t}"><b>${g}</b>${v}</span>`).join(''); } catch (_) {}
@@ -28231,6 +28265,59 @@ o=]#########=>
       for (let q = 0; q < 8; q++) { x.beginPath(); x.arc(bx + (R() - .5) * r0 * 5, by + (R() - .5) * r0 * 3, .5 + R() * 1.4, 0, 7); x.fill(); }
       if (R() < .6) { x.fillRect(bx - .8, by, 1.6, r0 * (1.5 + R() * 2)); } }
     ROCKTEX = c.toDataURL(); return ROCKTEX;
+  }
+  // ---- (v754) the hero's plate as a shelf of the screen's own rock: it grows out of the corner, its inner edges broken and
+  // uneven, no rim; the level in Roman numerals; the health a run of living blood, the mana holy water full of light ----
+  const toRoman = n => { let s = '', v = Math.max(1, Math.min(3999, n | 0)); for (const [a, r] of [[1000, 'M'], [900, 'CM'], [500, 'D'], [400, 'CD'], [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'], [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I']]) while (v >= a) { s += r; v -= a; } return s; };
+  // the slab: the rock, cut out along broken edges on the sides away from the corner (orient 'bl': top and right; 'tl': bottom and right)
+  function rockSlab(w, h, orient) {
+    const src = new Image(); const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    const base = document.createElement('canvas'); base.width = 360; base.height = 110; const bx = base.getContext('2d');
+    return new Promise(res => { src.onload = () => { bx.drawImage(src, 0, 0);
+      // tile the rock over the slab (flipping alternate tiles so the seams don't show)
+      for (let ty = 0; ty < h; ty += 110) for (let tx = 0; tx < w; tx += 360) { x.save(); const fx = (tx / 360) % 2, fy = (ty / 110) % 2; x.translate(tx + (fx ? 360 : 0), ty + (fy ? 110 : 0)); x.scale(fx ? -1 : 1, fy ? -1 : 1); x.drawImage(base, 0, 0); x.restore(); }
+      const M = 13, edge = (u, s) => M * (.18 + .82 * (.6 * vnS(u * .045 + s, 3.1) + .4 * vnS(u * .16 + s * 2, 7.7))) + (h2(Math.floor(u / 3), s) - .5) * 2.2;
+      const id = x.getImageData(0, 0, w, h), p = id.data;
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const q = (j * w + i) * 4;
+        const dTop = orient === 'bl' ? j - edge(i, 1) : (h - 1 - j) - edge(i, 1), dRight = (w - 1 - i) - edge(j, 5), d = Math.min(dTop, dRight);
+        if (d < 0) { p[q + 3] = 0; continue; }
+        // the broken lip: lit where it faces the light, a darker band just inside it, the slab darkening toward its inner edges
+        const lip = d < 1.6 ? 1.45 : d < 4 ? .72 : 1, deep = Math.min(1, d / 26), k = lip * (.7 + .3 * deep);
+        p[q] *= k; p[q + 1] *= k; p[q + 2] *= k; }
+      x.putImageData(id, 0, 0); res(c.toDataURL()); }; src.src = rockTex(); });
+  }
+  // a bar's liquid, drawn every frame at the bar's own size (a pixel to a pixel)
+  const LIQ = { mp: [] };
+  function liquidDraw(cv, f, kind, t) {
+    const w = cv.width, h = cv.height; if (!w || !h) return; const x = cv.getContext('2d'), id = x.createImageData(w, h), p = id.data, fw = w * Math.max(0, Math.min(1, f));
+    for (let j = 0; j < h; j++) { const v = j / Math.max(1, h - 1), front = fw + Math.sin(j * .7 + t * 4.2) * 1.1 + Math.sin(t * 2.3) * .5;
+      for (let i = 0; i < w; i++) { if (i > front) continue; const q = (j * w + i) * 4, toEdge = front - i;
+        let r, g, b, a = 255;
+        if (kind === 'hp') {
+          // blood: dark and thick below, a deep crimson body, veins and clots carried along toward the front, a wet skin on top
+          const flow = .6 * vnS(i * .07 - t * 1.0, j * .25 + t * .1) + .4 * vnS(i * .2 - t * 1.8, j * .6 + 4), dark = vnS(i * .045 - t * .55, j * .4 + 13);
+          let k = .42 + .78 * flow; if (dark > .7) k *= .62;
+          r = (38 + 158 * k) * (1 - v * .45); g = 2 + 9 * k * k; b = 4 + 9 * k * k;
+          if (j === 0 || (j === 1 && Math.sin(i * .21 - t * 2.2) > .35)) { r = Math.min(255, r * 1.35 + 10); g += 16; b += 14; }   // the wet skin
+          if (j === 1 && vnS(i * .3 - t * 2.5, 9) > .82) { r = 255; g = 190; b = 180; }   // a glint riding it
+          if (toEdge < 1.4) { r *= .5; g *= .45; b *= .45; } else if (toEdge < 3 && j >= 1 && j < h * .4) { r = 236; g = 104; b = 96; }   // the front, swelling
+          if (j >= h - 2) { r *= .55; g *= .5; b *= .5; }
+        } else {
+          // holy water: bright and clear, caustic light rippling through it, glowing at its front
+          const c1 = Math.sin(i * .34 + t * 2.4 + Math.sin(j * .9 + t * 1.6) * 2.2), c2 = Math.sin(i * .19 - t * 1.7 + j * .8 + Math.sin(i * .05 + t) * 1.5), caus = Math.max(0, c1 + c2 - .9) * .9;
+          const shaft = Math.pow(Math.max(0, Math.sin(i * .07 - t * .9)), 8) * .6; r = 60 + 150 * (1 - v) + caus * 110 + shaft * 120; g = 140 + 100 * (1 - v) + caus * 90 + shaft * 100; b = 220 + 35 * (1 - v) + caus * 40 + shaft * 40;
+          if (j <= 1.2 + Math.sin(i * .2 + t * 3) * .6) { r += 60; g += 40; }
+          if (toEdge < 3) { const k = 1 - toEdge / 3; r += 90 * k; g += 70 * k; b += 30 * k; }
+          if (j >= h - 2) { r *= .7; g *= .78; b *= .9; }
+        }
+        p[q] = Math.min(255, r); p[q + 1] = Math.min(255, g); p[q + 2] = Math.min(255, b); p[q + 3] = a; } }
+    x.putImageData(id, 0, 0);
+    if (kind === 'mp' && fw > 2) {   // sparkles that kindle and fade, and fine bubbles rising
+      const S = cv._sp || (cv._sp = []); if (S.length < Math.max(4, fw / 5)) S.push({ x: Math.random() * fw, y: Math.random() * h, t0: t, life: .5 + Math.random() * .7, b: Math.random() < .35 });
+      for (let k = S.length - 1; k >= 0; k--) { const s = S[k], u = (t - s.t0) / s.life; if (u >= 1 || s.x > fw) { S.splice(k, 1); continue; } const a = Math.sin(u * Math.PI);
+        if (s.b) { x.fillStyle = `rgba(235,250,255,${.55 * a})`; x.fillRect(Math.round(s.x), Math.round(s.y - u * 4), 1, 1); continue; }
+        x.fillStyle = `rgba(255,255,255,${a})`; const X = Math.round(s.x), Y = Math.round(s.y); x.fillRect(X, Y, 1, 1); if (a > .45) { x.fillStyle = `rgba(230,250,255,${a * .9})`; x.fillRect(X - 1, Y, 3, 1); x.fillRect(X, Y - 1, 1, 3); } if (a > .8) { x.fillStyle = `rgba(200,240,255,${a * .5})`; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X, Y - 2, 1, 5); } }
+    }
   }
   // ================= attacks =================
   let peaceT = 0;
@@ -31277,7 +31364,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v753';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v754';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
