@@ -1264,6 +1264,39 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v746) with the table up, the list leaves the screen (it stays for the keyboard and for readers, out of sight); the
+     name sits small at the table's top, the test switch and the version low on the right */
+  .overlay.menu-mode.mt-on { background: none !important; padding: 0 !important; }
+  .overlay.menu-mode.mt-on .mmenu { position: static; display: block; padding: 0; }
+  .overlay.menu-mode.mt-on .mtitle { position: absolute; left: 2.4%; top: 3%; margin: 0; z-index: 4; pointer-events: none; filter: drop-shadow(0 3px 6px rgba(0,0,0,.85)); }
+  .overlay.menu-mode.mt-on .mbtns, .overlay.menu-mode.mt-on .msave { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+  .overlay.menu-mode.mt-on .tmode { position: absolute; right: max(10px, 1.6cqw); bottom: calc(max(8px, 1.4cqh) + 22px); margin: 0; z-index: 4; }
+  .overlay.menu-mode.mt-on .mver, .overlay.menu-mode.mt-on .merr { z-index: 4; }
+  /* the torch off to the left, and the shadows in the table's far corners */
+  .mtable .mt-torch { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(ellipse 46% 60% at -6% 74%, rgba(255,150,60,.3), rgba(255,110,40,.12) 45%, rgba(255,90,30,0) 75%);
+    animation: mttorch 3.1s ease-in-out infinite; }
+  .mtable .mt-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 30% 58%, rgba(0,0,0,0) 40%, rgba(0,0,0,.5) 100%),
+    linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0) 16%, rgba(0,0,0,0) 86%, rgba(0,0,0,.45)); }
+  @keyframes mttorch { 0%,100% { opacity: .85; transform: translate(0,0); } 18% { opacity: 1; transform: translate(4px,-2px); } 37% { opacity: .78; } 52% { opacity: .96; transform: translate(-3px,2px); } 71% { opacity: .82; } 86% { opacity: 1; transform: translate(2px,1px); } }
+  .mt-book::before { box-shadow: 10px 14px 22px 8px rgba(0,0,0,.78) !important; }
+  .mt-skull canvas { filter: drop-shadow(6px 11px 9px rgba(0,0,0,.85)) drop-shadow(-3px 2px 4px rgba(0,0,0,.4)) !important; }
+  .mt-dagger canvas { filter: drop-shadow(5px 8px 5px rgba(0,0,0,.8)) !important; }
+  .mtable .mt-candle { filter: drop-shadow(-8px 6px 6px rgba(0,0,0,.7)); }
+  /* the rite: the book shudders and kindles */
+  .mt-book.rite { animation: mtrite .32s steps(1, end) 2; }
+  @keyframes mtrite { 0% { transform: rotate(-4deg) translate(0,0); } 12% { transform: rotate(-6deg) translate(-3px,1px); } 25% { transform: rotate(-2deg) translate(3px,-2px); } 37% { transform: rotate(-5deg) translate(-2px,2px); }
+    50% { transform: rotate(-3deg) translate(2px,0); } 62% { transform: rotate(-4.5deg) translate(-1px,-1px); } 75% { transform: rotate(-3.5deg) translate(1px,1px); } 100% { transform: rotate(-4deg); } }
+  .mt-book::after { content: ''; position: absolute; inset: -18% -18% -18% -118%; pointer-events: none; opacity: 0; transition: opacity .18s; transform: translateZ(14px);
+    background: radial-gradient(ellipse 40% 45% at 58% 50%, rgba(200,140,255,.55), rgba(110,40,200,.28) 45%, rgba(30,0,60,0) 75%); mix-blend-mode: screen; }
+  .mt-book.rite::after { opacity: 1; animation: mtrite2 .12s linear infinite alternate; }
+  @keyframes mtrite2 { from { filter: brightness(.8); } to { filter: brightness(1.4); } }
+  .rite { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: auto; }
+  .rite-cap { position: absolute; inset: 0; z-index: 61; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .25s; }
+  .rite-cap.on { opacity: 1; }
+  .rite-cap b { font: 400 clamp(18px, 2.2cqw, 30px) var(--display); color: #cdb4ff; letter-spacing: .08em; text-shadow: 0 0 14px rgba(150,80,255,.8), 0 2px 2px #000; animation: ritecap 1.2s ease-in-out infinite alternate; }
+  @keyframes ritecap { from { opacity: .55; } to { opacity: 1; } }
+  .mt-dagger .mt-exit { left: 86% !important; top: 4% !important; bottom: auto !important; }
+
   /* (v745) the fog between the title's views: quick, and each time another shade of evil */
   #menuFog { transition: opacity .38s cubic-bezier(.5,0,.6,1) !important; --fa: 8,8,12; --fb: 2,2,4; --fh: 0deg; --fs: .4;
     background: radial-gradient(ellipse at 50% 60%, rgba(var(--fa),.95), rgba(var(--fb),.995) 72%) !important; }
@@ -27381,7 +27414,7 @@ o=]#########=>
   function fogShade(f) { let k; do k = Math.floor(Math.random() * FOG_SHADES.length); while (k === fogLast && FOG_SHADES.length > 1); fogLast = k; const S = FOG_SHADES[k];
     f.style.setProperty('--fa', S.a); f.style.setProperty('--fb', S.b); f.style.setProperty('--fh', S.h); f.style.setProperty('--fs', S.s); f.dataset.shade = S.n; }
 
-  // ---- (v745) the title's table: the right of the screen is the corner of an old table, turned a little away. Beaten wood,
+  // ---- (v745, v746: moved to the left) the title's table: the left of the screen is the corner of an old table, turned a little away. Beaten wood,
   // cut and dinged, a dark cloth over it; on it a grimoire (it opens at a touch on New Game and Continue), below it a skull
   // (it twitches, its eyes kindle green, and it gives up Settings), below that a dagger (blood runs down it and onto the
   // wood, and it offers Exit). Everything is painted here once per size, in the same coarse pixels as the hero's bakes ----
@@ -27508,13 +27541,18 @@ o=]#########=>
         { const kj = Math.floor(Y / 260), kx = pw * (.3 + h2(pk, kj) * .4), ky = kj * 260 + 60 + h2(kj, pk) * 140, dk = Math.hypot((fx * pw - kx) / 1.1, (Y - ky) / 2.2); if (h2(pk + 3, kj) < .4 && dk < 18) { const rr = Math.abs(((dk / 3.5) % 1) - .5) < .2; r *= rr ? .55 : .8; g *= rr ? .55 : .8; b *= rr ? .55 : .8; } }
         // the cloth over it
         const cx = X + ex * PX - cloth.cx, cyy = Y - cloth.cy, cu = cx * ca + cyy * sa, cv = -cx * sa + cyy * ca, fray = (h2(Math.floor(cv / 3), 9) - .5) * 6;
-        if (Math.abs(cu) < cloth.hw + fray * .3 && cv > cloth.top && cv < cloth.bot + fray) {
+        let tearK = 0; if (cloth.tear) { const T = cloth.tear, ta = (cu - T.u) * T.c + (cv - T.v) * T.s, tb = -(cu - T.u) * T.s + (cv - T.v) * T.c;
+          if (Math.abs(ta) < T.len / 2) { const hw2 = (1 - (2 * ta / T.len) ** 2) * T.w * (.65 + .7 * h2(Math.floor(ta / 3), 5)), ab = Math.abs(tb + Math.sin(ta * .21) * 2.5);
+            if (ab < hw2) tearK = .45 + .55 * Math.min(1, (hw2 - ab) / 5); else if (ab < hw2 + 3.5) tearK = -1; } }   // (v746) a rip in the cloth: the wood shows through, the cloth's torn lip curls
+        if (tearK > 0) { r *= tearK * .8; g *= tearK * .8; b *= tearK * .8; }
+        else if (Math.abs(cu) < cloth.hw + fray * .3 && cv > cloth.top && cv < cloth.bot + fray) {
           const fold = Math.sin(cu * .045 + vnS(cu * .01, cv * .006) * 5) * .5 + Math.sin(cv * .02 + cu * .012) * .3, nap = mtFbm(cu * .08, cv * .08, 3), edge = Math.min(cloth.hw - Math.abs(cu), cv - cloth.top, cloth.bot - cv);
           let ck = (.7 + fold * .35) * (.85 + nap * .25); if (edge < 10) ck *= .75 + (edge / 10) * .25;
           const hem = Math.abs(Math.abs(cu) - (cloth.hw - 14)) < 2.4 && edge > 4;   // a stitched hem of faded thread
           r = hem ? 84 * ck : 30 * ck; g = hem ? 58 * ck : 12 * ck; b = hem ? 30 * ck : 17 * ck;
           // the shadow the cloth throws along its far side, a dark line under the fray
           if (cv > cloth.bot - 3 + fray) { r *= .5; g *= .5; b *= .5; }
+          if (tearK < 0) { const th = h2(Math.floor(cu), Math.floor(cv)) > .5; r = th ? 74 : 52; g = th ? 34 : 22; b = th ? 40 : 28; }   // frayed threads at the rip
         } else {
           // the shadow of the cloth's edge on the wood
           const dd = Math.abs(cu) - cloth.hw; if (dd > 0 && dd < 7 && cv > cloth.top && cv < cloth.bot && cu > 0) { r *= .6 + dd / 7 * .4; g *= .6 + dd / 7 * .4; b *= .6 + dd / 7 * .4; }
@@ -27608,9 +27646,11 @@ o=]#########=>
 
   // ---- building the table into the title screen ----
   function mtLayout(W, H) {
-    const ex0 = W * .62, ex1 = W * .5, cx = W * .8, s = Math.min(H, W * .62);
-    return { ex0, ex1, cx, s, book: { w: s * .3, h: s * .4, x: cx - s * .05, y: H * .05 }, skull: { cx: cx + s * .04, cy: H * .6, size: s * .26 }, dag: { cx: cx - s * .02, cy: H * .84, len: s * .5 },
-      cloth: { cx: cx - s * .02, cy: H * .2, ang: -.13, hw: s * .29, top: -H, bot: H * .55 }, cand: [W * .955, H * .14] };
+    // (v746) final places on the left; the wood is painted as a right-hand table (ex0, ex1, the cloth, the candle mirrored) and turned over
+    const s = Math.min(H, W * .62), cand = [W * .405, H * .5], ta = .5;
+    return { ex0: W * .62, ex1: W * .5, s, book: { w: s * .26, h: s * .35, x: W * .175, y: H * .19 }, skull: { cx: W * .235, cy: H * .665, size: s * .22 }, dag: { cx: W * .255, cy: H * .885, len: s * .46 },
+      cloth: { cx: W * .785, cy: H * .3, ang: -.13, hw: W * .168, top: -H, bot: H * .47, tear: { u: -W * .114 - H * .036, v: H * .278 - W * .015, len: s * .17, w: 9, c: Math.cos(ta), s: Math.sin(ta) } }, cand, pcand: [W - cand[0], cand[1]],
+      edge: [W * .38, W * .5] };
   }
   function buildTable() {
     const W = ov.clientWidth, H = ov.clientHeight; if (W < 500 || W / H < 1.05) return null;   // (a narrow screen keeps only the list)
@@ -27618,7 +27658,9 @@ o=]#########=>
     if (MT.el && MT.key === key) return MT.el;
     const L = mtLayout(W, H), el = document.createElement('div'); el.className = 'mtable'; el.setAttribute('aria-hidden', 'true');
     const put = (c, X, Y, cls = '') => { c.className = cls; c.style.left = X + 'px'; c.style.top = Y + 'px'; c.style.width = c.width * PX + 'px'; c.style.height = c.height * PX + 'px'; return c; };
-    el.appendChild(put(paintTable(W, H, PX, L), 0, 0, 'mt-wood'));
+    { const wd = put(paintTable(W, H, PX, { ...L, cand: L.pcand }), 0, 0, 'mt-wood'); wd.style.transform = 'scaleX(-1)'; el.appendChild(wd); }
+    // (v746) a torch somewhere off to the left throws a warm, wavering light over the wood; the far corners sink into shadow
+    { const clip = `polygon(0 0, ${L.edge[0]}px 0, ${L.edge[1]}px ${H}px, 0 ${H}px)`; for (const cls of ['mt-torch', 'mt-vig']) { const t = document.createElement('i'); t.className = cls; t.style.clipPath = clip; el.appendChild(t); } }
     // the candle and its flame
     { const cc = paintCandle(PX); el.appendChild(put(cc, L.cand[0] - cc.width * PX / 2, L.cand[1] - cc.height * PX + 20, 'mt-candle'));
       const fl = document.createElement('i'); fl.className = 'mt-flame'; fl.style.left = L.cand[0] + 'px'; fl.style.top = (L.cand[1] - cc.height * PX + 20 + 14) + 'px'; el.appendChild(fl);
@@ -27642,7 +27684,7 @@ o=]#########=>
     el.appendChild(book);
     // the skull, its jaw-dropped double, the eyes' fire, the green it throws on the wood
     const Sk = L.skull, sw = Math.round(Sk.size / PX), sc = 1.25 / sw;
-    const sk0 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: -.32, cy: -.05, sdf: skullSDF(0), mat: boneMat }), sk1 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: -.32, cy: -.05, sdf: skullSDF(.36), mat: boneMat });
+    const sk0 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(0), mat: boneMat }), sk1 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(.36), mat: boneMat });
     const skull = document.createElement('div'); skull.className = 'mt-skull'; skull.style.left = (Sk.cx - Sk.size / 2) + 'px'; skull.style.top = (Sk.cy - Sk.size / 2) + 'px'; skull.style.width = Sk.size + 'px'; skull.style.height = Sk.size + 'px';
     const sgl = document.createElement('i'); sgl.className = 'mt-skullglow'; skull.appendChild(sgl);
     skull.appendChild(img(sk0, 'mts-a')); skull.appendChild(img(sk1, 'mts-b'));
@@ -27669,6 +27711,7 @@ o=]#########=>
       node.addEventListener('click', e => { if (e.target.closest('button')) return; if (!node.classList.contains('on')) { [book, skull, dag].forEach(n2 => n2 !== node && wake(n2, false)); wake(node, true); } });
     }
     el.addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (!b) return; const owner = b.closest('.mt-book,.mt-skull,.mt-dagger'); if (owner && !owner.classList.contains('on')) { wake(owner, true); return; }
+      if (b.dataset.go === 'new' || b.dataset.go === 'cont') { if (!b.disabled) bookRite(b.dataset.go); return; }
       sfx(90, 160, .25, 'sine', .04);
       const go = { new: 'newBtn', cont: 'contSave', set: 'setBtn', exit: 'quitBtn' }[b.dataset.go], t = document.getElementById(go); if (t && !t.disabled) t.click(); });
     MT.el = el; MT.key = key; return el;
@@ -27681,12 +27724,70 @@ o=]#########=>
     if (el.parentNode !== ov) ov.insertBefore(el, ov.firstChild);
     ov.classList.add('mt-on'); el.querySelectorAll('.on').forEach(n => n.classList.remove('on')); el.classList.remove('bleed');
     const cs = document.getElementById('contSave'), cb = el.querySelector('[data-go="cont"]'); if (cb) cb.disabled = !cs || cs.disabled;
+    const own = { newBtn: '.mt-book', contSave: '.mt-book', setBtn: '.mt-skull', quitBtn: '.mt-dagger' };
+    for (const [id, sel] of Object.entries(own)) { const b = document.getElementById(id), n = el.querySelector(sel); if (!b || !n || b.dataset.mt) continue; b.dataset.mt = 1;
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) { n.classList.add('on'); n.dataset.kf = 1; if (sel === '.mt-dagger') el.classList.add('bleed'); } });
+      b.addEventListener('blur', () => { if (!n.dataset.kf) return; delete n.dataset.kf; n.classList.remove('on'); if (sel === '.mt-dagger') el.classList.remove('bleed'); }); }
+    mtSaveLine();
   }
+  function mtSaveLine() { const el = MT.el, cb = el && el.querySelector('[data-go="cont"] small'), sn = document.getElementById('saveNote'); if (!cb) return; const t = sn && sn.textContent ? sn.textContent.split(' · ')[0] : ''; cb.textContent = t ? `${t}'s tale` : 'the tale'; }
   // the list is drawn again whenever the title is shown; the save is found a moment later, and the window may change size
   setInterval(() => { if (state !== 'menu' || ov.hidden || !ov.classList.contains('menu-mode') || !ov.querySelector('#newBtn')) return;
     const el = MT.el, W = ov.clientWidth, H = ov.clientHeight, PX = W > 1700 ? 3 : 2;
     if (!el || el.parentNode !== ov || MT.key !== W + 'x' + H + ':' + PX) mtAttach();
-    else { const cs = document.getElementById('contSave'), cb = el.querySelector('[data-go="cont"]'); if (cb && cs) cb.disabled = cs.disabled; } }, 250);
+    else { const cs = document.getElementById('contSave'), cb = el.querySelector('[data-go="cont"]'); if (cb && cs) cb.disabled = cs.disabled; mtSaveLine(); } }, 250);
+  // ---- (v746) the book's rite: when its page is chosen the grimoire shudders and kindles with a dark light, black tendrils
+  // pour out of it and wheel round the edges of the screen, the dark closes from the book outward, and the next screen
+  // (the making of a character, or the waking where the Fairy kept the journey) opens out of it. About a second, end to end ----
+  let RITE = null;
+  function bookRite(kind) {
+    if (RITE) return; const book = MT.el && MT.el.querySelector('.mt-book'); if (!book) return;
+    const br = book.getBoundingClientRect(), vr = vp.getBoundingClientRect(), W = vr.width, H = vr.height;
+    const ox = br.left - vr.left + (book.classList.contains('on') ? 0 : br.width / 2), oy = br.top - vr.top + br.height / 2;
+    const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.className = 'rite'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); vp.appendChild(cv);
+    const x = cv.getContext('2d'); x.scale(dpr, dpr);
+    const cap = document.createElement('div'); cap.className = 'rite-cap'; cap.innerHTML = kind === 'cont' ? '<b>The Fairy remembers…</b>' : ''; vp.appendChild(cap);
+    book.classList.add('rite'); MT.el.classList.add('riting'); sfx(70, 38, .9, 'sawtooth', .035); setTimeout(() => sfx(180, 40, .5, 'sine', .04), 260);
+    const R = mtRng(Date.now() & 0xffff), D = Math.hypot(W, H), N = 7;
+    const T = [...Array(N)].map((_, k) => ({ a0: k / N * Math.PI * 2 + R() * .6, dir: k % 2 ? 1 : -1, len: .8 + R() * .3, w: 20 + R() * 16, ph: R() * 6, curl: 1.5 + R() * .9, hook: .7 + R() * .8, dl: R() * .1 }));
+    const t0 = performance.now(), GROW = 560, DARK0 = 330, DARK1 = 720, OUT = 380;
+    let swapped = false, swapT = 0;
+    const ease = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+    const ribbon = (P, side) => { x.beginPath(); for (let i = 0; i < P.length; i++) { const [a, b2, w] = P[i], [a2, b3] = P[Math.min(P.length - 1, i + 1)], [a1, b1] = P[Math.max(0, i - 1)], nx = -(b3 - b1), ny = a2 - a1, nl = Math.hypot(nx, ny) || 1; x[i ? 'lineTo' : 'moveTo'](a + nx / nl * w, b2 + ny / nl * w); }
+      for (let i = P.length - 1; i >= 0; i--) { const [a, b2, w] = P[i], [a2, b3] = P[Math.min(P.length - 1, i + 1)], [a1, b1] = P[Math.max(0, i - 1)], nx = -(b3 - b1), ny = a2 - a1, nl = Math.hypot(nx, ny) || 1; x.lineTo(a - nx / nl * w * side, b2 - ny / nl * w * side); } x.closePath(); };
+    const frame = now => {
+      const ms = now - t0; x.clearRect(0, 0, W, H);
+      const fade = swapped ? Math.max(0, 1 - (now - swapT) / OUT) : 1;
+      // the edges of the screen darken first, as the tendrils run round them
+      { const e = ease(ms / 500) * fade, vg = x.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .3, W / 2, H / 2, D * .62); vg.addColorStop(0, 'rgba(4,1,8,0)'); vg.addColorStop(1, `rgba(4,1,8,${.85 * e})`); x.fillStyle = vg; x.fillRect(0, 0, W, H); }
+      // the tendrils: thick at the book, tapering, sweeping out and round the screen, the tips hooking; lit violet along one edge
+      for (const q of T) { const g = ease(ms / GROW - q.dl); if (g <= 0) continue; const L = q.len * g, steps = 54, P = [];
+        for (let i = 0; i <= steps; i++) { const f = i / steps, u = f * L, tip = Math.max(0, (f - .82) / .18), r = D * .86 * Math.pow(u, .95) * (1 + .1 * Math.sin(u * 7 + q.ph + ms * .01));
+          const th = q.a0 + q.dir * (Math.pow(u, 1.25) * q.curl + tip * tip * q.hook) + Math.sin(u * 11 - ms * .016 + q.ph) * .06 + Math.sin(u * 4.5 + q.ph * 2) * .22 * u;
+          P.push([ox + Math.cos(th) * r, oy + Math.sin(th) * r, q.w * Math.pow(1 - f, 1.25) * (.45 + .55 * g) + .5]); }
+        x.save(); x.globalAlpha = fade; x.shadowColor = 'rgba(140,50,255,.9)'; x.shadowBlur = 22; ribbon(P, 1); x.fillStyle = '#050208'; x.fill(); x.shadowBlur = 0;
+        const lit = P.map(([a, b2, w]) => [a, b2, w * .35]); x.globalAlpha = fade * .5; ribbon(lit.map(([a, b2, w], i) => [a - w * .9, b2 - w * .9, w]), 1); x.fillStyle = 'rgba(120,60,200,.55)'; x.fill();
+        x.globalAlpha = fade; x.strokeStyle = 'rgba(190,120,255,.4)'; x.lineWidth = 1; ribbon(P, 1); x.stroke(); x.restore(); }
+      // the dark, closing out from the book, its rim burning violet
+      const dk = ease((ms - DARK0) / (DARK1 - DARK0));
+      if (dk > 0) { const rr = dk * D * 1.05 + 1; x.save(); x.globalAlpha = fade;
+        const gr = x.createRadialGradient(ox, oy, rr * .6, ox, oy, rr); gr.addColorStop(0, '#030106'); gr.addColorStop(.86, 'rgba(10,3,18,.97)'); gr.addColorStop(.95, 'rgba(120,50,220,.45)'); gr.addColorStop(1, 'rgba(60,20,120,0)');
+        x.fillStyle = gr; x.beginPath(); x.arc(ox, oy, rr, 0, 7); x.fill(); x.restore(); }
+      // the kindling at the book's heart
+      if (!swapped) { const k = Math.min(1, ms / 180) * (1 - dk * .5), gg = x.createRadialGradient(ox, oy, 0, ox, oy, 120 + ms * .25); gg.addColorStop(0, `rgba(190,120,255,${.55 * k})`); gg.addColorStop(.25, `rgba(90,30,170,${.35 * k})`); gg.addColorStop(1, 'rgba(20,0,40,0)'); x.fillStyle = gg; x.fillRect(0, 0, W, H); }
+      if (!swapped && ms >= DARK1 + 30) { swapped = true; RITE.swap(); swapT = now; }
+      if (swapped && now - swapT >= OUT && RITE.ready) { cv.remove(); cap.remove(); RITE = null; return; }
+      if (swapped && !RITE.ready) swapT = now;   // (hold in the dark until the next screen is ready)
+      requestAnimationFrame(frame);
+    };
+    RITE = { ready: false, swap() {
+      book.classList.remove('rite');
+      if (kind === 'new') { const b = document.getElementById('newBtn'); if (b) b.click(); RITE.ready = true; return; }
+      cap.classList.add('on');
+      setTimeout(async () => { const t1 = performance.now(); try { const cb = document.getElementById('contSave'); if (cb && !cb.disabled) await continueSave(); } catch (e) { console.error('continue', e); }
+        setTimeout(() => { cap.classList.remove('on'); RITE && (RITE.ready = true); }, Math.max(0, 650 - (performance.now() - t1))); }, 60); } };
+    requestAnimationFrame(frame);
+  }
   // ================= attacks =================
   let peaceT = 0;
   const inPeace = () => { const town = (G.town && G.town !== 'farm' && !G.cityK) || !!G.herbHouse; if (!G.cityK && !town) return false; const now = performance.now(); if (state === 'play' && now - peaceT > 5000) { peaceT = now; log(G.herbHouse ? 'Not in her house.' : town ? 'Not here. These people have enough to bury.' : 'Steel stays sheathed in the King’s city: the watch would have you in irons. Outside the north gate it is another matter.'); } return true; };
@@ -30481,7 +30582,8 @@ o=]#########=>
   }
   // the menus' title, wherever one is shown: GLYPHCRAWL in the block letter, as wide as the menu lets it be
   function blockTitles(root) { (root || document).querySelectorAll('h1.mtitle:not(.btd)').forEach(h => { const w = Math.min(880, (h.parentElement || document.body).clientWidth || innerWidth * .8, innerWidth * .9);
-    h.classList.add('btd'); h.setAttribute('aria-label', 'Glyphcrawl'); h.textContent = ''; h.appendChild(logoMark({ maxW: w, maxH: Math.min(170, innerHeight * .24) })); }); }   // (v743) the mark
+    h.classList.add('btd'); h.setAttribute('aria-label', 'Glyphcrawl'); h.textContent = ''; const small = h.closest('.menu-mode') && innerWidth / Math.max(1, innerHeight) >= 1.05;   // (v746) on the title's table: small
+    h.appendChild(logoMark(small ? { maxW: Math.min(w, innerWidth * .34), maxH: innerHeight * .12 } : { maxW: w, maxH: Math.min(170, innerHeight * .24) })); }); }   // (v743) the mark
   try { new MutationObserver(() => blockTitles(ov)).observe(ov, { childList: true }); } catch (e) {}
   function showBanner(text, warm) {
     // boss banners: blackletter over a torn band of shadow; blood-red when one rises, bone-and-gold when it falls
@@ -30731,7 +30833,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v745';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v746';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
