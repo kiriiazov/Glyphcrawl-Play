@@ -27540,14 +27540,15 @@ o=]#########=>
         // the knots
         { const kj = Math.floor(Y / 260), kx = pw * (.3 + h2(pk, kj) * .4), ky = kj * 260 + 60 + h2(kj, pk) * 140, dk = Math.hypot((fx * pw - kx) / 1.1, (Y - ky) / 2.2); if (h2(pk + 3, kj) < .4 && dk < 18) { const rr = Math.abs(((dk / 3.5) % 1) - .5) < .2; r *= rr ? .55 : .8; g *= rr ? .55 : .8; b *= rr ? .55 : .8; } }
         // the cloth over it
-        const cx = X + ex * PX - cloth.cx, cyy = Y - cloth.cy, cu = cx * ca + cyy * sa, cv = -cx * sa + cyy * ca, fray = (h2(Math.floor(cv / 3), 9) - .5) * 6;
+        const cx = X + ex * PX - cloth.cx, cyy = Y - cloth.cy, cu = cx * ca + cyy * sa, cv = -cx * sa + cyy * ca, fray = (h2(Math.floor(cv / 3), 9) - .5) * 10 + (vnS(cv * .03, 4) - .5) * 14, frayE = (h2(Math.floor(cu / 2.5), 13) - .5) * 9 + (vnS(cu * .025, 7) - .5) * 22;
         let tearK = 0; if (cloth.tear) { const T = cloth.tear, ta = (cu - T.u) * T.c + (cv - T.v) * T.s, tb = -(cu - T.u) * T.s + (cv - T.v) * T.c;
           if (Math.abs(ta) < T.len / 2) { const hw2 = (1 - (2 * ta / T.len) ** 2) * T.w * (.65 + .7 * h2(Math.floor(ta / 3), 5)), ab = Math.abs(tb + Math.sin(ta * .21) * 2.5);
             if (ab < hw2) tearK = .45 + .55 * Math.min(1, (hw2 - ab) / 5); else if (ab < hw2 + 3.5) tearK = -1; } }   // (v746) a rip in the cloth: the wood shows through, the cloth's torn lip curls
         if (tearK > 0) { r *= tearK * .8; g *= tearK * .8; b *= tearK * .8; }
-        else if (Math.abs(cu) < cloth.hw + fray * .3 && cv > cloth.top && cv < cloth.bot + fray) {
-          const fold = Math.sin(cu * .045 + vnS(cu * .01, cv * .006) * 5) * .5 + Math.sin(cv * .02 + cu * .012) * .3, nap = mtFbm(cu * .08, cv * .08, 3), edge = Math.min(cloth.hw - Math.abs(cu), cv - cloth.top, cloth.bot - cv);
-          let ck = (.7 + fold * .35) * (.85 + nap * .25); if (edge < 10) ck *= .75 + (edge / 10) * .25;
+        else if (Math.abs(cu) < cloth.hw + fray * .6 && cv > cloth.top + frayE && cv < cloth.bot + fray) {
+          const fold = Math.sin(cu * .045 + vnS(cu * .01, cv * .006) * 5) * .6 + Math.sin(cv * .02 + cu * .012) * .35 + (vnS(cu * .02 + 9, cv * .02) - .5) * .5, nap = mtFbm(cu * .08, cv * .08, 3), edge = Math.min(cloth.hw - Math.abs(cu), cv - cloth.top - frayE, cloth.bot - cv);
+          const weave = ((Math.floor(cu / 2) + Math.floor(cv / 2)) & 1) ? 1.06 : .94, bare = mtFbm(cu * .018 + 3, cv * .018, 3) > .66 ? 1.25 : 1, stain = mtFbm(cu * .012 + 11, cv * .012 + 5, 3) > .64 ? .7 : 1;
+          let ck = (.68 + fold * .38) * (.82 + nap * .3) * weave * bare * stain; if (edge < 12) ck *= .7 + (edge / 12) * .3;
           const hem = Math.abs(Math.abs(cu) - (cloth.hw - 14)) < 2.4 && edge > 4;   // a stitched hem of faded thread
           r = hem ? 84 * ck : 30 * ck; g = hem ? 58 * ck : 12 * ck; b = hem ? 30 * ck : 17 * ck;
           // the shadow the cloth throws along its far side, a dark line under the fray
@@ -27578,7 +27579,7 @@ o=]#########=>
     for (let k = 0; k < 40; k++) { const pk = Math.floor(R() * 8), Y = R() < .5 ? 20 + R() * 30 : H - 30 - R() * 40, X = G0.ex0 + 4 + pk * 74 + 10 + R() * 54; if (!inTable(X, Y) || onCloth(X, Y)) continue;
       x.fillStyle = 'rgba(18,14,12,.9)'; x.fillRect(X / PX - 1, Y / PX - 1, 2, 2); x.fillStyle = 'rgba(150,130,110,.5)'; x.fillRect(X / PX - 1, Y / PX - 1, 1, 1); }
     // wax run from the candle
-    { const [cx0, cy0] = G0.cand; x.fillStyle = 'rgba(210,196,160,.9)'; for (let k = 0; k < 14; k++) { const a = R() * 6.3, d = 10 + R() * 26; x.beginPath(); x.ellipse((cx0 + Math.cos(a) * d) / PX, (cy0 + 14 + Math.sin(a) * d * .5) / PX, 1 + R() * 2.5, 1 + R() * 1.6, 0, 0, 7); x.fill(); } }
+    if (false) { const [cx0, cy0] = G0.cand; x.fillStyle = 'rgba(210,196,160,.9)'; for (let k = 0; k < 14; k++) { const a = R() * 6.3, d = 10 + R() * 26; x.beginPath(); x.ellipse((cx0 + Math.cos(a) * d) / PX, (cy0 + 14 + Math.sin(a) * d * .5) / PX, 1 + R() * 2.5, 1 + R() * 1.6, 0, 0, 7); x.fill(); } }
     return c;
   }
   // the candle stub (its flame is a live element above it)
@@ -27646,11 +27647,12 @@ o=]#########=>
 
   // ---- building the table into the title screen ----
   function mtLayout(W, H) {
-    // (v746) final places on the left; the wood is painted as a right-hand table (ex0, ex1, the cloth, the candle mirrored) and turned over
+    // (v747) final places on the left; the wood is painted as a right-hand table and turned half round onto the left
+    // (so its slanted edge runs from half the width at the top to 38% at the bottom; the cloth hangs in from the bottom)
     const s = Math.min(H, W * .62), cand = [W * .405, H * .5], ta = .5;
     return { ex0: W * .62, ex1: W * .5, s, book: { w: s * .26, h: s * .35, x: W * .175, y: H * .19 }, skull: { cx: W * .235, cy: H * .665, size: s * .22 }, dag: { cx: W * .255, cy: H * .885, len: s * .46 },
-      cloth: { cx: W * .785, cy: H * .3, ang: -.13, hw: W * .168, top: -H, bot: H * .47, tear: { u: -W * .114 - H * .036, v: H * .278 - W * .015, len: s * .17, w: 9, c: Math.cos(ta), s: Math.sin(ta) } }, cand, pcand: [W - cand[0], cand[1]],
-      edge: [W * .38, W * .5] };
+      cloth: { cx: W * .78, cy: H * .7, ang: -.13, hw: W * .195, top: -H * .55, bot: H * 1.2, tear: { u: -W * .114 + H * .036, v: -W * .015 - H * .278, len: s * .19, w: 10, c: Math.cos(ta), s: Math.sin(ta) } }, cand, pcand: [W - cand[0], H - cand[1]],
+      edge: [W * .5, W * .38] };
   }
   function buildTable() {
     const W = ov.clientWidth, H = ov.clientHeight; if (W < 500 || W / H < 1.05) return null;   // (a narrow screen keeps only the list)
@@ -27658,12 +27660,11 @@ o=]#########=>
     if (MT.el && MT.key === key) return MT.el;
     const L = mtLayout(W, H), el = document.createElement('div'); el.className = 'mtable'; el.setAttribute('aria-hidden', 'true');
     const put = (c, X, Y, cls = '') => { c.className = cls; c.style.left = X + 'px'; c.style.top = Y + 'px'; c.style.width = c.width * PX + 'px'; c.style.height = c.height * PX + 'px'; return c; };
-    { const wd = put(paintTable(W, H, PX, { ...L, cand: L.pcand }), 0, 0, 'mt-wood'); wd.style.transform = 'scaleX(-1)'; el.appendChild(wd); }
+    { const wd = put(paintTable(W, H, PX, { ...L, cand: L.pcand }), 0, 0, 'mt-wood'); wd.style.transform = 'rotate(180deg)'; el.appendChild(wd); }
     // (v746) a torch somewhere off to the left throws a warm, wavering light over the wood; the far corners sink into shadow
     { const clip = `polygon(0 0, ${L.edge[0]}px 0, ${L.edge[1]}px ${H}px, 0 ${H}px)`; for (const cls of ['mt-torch', 'mt-vig']) { const t = document.createElement('i'); t.className = cls; t.style.clipPath = clip; el.appendChild(t); } }
     // the candle and its flame
-    { const cc = paintCandle(PX); el.appendChild(put(cc, L.cand[0] - cc.width * PX / 2, L.cand[1] - cc.height * PX + 20, 'mt-candle'));
-      const fl = document.createElement('i'); fl.className = 'mt-flame'; fl.style.left = L.cand[0] + 'px'; fl.style.top = (L.cand[1] - cc.height * PX + 20 + 14) + 'px'; el.appendChild(fl);
+    {  // (v747) the candle itself is out of sight; only its light falls on the wood
       const gl = document.createElement('i'); gl.className = 'mt-candlelight'; gl.style.left = L.cand[0] + 'px'; gl.style.top = L.cand[1] + 'px'; el.appendChild(gl); }
     // the blood pool (under the dagger, grows when it bleeds)
     const D = L.dag, ang = -.32;
@@ -30833,7 +30834,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v746';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v747';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
