@@ -1264,6 +1264,49 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v750) the phone's controls, again: round, in the manner of the old real-time games' command rings. Every button is a
+     disc of dark stone in a ring of worked bronze-gold (bright where the light catches it), the big strike button with a
+     heavier notched ring; the stick a bronze ring with four gold points and a polished knob; small medallions up top */
+  body .tbtn, body .tmenu button { border: 0 !important; border-image: none !important; border-radius: 50% !important; color: #f6dc98 !important;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(255,228,170,.2), rgba(255,228,170,0) 46%),
+      radial-gradient(circle closest-side, #241a10 0 70%, #120c07 76%, #050302 78% 81%, rgba(0,0,0,0) 82%),
+      conic-gradient(from 200deg, #4a3214, #e9c56e 12%, #8a6226 24%, #3a2710 38%, #b88a3e 52%, #f6da8e 63%, #7a5620 76%, #3a2710 88%, #4a3214) !important;
+    box-shadow: 0 0 0 1.5px #0a0603, 0 5px 12px rgba(0,0,0,.7), inset 0 1px 1px rgba(255,236,190,.45), inset 0 -2px 3px rgba(0,0,0,.6) !important; }
+  body .tbtn.melee { background:
+      radial-gradient(circle at 50% 32%, rgba(255,232,180,.26), rgba(255,232,180,0) 46%),
+      radial-gradient(circle closest-side, #2e2012 0 66%, #140d07 72%, #050302 74% 77%, rgba(0,0,0,0) 78%),
+      repeating-conic-gradient(from 6deg, rgba(20,12,4,.55) 0 2.4deg, rgba(0,0,0,0) 2.4deg 30deg),
+      radial-gradient(circle closest-side, rgba(0,0,0,0) 0 88%, #0a0603 90%, rgba(0,0,0,0) 92%),
+      conic-gradient(from 200deg, #5a3c16, #ffe08e 12%, #9a6c28 24%, #3e2a10 38%, #c8963e 52%, #fff0b0 63%, #8a6024 76%, #3e2a10 88%, #5a3c16) !important;
+    box-shadow: 0 0 0 2px #0a0603, 0 0 0 4px rgba(214,170,92,.35), 0 8px 18px rgba(0,0,0,.75), inset 0 2px 2px rgba(255,240,200,.5), inset 0 -3px 5px rgba(0,0,0,.65) !important; color: #fff0c4 !important; }
+  body .tbtn.ability { color: #c8fff2 !important; background:
+      radial-gradient(circle at 50% 30%, rgba(170,255,240,.18), rgba(170,255,240,0) 46%),
+      radial-gradient(circle closest-side, #10302c 0 70%, #081816 76%, #020605 78% 81%, rgba(0,0,0,0) 82%),
+      conic-gradient(from 200deg, #4a3214, #e9c56e 12%, #8a6226 24%, #3a2710 38%, #b88a3e 52%, #f6da8e 63%, #7a5620 76%, #3a2710 88%, #4a3214) !important; }
+  body .tbtn.cast.on, body .tbtn.sneak.on, body .tbtn.stance.on { box-shadow: 0 0 0 1.5px #0a0603, 0 0 0 3px #ffd98a, 0 0 14px rgba(255,200,110,.55), 0 5px 12px rgba(0,0,0,.7) !important; }
+  body .tbtn.down { filter: brightness(1.35) !important; transform: scale(.93); }
+  body .tbtn svg { width: 46% !important; height: 46% !important; filter: drop-shadow(0 1px 0 #000) drop-shadow(0 0 4px rgba(0,0,0,.9)) !important; }
+  body .tbtn.melee svg { width: 44% !important; height: 44% !important; }
+  body .tbtn .badge { border-radius: 50% !important; min-width: 22px; height: 22px; padding: 0 !important; display: grid; place-items: center; font: 700 12px/1 var(--ui) !important; color: #1a0f05 !important;
+    background: radial-gradient(circle at 38% 32%, #fff4c8, #e6b452 45%, #8a5a1a 100%) !important; border: 0 !important; box-shadow: 0 0 0 1.5px #0a0603, 0 2px 4px rgba(0,0,0,.7) !important; right: -3px !important; bottom: -3px !important; }
+  body .tmenu button { width: 42px !important; height: 42px !important; }
+  body .tmenu button svg { width: 50% !important; height: 50% !important; }
+  body .stick { background:
+      radial-gradient(circle closest-side, rgba(10,7,4,.28) 0 80%, #0a0603 81% 82%, rgba(0,0,0,0) 83%),
+      conic-gradient(from 225deg, #4a3214, #d8b060 12%, #7a5420 25%, #3a2710 38%, #b08a40 50%, #e8c87a 62%, #6a4a1c 75%, #3a2710 88%, #4a3214) !important;
+    box-shadow: 0 0 0 1.5px #0a0603, 0 6px 16px rgba(0,0,0,.6) !important; }
+  body .stick::before { inset: 4% !important; border: 0 !important; background:
+      conic-gradient(from -6deg, #ffe08e 0 12deg, transparent 12deg 90deg, #ffe08e 90deg 102deg, transparent 102deg 180deg, #ffe08e 180deg 192deg, transparent 192deg 270deg, #ffe08e 270deg 282deg, transparent 282deg) !important;
+    -webkit-mask: radial-gradient(circle closest-side, transparent 0 82%, #000 84% 100%); mask: radial-gradient(circle closest-side, transparent 0 82%, #000 84% 100%); opacity: .8; }
+  body .stick i { border: 0 !important; border-image: none !important; border-radius: 50% !important;
+    background: radial-gradient(circle at 36% 30%, #fff4cc 0 7%, #e8bc66 18%, #9a6a26 46%, #4a3010 72%, #1a1006 100%) !important;
+    box-shadow: 0 0 0 2px #0a0603, 0 0 0 4px rgba(214,170,92,.4), 0 5px 12px rgba(0,0,0,.75), inset 0 -3px 6px rgba(0,0,0,.5) !important; }
+  /* (v750) the creation's fog, coming out of the rite's dark: it starts dark and is let into its grey slowly */
+  .campfog2::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 5; opacity: 0; transition: opacity 1.9s cubic-bezier(.35,0,.25,1);
+    background: radial-gradient(ellipse at 30% 50%, rgba(20,8,34,.9), rgba(4,2,8,.98) 75%); }
+  .campfog2.dusk::after { opacity: 1; transition: none; }
+
   /* (v749) the name to the right, larger and heavier */
   .overlay.menu-mode.mt-on .mtitle { left: auto !important; right: 3.2% !important; top: 3.5% !important; transform: none !important; filter: drop-shadow(0 4px 10px rgba(0,0,0,.9)) drop-shadow(0 0 18px rgba(255,170,70,.18)); }
   /* the skull in glyphs: a faint body beneath, the letters over it; its energy a ring of green glyphs */
@@ -27874,7 +27917,7 @@ o=]#########=>
     RITE = { ready: false, swap() {
       book.classList.remove('rite');
       if (kind === 'new') { const b = document.getElementById('newBtn'); if (b) b.click();
-        const f = document.getElementById('campFog'); if (f) { f.classList.add('instant'); void f.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { f.classList.remove('instant'); RITE.ready = true; })); } else RITE.ready = true; return; }
+        const f = document.getElementById('campFog'); if (f) { f.classList.add('instant', 'dusk'); void f.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => { f.classList.remove('instant'); RITE.ready = true; }));  } else RITE.ready = true; return; }
       cap.classList.add('on');
       setTimeout(async () => { const t1 = performance.now(); try { const cb = document.getElementById('contSave'); if (cb && !cb.disabled) await continueSave(); } catch (e) { console.error('continue', e); }
         setTimeout(() => { cap.classList.remove('on'); RITE && (RITE.ready = true); }, Math.max(0, 650 - (performance.now() - t1))); }, 60); } };
@@ -27907,6 +27950,31 @@ o=]#########=>
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
+  }
+  // ---- (v750) the camp's opening shot: before the fog parts the camera is set on the fire, low and a little back, the seven
+  // around it; it holds there a moment while the fog clears, eases in toward the flames, then flies (a smooth, unhurried
+  // move) to the one chosen. While it holds, all seven stand in their colours; they fall back to shadow as it flies ----
+  const CAMP_INTRO = { HOLD: 1.15, FLY: 2.2 };
+  function campIntroShot(C) {
+    const w = C.wide, kp = (cols * cellW / 2) / K / (rows * cellH), y = C.fy + Math.max(3.2, (w.y - C.fy) * .82), z = w.z - .15, dist = y - C.fy;
+    return { x: C.fx, y, z, a: -Math.PI / 2, pitch: (.55 - z) / dist * kp + .03, vk: 1 };
+  }
+  function campIntroStep(C, tg, dt) {
+    const I = C.intro; if (!I) return false; const sh = campIntroShot(C), cm = C.cam;
+    if (!C.fogOut) { I.t = 0; Object.assign(cm, sh); C.camZ = cm.z; return true; }
+    I.t += dt;
+    if (I.t < CAMP_INTRO.HOLD) { const k = I.t / CAMP_INTRO.HOLD, e = k * k * (3 - 2 * k); Object.assign(cm, { ...sh, y: sh.y - e * .45, z: sh.z - e * .06, pitch: sh.pitch + e * .01 }); C.camZ = cm.z; return true; }
+    if (!I.from) I.from = { ...cm };
+    const p = Math.min(1, (I.t - CAMP_INTRO.HOLD) / CAMP_INTRO.FLY), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, f = I.from, tz = tg.z ?? EYE_FILM;
+    // round the fire, not through it: a curve whose middle swings out to the side the chosen one stands on, and rises a little
+    if (!I.side) I.side = (tg.x - C.fx) >= 0 ? 1 : -1;
+    const cx = C.fx + I.side * 2.7, cy = C.fy + (f.y - C.fy) * .35, u = 1 - e;
+    cm.x = u * u * f.x + 2 * u * e * cx + e * e * tg.x; cm.y = u * u * f.y + 2 * u * e * cy + e * e * tg.y;
+    // the eye turns to keep the fire, then the one chosen, ahead
+    const look = Math.atan2(C.fy - cm.y, C.fx - cm.x), aim = e < .55 ? look : look + angDiff(tg.a, look) * ((e - .55) / .45);
+    cm.a = f.a + angDiff(aim, f.a) * Math.min(1, e * 3); cm.pitch = f.pitch + (tg.pitch - f.pitch) * e; cm.z = f.z + (tz - f.z) * e + Math.sin(Math.PI * e) * .35; cm.vk = f.vk + ((tg.vk ?? 1) - f.vk) * e; C.camZ = cm.z;
+    if (p >= 1) { cm.a = tg.a; }
+    if (p >= 1) C.intro = null; return true;
   }
   // ================= attacks =================
   let peaceT = 0;
@@ -30953,7 +31021,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v749';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v750';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -31610,7 +31678,7 @@ o=]#########=>
       campBody(F); F.e = { id: entId++, kind: 'prop', type: 'npcBlank', x: F.x, y: F.y, r: .2, zOff: F.z, campFig: cls, campI: n + 1, xf: 1 }; G.ents.push(F.e);
       F.light = { x: F.x, y: F.y + .5, r: CAMP_AURA[cls][0] / 255, g: CAMP_AURA[cls][1] / 255, b: CAMP_AURA[cls][2] / 255, i: 0, k: .9 }; G.statics.push(F.light);
       figs[cls] = F; campQueue(F); });
-    CAMP.wide = campWide(CAMP); CAMP.cam = { ...CAMP.wide, y: CAMP.wide.y + 2.6, pitch: CAMP.wide.pitch + .06 };
+    CAMP.wide = campWide(CAMP); CAMP.cam = { ...campIntroShot(CAMP) }; CAMP.intro = { t: 0 };   // (v750) the opening shot on the fire
     P.x = CAMP.cam.x; P.y = CAMP.cam.y; P.a = CAMP.cam.a; pitch = pitchView = CAMP.cam.pitch; pitchAuto = 0; VK = K;
   }
   // where a figure is on the screen, in the page's own pixels: [left, top, right, bottom, centre x]
@@ -31753,7 +31821,7 @@ o=]#########=>
       if (F.beast && !sel) { const b = F.beast; F.beast = null; G.ents = G.ents.filter(e => e !== b); for (let q = 0; q < 20; q++) campPart(b.x + (Math.random() - .5) * .6, b.y + (Math.random() - .5) * .6, Math.random() * .7, { vz: .8, life: .6, col: [170, 235, 200], glow: true, size: .026 }); }
     }
     // the view: wide over the fire, or closed in on the one chosen (it stands in the left of the frame, the scroll beside it)
-    for (const F of Object.values(C.figs)) { const vis = C.sel && C.sel !== F.cls ? 0 : 1; F.fadeV = F.fadeV ?? 1; F.shadeV = F.shadeV ?? 0;   // (v735) shadow, then smoke; or shadow, then colour
+    for (const F of Object.values(C.figs)) { const vis = C.sel && C.sel !== F.cls && !(C.intro && !C.intro.from) ? 0 : 1; F.fadeV = F.fadeV ?? 1; F.shadeV = F.shadeV ?? 0;   // (v735) shadow, then smoke; or shadow, then colour
       if (!vis) { F.shadeV = Math.min(1, F.shadeV + dt * 4.5); if (F.shadeV > .6 && F.fadeV > 0) { F.fadeV = Math.max(0, F.fadeV - dt * 2.2);
           if (F.fadeV > .02) for (let q = 0; q < 3; q++) campPart(F.x + (Math.random() - .5) * .5, F.y + (Math.random() - .5) * .4, F.z + Math.random() * (F.D.bodyH || 1), { vz: .35 + Math.random() * .5, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .2, life: 1.1, col: Math.random() < .2 ? [70, 52, 96] : [16, 12, 22], soft: .6, size: .08 + Math.random() * .06, drag: .8 }); }
         if (F.fadeV <= 0 && F.mode !== 'rest') { F.mode = 'ready'; F.mt = .3; } }
@@ -31766,7 +31834,7 @@ o=]#########=>
       const low = C.step === 'browse', z = low ? F0.z + .2 : F0.z + 1.02;   // (v707) browsing: down on the ground, looking up at it; chosen: risen over it
       tg = low ? { x: cxm, y: cym, z, a: toF, pitch: ((F.z + .46) - z) / dist * kp, vk: .9 } : { x: cxm, y: cym, z, a: toF - off, pitch: ((F.z + (tall ? .3 : .55)) - z) / dist * kp, vk: .92 }; }
     else { tg = { ...C.wide, x: C.wide.x + Math.sin(t * .13) * .12 + (C.mx || 0) * .25, a: C.wide.a + Math.sin(t * .09) * .012 + (C.mx || 0) * .03, pitch: C.wide.pitch + Math.sin(t * .11) * .006 - (C.my || 0) * .012 }; }
-    const cm = C.cam, q = 1 - Math.exp(-dt * (C.sel ? (C.step === 'browse' ? 7.5 : 4) : C.fogT < 1.8 ? 2.2 : 2.8));   // (v735) a quick turn to the next
+    const introOn = campIntroStep(C, tg, dt), cm = C.cam, q = introOn ? 0 : 1 - Math.exp(-dt * (C.sel ? (C.step === 'browse' ? 7.5 : 4) : C.fogT < 1.8 ? 2.2 : 2.8));   // (v735) a quick turn to the next
     cm.x += (tg.x - cm.x) * q; cm.y += (tg.y - cm.y) * q; cm.a += angDiff(tg.a, cm.a) * q; cm.pitch += (tg.pitch - cm.pitch) * q; cm.z = (cm.z ?? tg.z ?? EYE_FILM) + ((tg.z ?? EYE_FILM) - (cm.z ?? EYE_FILM)) * q; C.camZ = cm.z; cm.vk += (tg.vk - cm.vk) * q;
     C.shake = Math.max(0, (C.shake || 0) - dt); const sh = C.shake * C.shake * .5;
     P.x = cm.x + (Math.random() - .5) * sh; P.y = cm.y + (Math.random() - .5) * sh; P.a = cm.a + Math.sin(t * .37) * .003; pitch = pitchView = cm.pitch + (Math.random() - .5) * sh * .3; pitchAuto = 0; VK = K * cm.vk;
@@ -31949,7 +32017,7 @@ o=]#########=>
   // every frame: the fog lifting, the names over the heads
   function campDom() {
     const C = CAMP, ui = document.getElementById('campUI'); if (!ui) return;
-    if (C.ready && C.fogT > .05 && !C.fogOut && performance.now() - (campFogAt || 0) > 300) { C.fogOut = true; const f = campFogEl(); f.classList.remove('in'); f.classList.add('out'); ov.classList.remove('leaving'); }
+    if (C.ready && C.fogT > .05 && !C.fogOut && performance.now() - (campFogAt || 0) > 300) { C.fogOut = true; const f = campFogEl(); f.classList.remove('in', 'dusk'); f.classList.add('out'); ov.classList.remove('leaving'); }
     ui.classList.toggle('lit', C.fogT > .8);
     const show = C.fogT > .9 && !C.sel;
     const cl = (vp.clientWidth - cv.width / scale) / 2, ct = (vp.clientHeight - cv.height / scale) / 2, cR = cl + cv.width / scale;
