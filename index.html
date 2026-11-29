@@ -1264,6 +1264,58 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v751) the war-table HUD */
+  .dpanel { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 1; font-family: var(--label); }
+  .dpanel[hidden] { display: none; }
+  .dpanel .dp-bg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; filter: drop-shadow(0 -6px 10px rgba(0,0,0,.55)); }
+  .dpanel [data-go] { pointer-events: auto; cursor: pointer; }
+  .dp-por { position: absolute; overflow: hidden; border-radius: 8px; background: radial-gradient(ellipse at 50% 35%, #3a2a1c, #0c0806 75%); }
+  .dp-por .dp-pf { position: absolute; left: 50%; bottom: -2%; height: 108%; width: auto; transform: translateX(-50%); image-rendering: pixelated; opacity: 0; transition: opacity .7s ease; transform-origin: 50% 100%; animation: dpbreath 3.8s ease-in-out infinite; }
+  .dp-por .dp-pf.on { opacity: 1; }
+  @keyframes dpbreath { 0%,100% { transform: translateX(-50%) scale(1, 1); } 50% { transform: translateX(-50%) translateY(-1px) scale(1.01, 1.018); } }
+  .dp-por .dp-light { position: absolute; inset: 0; z-index: 2; pointer-events: none; mix-blend-mode: screen; background: radial-gradient(ellipse at 85% 30%, rgba(255,170,80,.18), rgba(255,140,60,0) 60%); animation: mtglow 2.4s ease-in-out infinite; }
+  .dp-por .dp-hurt { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: radial-gradient(ellipse at 50% 50%, rgba(200,0,0,0) 30%, rgba(200,0,0,.55)); }
+  .dp-por.hit .dp-hurt { animation: dphurt .5s ease-out; } .dp-por.hit .dp-pf.on { animation: dpflinch .3s ease-out, dpbreath 3.8s ease-in-out infinite .3s; }
+  .dp-por.low .dp-hurt { animation: dplow 1.1s ease-in-out infinite; }
+  @keyframes dphurt { 0% { opacity: 1; } 100% { opacity: 0; } } @keyframes dplow { 0%,100% { opacity: .15; } 50% { opacity: .55; } }
+  @keyframes dpflinch { 0% { transform: translateX(-50%); } 25% { transform: translateX(calc(-50% - 4px)) rotate(-2deg); } 55% { transform: translateX(calc(-50% + 3px)) rotate(1deg); } 100% { transform: translateX(-50%); } }
+  .dp-lv { position: absolute; left: 4px; bottom: 4px; z-index: 4; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle closest-side, #1a1008 0 70%, transparent 72%), conic-gradient(#b08cff var(--xp, 0deg), #2a1e3c var(--xp, 0deg)); box-shadow: 0 0 0 2px #0a0603, 0 0 0 3.5px #c8a050, 0 2px 6px rgba(0,0,0,.8); }
+  .dp-lv span { font: 700 15px var(--label); color: #ffe6a0; text-shadow: 0 1px 2px #000; }
+  .dp-st { position: absolute; display: grid; align-content: start; gap: 5px; }
+  .dp-name { display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
+  .dp-name b { font: 700 15px var(--display, var(--label)); color: #f2d48a; letter-spacing: .04em; text-shadow: 0 1px 2px #000; }
+  .dp-name small { font: italic 400 11px var(--label); color: #b8a07a; letter-spacing: .06em; }
+  .dp-bar { position: relative; height: 18px; background: #070504; box-shadow: 0 0 0 1px #000, 0 0 0 2px rgba(200,160,80,.35), inset 0 2px 4px rgba(0,0,0,.9); border-radius: 2px; overflow: hidden; }
+  .dp-bar[hidden] { display: none; }
+  .dp-bar i, .dp-bar u { position: absolute; left: 0; top: 0; bottom: 0; transition: width .15s linear; }
+  .dp-bar u { z-index: 0; background: rgba(255,240,200,.35); } .dp-bar i { z-index: 1; }
+  .dp-bar i::after { content: ''; position: absolute; inset: 0 0 55% 0; background: linear-gradient(rgba(255,255,255,.35), rgba(255,255,255,.05)); }
+  .dp-bar.hp i { background: linear-gradient(#6ad655, #33962a 55%, #1d5c16); } .dp-bar.mp i { background: linear-gradient(#69b4ff, #2166d8 55%, #143f8e); } .dp-bar.st i { background: linear-gradient(#f6d464, #bf8c2c 55%, #7a5818); }
+  .dp-bar span { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; font: 700 12px/1 var(--ui); color: #fff; letter-spacing: .04em; text-shadow: 0 0 2px #000, 0 1px 1px #000, 0 0 4px #000; font-variant-numeric: tabular-nums; }
+  .dp-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px 8px; margin-top: 3px; font: 600 12px var(--ui); color: #e8dcc0; text-shadow: 0 1px 1px #000; font-variant-numeric: tabular-nums; }
+  .dp-stats span { white-space: nowrap; } .dp-stats b { color: #d8b060; margin-right: 4px; font-weight: 400; }
+  .dp-menu { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 12px; }
+  .dp-med { width: 50px; height: 50px; border-radius: 50%; display: grid; place-items: center; position: relative; color: #f6dc98;
+    background: radial-gradient(circle at 50% 30%, rgba(255,228,170,.2), rgba(255,228,170,0) 46%), radial-gradient(circle closest-side, #241a10 0 70%, #120c07 76%, #050302 78% 81%, rgba(0,0,0,0) 82%),
+      conic-gradient(from 200deg, #4a3214, #e9c56e 12%, #8a6226 24%, #3a2710 38%, #b88a3e 52%, #f6da8e 63%, #7a5620 76%, #3a2710 88%, #4a3214);
+    box-shadow: 0 0 0 1.5px #0a0603, 0 4px 10px rgba(0,0,0,.7); transition: filter .15s, transform .15s; }
+  .dp-med b { font-size: 20px; line-height: 1; text-shadow: 0 1px 2px #000; } .dp-med small { position: absolute; bottom: 100%; margin-bottom: 6px; opacity: 0; transition: opacity .15s; pointer-events: none; background: rgba(10,7,4,.9); padding: 2px 6px; box-shadow: 0 0 0 1px #8a6428; font: 600 9.5px var(--label); letter-spacing: .1em; text-transform: uppercase; color: #b8a07a; white-space: nowrap; }
+  .dp-med:hover { filter: brightness(1.3); transform: translateY(-1px); } .dp-med:hover small { opacity: 1; }
+  .dp-gold { position: absolute; right: 22px; top: 50px; font: 700 15px var(--ui); color: #ffd870; text-shadow: 0 1px 2px #000; } .dp-gold b { color: #e6b040; }
+  /* the rest of the HUD, moved to fit round the panel */
+  body.dota .vh-bars { display: none !important; }
+  body.dota .ab-bar { left: var(--dabx) !important; transform: none !important; bottom: calc(var(--dph) * .5 - 40px) !important; justify-items: start; z-index: 3; }
+  body.dota .ab-slots { background: none !important; border: 0 !important; box-shadow: none !important; border-image: none !important; padding: 0 !important; gap: 6px !important; }
+  body.dota .ab-slot, body.dota .ab-slot img.gic, body.dota .ab-qp, body.dota .ab-qp img.gic { width: 54px !important; height: 54px !important; }
+  body.dota .ab-slot, body.dota .ab-qp { box-shadow: 0 0 0 2px #0a0603, 0 0 0 3.5px #8a6428, 0 0 0 4.5px #f0cf82, 0 4px 8px rgba(0,0,0,.7) !important; border-radius: 3px; }
+  body.dota .ab-stat { margin-bottom: 8px; }
+  body.dota .vh-fx { bottom: calc(var(--dph) + 14px) !important; }
+  body.dota .prompt { bottom: calc(var(--dph) + 18px) !important; }
+  body.dota .vh-kit { bottom: calc(var(--dph) + 10px) !important; }
+  body.dota .vh-sneak { bottom: calc(var(--dph) + 64px) !important; }
+  body.dota .vh-where.plate { top: auto !important; bottom: calc(var(--dph) - 6px) !important; left: 18px !important; width: auto !important; transform: none; z-index: 2; }
+
   /* (v750) the phone's controls, again: round, in the manner of the old real-time games' command rings. Every button is a
      disc of dark stone in a ring of worked bronze-gold (bright where the light catches it), the big strike button with a
      heavier notched ring; the stick a bronze ring with four gold points and a polished knob; small medallions up top */
@@ -18287,6 +18339,7 @@ o=]#########=>
       `<div><span class="lb">XP</span>${gbar(P.xp, xpNeed(), 'xp')}<span class="nv">lvl ${P.lvl}</span></div></div>`);
     hudPart(5, `<div class="vh-kit">${bowCarried(P) ? `<span class="go${P.stow ? ' on' : ''}" data-go="stance" title="Switch stance"><kbd>${keyLabel(boundKey('stance'))}</kbd> ${P.stow ? (P.gear.weapon && P.gear.weapon.family === 'xbow' ? 'Crossbow' : 'Bow') : 'Primary'}</span>` : ''}${heldBow(P) || bowCarried(P) || P.cls === 'marksman' ? `<span class="pot ammo">${ammoName(P)} ×${P.god || testMode ? '∞' : P.arrows || 0}</span>` : ''}<span class="go${P.sneak ? ' on' : ''}" data-go="sneak" title="Sneak (on / off)"><kbd>${keyLabel(boundKey('sneak'))}</kbd> ${P.sneak ? 'Sneaking' : 'Sneak'}</span><span class="go" data-go="quests" title="Open the journal"><kbd>${keyLabel(boundKey('journal'))}</kbd> Journal</span></div>`);   // (v723) abilities, spells and the quick potion are on the bar
     barDraw();
+    try { dotaHud(); } catch (e) { console.error('dota hud', e); }   // (v751)
     touchHud();
   }
 
@@ -27976,6 +28029,117 @@ o=]#########=>
     if (p >= 1) { cm.a = tg.a; }
     if (p >= 1) C.intro = null; return true;
   }
+  // ---- (v751) the war-table HUD, after the old Dota: the bottom of the screen is a carved panel of dark iron trimmed in bronze.
+  // The minimap sits in its own frame at the bottom left; beside it the hero's portrait, alive (breathing, glancing about,
+  // flinching when struck), with the level on a gem ringed by experience; then the name, the health, mana and stamina bars
+  // and a few stats; the abilities in a tray in the middle with buffs and harms above them; the menus as medallions to the
+  // right. The world goes on behind it. Desktop only (the phone keeps its own controls) ----
+  const DOTA = { el: null, key: '', L: null, por: null, porSig: '', porT: 0, porK: 0, hp0: 0, hitT: 0 };
+  const dotaOn = () => !touchUI && !document.body.classList.contains('phone');
+  function dotaLayout(W, H) {
+    const PH = Math.round(Math.max(150, Math.min(236, H * .235))), top = H - PH, S = PH - 30;
+    const mm = [14, top + 18, S, S - 6];
+    const por = [mm[0] + S + 26, top + 10, Math.round(PH * .74), PH - 22];
+    const st = [por[0] + por[2] + 14, top + 22, Math.max(230, Math.min(300, W * .2)), PH - 34];
+    const abx = st[0] + st[2] + 22, right = W - 14;
+    return { W, H, PH, top, mm, por, st, abx, right };
+  }
+  // the panel itself, painted once per size: its outline steps down from the map to the middle and again to the right
+  function dotaPaint(L) {
+    const { W, PH } = L, rise = 0, c = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); c.width = Math.round(W * dpr); c.height = Math.round(PH * dpr);
+    const x = c.getContext('2d'); x.scale(dpr, dpr);
+    const yA = 0, yB = 8, yC = 26, xB = L.mm[0] + L.mm[2] + 12, xC = L.abx - 8, xD = Math.min(W - 250, xC + 460), yD = 40;
+    const outline = () => { x.beginPath(); x.moveTo(0, PH); x.lineTo(0, yA + 10); x.lineTo(10, yA); x.lineTo(xB - 14, yA); x.lineTo(xB, yB); x.lineTo(xC - 16, yB); x.lineTo(xC, yC); x.lineTo(xD, yC); x.lineTo(xD + 16, yD); x.lineTo(W, yD); x.lineTo(W, PH); x.closePath(); };
+    // dark iron, a little warm, with a grain and plates
+    outline(); const g = x.createLinearGradient(0, 0, 0, PH); g.addColorStop(0, '#36302a'); g.addColorStop(.18, '#221d18'); g.addColorStop(1, '#0f0c0a'); x.fillStyle = g; x.fill();
+    x.save(); outline(); x.clip();
+    for (let i = 0; i < 900; i++) { const px = h2(i, 1) * W, py = h2(i, 2) * PH; x.fillStyle = `rgba(${h2(i, 3) < .5 ? '255,230,190' : '0,0,0'},${.03 + h2(i, 4) * .05})`; x.fillRect(px, py, 1 + h2(i, 5) * 2, 1); }
+    for (let px = 160; px < W; px += 170 + (px % 3) * 7) { x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(px, 0, 1.5, PH); x.fillStyle = 'rgba(255,220,170,.06)'; x.fillRect(px + 1.5, 0, 1, PH); }
+    // knotwork bands along the bottom
+    x.strokeStyle = 'rgba(200,160,90,.16)'; x.lineWidth = 1; for (let px = 0; px < W; px += 14) { x.beginPath(); x.moveTo(px, PH - 10); x.lineTo(px + 7, PH - 4); x.lineTo(px + 14, PH - 10); x.stroke(); }
+    x.restore();
+    // the bronze trim along the top edge, lit from above; rivets along it
+    const trim = (w, col) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(0, yA + 10); x.lineTo(10, yA); x.lineTo(xB - 14, yA); x.lineTo(xB, yB); x.lineTo(xC - 16, yB); x.lineTo(xC, yC); x.lineTo(xD, yC); x.lineTo(xD + 16, yD); x.lineTo(W, yD); x.stroke(); };
+    trim(6, '#0a0705'); trim(3.5, '#8a6428'); trim(1.4, '#f0cf82');
+    const rivet = (rx, ry) => { const rg = x.createRadialGradient(rx - 1, ry - 1, .5, rx, ry, 4); rg.addColorStop(0, '#ffe7a8'); rg.addColorStop(.5, '#a87a32'); rg.addColorStop(1, '#2a1c0a'); x.fillStyle = rg; x.beginPath(); x.arc(rx, ry, 3.2, 0, 7); x.fill(); };
+    for (let px = 30; px < W - 20; px += 46) { const ry = px < xB - 14 ? yA : px < xC - 16 ? yB : px < xD ? yC : yD; rivet(px, ry + 9); }
+    // a sunk well with a bronze frame (cut through when it is the map's window)
+    const well = (r, clear, rad = 6) => { const [wx, wy, ww, wh] = [r[0], r[1] - L.top, r[2], r[3]];
+      const rr = (X, Y, Ww, Hh, R) => { x.beginPath(); x.moveTo(X + R, Y); x.arcTo(X + Ww, Y, X + Ww, Y + Hh, R); x.arcTo(X + Ww, Y + Hh, X, Y + Hh, R); x.arcTo(X, Y + Hh, X, Y, R); x.arcTo(X, Y, X + Ww, Y, R); x.closePath(); };
+      rr(wx - 7, wy - 7, ww + 14, wh + 14, rad + 4); const fg = x.createLinearGradient(0, wy - 7, 0, wy + wh + 7); fg.addColorStop(0, '#f0cf82'); fg.addColorStop(.25, '#8a6428'); fg.addColorStop(.6, '#4a3214'); fg.addColorStop(1, '#c09048'); x.fillStyle = fg; x.fill();
+      rr(wx - 3, wy - 3, ww + 6, wh + 6, rad + 1); x.fillStyle = '#0a0705'; x.fill();
+      if (clear) { x.save(); rr(wx, wy, ww, wh, rad); x.clip(); x.clearRect(wx, wy, ww, wh); x.restore(); }
+      else { rr(wx, wy, ww, wh, rad); const ig = x.createRadialGradient(wx + ww / 2, wy + wh * .4, 4, wx + ww / 2, wy + wh / 2, Math.max(ww, wh)); ig.addColorStop(0, '#2a2018'); ig.addColorStop(1, '#070504'); x.fillStyle = ig; x.fill(); }
+      for (const [cx, cy] of [[wx - 4, wy - 4], [wx + ww + 4, wy - 4], [wx - 4, wy + wh + 4], [wx + ww + 4, wy + wh + 4]]) rivet(cx, cy); };
+    well(L.mm, true, 4); well(L.por, false, 8);
+    // the tray under the abilities, and the plate of the right with its sockets
+    { const ty = yC + 16, tw = Math.min(xD - xC - 10, 440); x.fillStyle = 'rgba(0,0,0,.45)'; x.fillRect(xC + 6, ty, tw, PH - ty - 12); x.strokeStyle = 'rgba(240,207,130,.25)'; x.strokeRect(xC + 6.5, ty + .5, tw, PH - ty - 12); }
+    return c;
+  }
+  // the portrait: the hero's head and shoulders, from the bag's own stage-lit bakes; three glances, crossfaded now and then
+  function dotaPortrait() {
+    const sig = inv4Sig();
+    if (DOTA.porSig === sig && DOTA.por) return; DOTA.porSig = sig;
+    const frames = [];
+    for (const k of [0, 1, 23]) { let F = null; try { F = inv4Bake('look', 3.6, k); } catch (e) { console.error('portrait', e); } if (!F) continue;
+      const c = F.c, x = c.getContext('2d'), d = x.getImageData(0, 0, c.width, c.height).data; let y0 = -1, cx = 0, n = 0;
+      for (let j = 0; j < c.height && y0 < 0; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { y0 = j; break; }
+      let y1 = c.height; for (let j = c.height - 1; j >= 0; j--) { let any = false; for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { any = true; break; } if (any) { y1 = j; break; } }
+      const hh = Math.max(10, (y1 - y0) * .2); for (let j = y0; j < y0 + hh; j++) for (let i = 0; i < c.width; i++) if (d[(j * c.width + i) * 4 + 3]) { cx += i; n++; }
+      cx = n ? cx / n : c.width / 2; const span = (y1 - y0) * .33, crop = document.createElement('canvas'); crop.width = Math.round(span * .86); crop.height = Math.round(span);
+      const cxx = crop.getContext('2d'); cxx.imageSmoothingEnabled = false; cxx.drawImage(c, cx - crop.width / 2, y0 - span * .04, crop.width, crop.height, 0, 0, crop.width, crop.height); frames.push(crop); }
+    DOTA.por = frames;
+    const box = DOTA.el && DOTA.el.querySelector('.dp-por'); if (!box) return; box.querySelectorAll('canvas').forEach(c => c.remove());
+    frames.forEach((f, i) => { f.className = 'dp-pf' + (i ? '' : ' on'); box.insertBefore(f, box.firstChild); });
+  }
+  function dotaBuild(L) {
+    const el = document.createElement('div'); el.className = 'dpanel'; el.style.height = L.PH + 'px';
+    const bg = dotaPaint(L); bg.className = 'dp-bg'; el.appendChild(bg);
+    const p = L.por, s = L.st, rel = r => `left:${r[0]}px;top:${r[1] - L.top}px;width:${r[2]}px;height:${r[3]}px`;
+    el.insertAdjacentHTML('beforeend', `
+      <div class="dp-por" data-go="stats" title="Character" style="${rel(p)}"><i class="dp-light"></i><i class="dp-hurt"></i><b class="dp-lv"><span></span></b></div>
+      <div class="dp-st" style="${rel(s)}">
+        <div class="dp-name"><b></b><small></small></div>
+        <div class="dp-bar hp" data-go="stats"><i></i><u></u><span></span></div>
+        <div class="dp-bar mp" data-go="stats"><i></i><u></u><span></span></div>
+        <div class="dp-bar st" data-go="stats"><i></i><u></u><span></span></div>
+        <div class="dp-stats" data-go="stats"></div>
+      </div>
+      <div class="dp-menu">${[['inv', 'Inventory', '◈'], ['stats', 'Character', '♜'], ['skl', 'Skills', '✦'], ['quests', 'Quests', '❖'], ['map', 'Map', '◎']].map(([go, t, g]) => `<span class="dp-med" data-go="${go}" title="${t}"><b>${g}</b><small>${t}</small></span>`).join('')}</div>
+      <div class="dp-gold" data-go="inv"></div>`);
+    return el;
+  }
+  function dotaHud() {
+    const on = dotaOn() && state === 'play' && !(G && G.intro);
+    document.body.classList.toggle('dota', dotaOn());
+    if (!on) { if (DOTA.el) DOTA.el.hidden = true; return; }
+    const W = vp.clientWidth, H = vp.clientHeight, key = W + 'x' + H;
+    if (!DOTA.el || DOTA.key !== key) { const L = dotaLayout(W, H); const el = dotaBuild(L); if (DOTA.el) DOTA.el.remove(); DOTA.el = el; DOTA.key = key; DOTA.L = L; DOTA.porSig = ''; DOTA.por = null;
+      document.body.style.setProperty('--dph', L.PH + 'px'); document.body.style.setProperty('--dabx', L.abx + 'px'); }
+    if (DOTA.el.parentNode !== vhud) vhud.insertBefore(DOTA.el, vhud.firstChild);
+    DOTA.el.hidden = false;
+    const el = DOTA.el, now = performance.now();
+    if (!DOTA.por && now - (DOTA.porT || 0) > 400) { DOTA.porT = now; setTimeout(() => { try { if (state === 'play') dotaPortrait(); } catch (e) { console.error(e); } }, 30); }
+    else if (DOTA.por && DOTA.porSig !== inv4Sig() && now - DOTA.porT > 1500) { DOTA.porT = now; DOTA.porSig = '?'; setTimeout(() => { try { DOTA.por = null; dotaPortrait(); } catch (e) { } }, 30); }
+    // a glance now and then
+    if (DOTA.por && DOTA.por.length > 1 && now - (DOTA.glT || 0) > 3800 + (DOTA.porK ? 0 : 2200)) { DOTA.glT = now; DOTA.porK = DOTA.porK ? 0 : 1 + Math.floor(Math.random() * (DOTA.por.length - 1));
+      DOTA.por.forEach((f, i) => f.classList.toggle('on', i === DOTA.porK)); }
+    // struck: the portrait flinches and reddens
+    if (P.hp < DOTA.hp0 - .5) { DOTA.hitT = now; el.querySelector('.dp-por').classList.remove('hit'); void el.offsetWidth; el.querySelector('.dp-por').classList.add('hit'); } DOTA.hp0 = P.hp;
+    el.querySelector('.dp-por').classList.toggle('low', P.hp / Math.max(1, P.maxHp) < .3);
+    const set = (q, v) => { const n = el.querySelector(q); if (n && n._v !== v) { n._v = v; n.textContent = v; } };
+    const bar = (cls, v, m, ward) => { const b = el.querySelector('.dp-bar.' + cls); if (!m) { b.hidden = true; return; } b.hidden = false; const w = Math.max(0, Math.min(100, v / m * 100)).toFixed(1) + '%';
+      const i = b.firstElementChild, u = i.nextElementSibling; if (i.style.width !== w) i.style.width = w; const tr = b._tr = Math.max(v / m * 100, (b._tr ?? 100) - .6); const uw = tr.toFixed(1) + '%'; if (u.style.width !== uw) u.style.width = uw;
+      const t = `${Math.max(0, Math.ceil(v))} / ${m}${ward ? '  +' + ward : ''}`; if (b._t !== t) { b._t = t; b.lastElementChild.textContent = t; } };
+    bar('hp', P.hp, P.maxHp, P.ward > 0 ? Math.round(P.ward) : 0); bar('mp', P.mp, P.maxMp); bar('st', P.st, P.maxSt);
+    set('.dp-name b', P.name); set('.dp-name small', `${SUBS[P.sub] ? SUBS[P.sub].name : ''} ${CLASSES[P.cls] ? CLASSES[P.cls].name : ''}`.trim());
+    { const lv = el.querySelector('.dp-lv'), f = Math.max(0, Math.min(1, P.xp / Math.max(1, xpNeed()))); const deg = Math.round(f * 360) + 'deg'; if (lv._d !== deg) { lv._d = deg; lv.style.setProperty('--xp', deg); } set('.dp-lv span', String(P.lvl)); }
+    if (now - (DOTA.stT || 0) > 500) { DOTA.stT = now; let html = '';
+      try { const [lo, hi] = D.melee(P); const rows = [['⚔', `${Math.round(lo)}–${Math.round(hi)}`, 'Damage'], ['⛨', D.armor(P), 'Armour'], ['➶', D.speed(P).toFixed(1), 'Move speed'], ['✧', Math.round(D.crit(P) * 100) + '%', 'Critical'], ['◌', Math.round(D.dodge(P) * 100) + '%', 'Dodge'], ['⟳', '×' + (1 / D.haste(P)).toFixed(2), 'Attack speed']];
+        html = rows.map(([g, v, t]) => `<span title="${t}"><b>${g}</b>${v}</span>`).join(''); } catch (_) {}
+      const s0 = el.querySelector('.dp-stats'); if (s0._h !== html) { s0._h = html; s0.innerHTML = html; }
+      const gd = `<b>◉</b> ${P.gold | 0}`; const g0 = el.querySelector('.dp-gold'); if (g0._h !== gd) { g0._h = gd; g0.innerHTML = gd; } }
+  }
   // ================= attacks =================
   let peaceT = 0;
   const inPeace = () => { const town = (G.town && G.town !== 'farm' && !G.cityK) || !!G.herbHouse; if (!G.cityK && !town) return false; const now = performance.now(); if (state === 'play' && now - peaceT > 5000) { peaceT = now; log(G.herbHouse ? 'Not in her house.' : town ? 'Not here. These people have enough to bury.' : 'Steel stays sheathed in the King’s city: the watch would have you in irons. Outside the north gate it is another matter.'); } return true; };
@@ -31021,7 +31185,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v750';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v751';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -41026,8 +41190,10 @@ o=]#########=>
     if (!showMap) placeTmenu(null);
     if (showMap && (state === 'play' || state === 'paused')) {
       const tcw = Math.max(2, Math.round(cols / 95)), tch = Math.max(1, Math.round(tcw * cellW / cellH));
-      const ph = document.body.classList.contains('phone'), tw2 = ph ? 13 : 15, th2 = Math.min(ph ? 9 : 11, Math.floor((rows * (ph ? .24 : .3)) / tch));
-      const mc = cols - tw2 * tcw - 2, mr = 1;
+      const ph = document.body.classList.contains('phone'); let tw2 = ph ? 13 : 15, th2 = Math.min(ph ? 9 : 11, Math.floor((rows * (ph ? .24 : .3)) / tch));
+      let mc = cols - tw2 * tcw - 2, mr = 1;
+      if (DOTA.L && state === 'play' && document.body.classList.contains('dota')) { const L = DOTA.L, x0d = (vpW - cv.width / scale) / 2, y0d = (vpH - cv.height / scale) / 2, cwc = cellW / scale, chc = cellH / scale;   // (v751) in the panel's frame
+        tw2 = Math.max(5, Math.floor(L.mm[2] / cwc / tcw) - 1); th2 = Math.max(4, Math.floor(L.mm[3] / chc / tch) - 1); mc = Math.round((L.mm[0] - x0d) / cwc) + 1; mr = Math.round((L.mm[1] - y0d) / chc) + 1; }
       mmCells = [mc - 1, mr - 1, mc + tw2 * tcw, mr + th2 * tch];
       mmWin = { mc, mr, tcw, tch, gx0: Math.floor(P.x) - (tw2 >> 1), gy0: Math.floor(P.y) - (th2 >> 1), tw2, th2 };
       mmBottomCss = (mr + th2 * tch + 1) * cellH / scale + ((vpH - cv.height / scale) / 2);
