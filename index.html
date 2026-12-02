@@ -28504,8 +28504,8 @@ o=]#########=>
     const TC = [255, 130, 50];
     let last = 0;
     const draw = now => {
-      if (!el.isConnected) return; requestAnimationFrame(draw); if (now - last < 33) return; last = now;
-      if (!el.getClientRects().length) return; const t = now / 1000; d.fill(0);
+      if (!el.isConnected || last) return; requestAnimationFrame(draw); /* (v762) drawn once, then left still */
+      if (!el.getClientRects().length) return; const t = 0; d.fill(0);
       for (let jj = 0; jj < n; jj++) { const r = R.get(j0 + jj); if (!r) continue; const lt = LT[r.k];
         const ends = 1, sway = Math.sin(t * 1.1 + jj * .045) * 1.4 + Math.sin(t * 2.3 - jj * .12) * .5;
         const fold = Math.sin(jj * .21 + Math.sin(jj * .05) * 2 + t * .35) * .5 + Math.sin(jj * .53 - t * .6) * .25, hem = (DROP / PX) * (.8 + .2 * Math.sin(jj * .07 + 1)) + fold * .9 + sway * .35 + (hsh(jj, 3) - .5) * 1.2;
@@ -28518,7 +28518,7 @@ o=]#########=>
           for (let ch = 0; ch < 3; ch++) { let v = (stripe ? COL[ch] * HEMK[ch] : r.col[ch]) * k; v = v + ((255 - (255 - v) * (255 - TC[ch]) / 255) - v) * L0.ta; d[q + ch] = Math.min(255, v * L0.v); }
           d[q + 3] = hemT && hsh(i * 7, jj) < .35 ? 0 : 255; }
       }   // (v761) no shadow thrown on the scene below
-      x.putImageData(im, 0, 0); };
+      x.putImageData(im, 0, 0); last = 1; };
     requestAnimationFrame(draw);
   }
   // ---- (v760) the rip in the cloth runs on to the table's edge and over it, so the hanging cloth is cut through too ----
@@ -31576,7 +31576,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v761';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v762';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
