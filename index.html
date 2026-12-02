@@ -1264,6 +1264,11 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v757) the wind's fog, beneath the table; the cloth hanging over the table's edge */
+  #windFog { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; display: none; image-rendering: auto; filter: blur(1.5px); }
+  body #menuFog { display: none !important; }
+  .mtable canvas.mt-drape { position: absolute; image-rendering: pixelated; pointer-events: none; z-index: 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,.45)); }
+
   /* (v756) the name a little further right; the prompt given room to breathe, in an open face that does not crowd */
   body .overlay.menu-mode.mt-on .mtitle canvas.logo { transform: translateX(5.5vw); }
   body .mtable .mt-hint { font: 600 clamp(14px, 1.45cqw, 22px) var(--label); letter-spacing: .14em; line-height: 1.35; text-transform: uppercase; padding-left: 1.8em; text-align: center; }
@@ -27449,17 +27454,62 @@ o=]#########=>
   function menuFogEl() { let f = document.getElementById('menuFog'); if (f) return f; f = document.createElement('div'); f.id = 'menuFog'; f.setAttribute('aria-hidden', 'true');
     try { const tx = campFogTex(); f.innerHTML = `<s style="background-image:url(${tx.fill})"></s><s class="b" style="background-image:url(${tx.fill})"></s>`; } catch (e) { }
     vp.insertBefore(f, ov); return f; }
-  function menuCycle(dt) {
+  function menuCycle(dt) {   // (v757) the title's views change under a real bank of night fog that the wind drives across the screen
     if (!MCY.views) MCY.views = [null, null, null];
-    MCY.t += dt; const f = MCY.el || (MCY.el = menuFogEl());
-    const HOLD = 17, IN = .42, DARK = .32;   // (v745) quick
-    if (MCY.ph === 0 && MCY.t > HOLD) { MCY.ph = 1; MCY.t = 0; fogShade(f); f.classList.add('on'); }
-    else if (MCY.ph === 1 && MCY.t > IN) { MCY.ph = 2; MCY.t = 0; MCY.i = (MCY.i + 1) % 3;
+    MCY.t += dt; const f = MCY.el || (MCY.el = windFogEl());
+    const HOLD = 17, PASS = 2.6;
+    if (MCY.ph === 0 && MCY.t > HOLD) { MCY.ph = 1; MCY.t = 0; MCY.swapped = false; f.style.display = 'block'; cv.style.transition = 'none'; }
+    if (MCY.ph !== 1) return;
+    const s = Math.min(1, MCY.t / PASS);
+    if (!MCY.swapped && s >= .5) { MCY.swapped = true; MCY.i = (MCY.i + 1) % 3;
       if (MCY.i && !MCY.views[MCY.i]) { try { MCY.views[MCY.i] = MCY.i === 1 ? makeOutskirts() : makeMillRiver(); } catch (e) { console.error('menu view', e); MCY.i = 0; } }
       MENU_VIEW = MCY.i ? MCY.views[MCY.i] : null; render.lastState = 'x'; }
-    else if (MCY.ph === 2 && MCY.t > DARK) { MCY.ph = 0; MCY.t = 0; f.classList.remove('on'); }
+    // the scene itself is pushed by the wind: the old one drifts off with the bank, the new one drifts in behind it and settles
+    const kk = s < .5 ? (s / .5) ** 2 : (1 - (s - .5) / .5) ** 2, sh = (s < .5 ? 2.6 : -2.6) * kk;
+    cv.style.transform = `translateX(${sh.toFixed(2)}%) scale(${(1 + .035 * kk).toFixed(4)})`;
+    windFogDraw(f, MCY.t, s);
+    if (s >= 1) { MCY.ph = 0; MCY.t = 0; f.style.display = 'none'; cv.style.transform = ''; setTimeout(() => { cv.style.transition = ''; }, 50); }
   }
-  function menuCycleOff() { if (MENU_VIEW || MCY.ph) { MENU_VIEW = null; MCY.ph = 0; MCY.t = 0; MCY.i = 0; if (MCY.el) MCY.el.classList.remove('on'); } }
+  function menuCycleOff() { if (MENU_VIEW || MCY.ph) { MENU_VIEW = null; MCY.ph = 0; MCY.t = 0; MCY.i = 0; if (MCY.el) MCY.el.style.display = 'none'; cv.style.transform = ''; cv.style.transition = ''; } }
+  // the fog: three layers of tiling cloud, each at its own scale and speed, carried left to right inside a long bank whose
+  // edges billow; its heart is wholly thick, and the scene changes there, unseen. Night-grey, a little moonlit, never tinted
+  const WFOG = { tile: null };
+  function windFogEl() { let f = document.getElementById('windFog'); if (f) return f; f = document.createElement('canvas'); f.id = 'windFog'; f.setAttribute('aria-hidden', 'true'); vp.insertBefore(f, ov); return f; }
+  function windFogTile() {
+    if (WFOG.tile) return WFOG.tile; const N = 128, P = 8, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), d = im.data;
+    const hs = (i, j, o) => { i = ((i % o) + o) % o; j = ((j % o) + o) % o; let h = Math.imul(i * 374761 + j * 668265 + o * 9176, 2246822519); h ^= h >>> 15; h = Math.imul(h, 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+    const vn = (u, v, o) => { const i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, sa = a * a * (3 - 2 * a), sb = b * b * (3 - 2 * b);
+      return (hs(i, j, o) * (1 - sa) + hs(i + 1, j, o) * sa) * (1 - sb) + (hs(i, j + 1, o) * (1 - sa) + hs(i + 1, j + 1, o) * sa) * sb; };
+    for (let y = 0; y < N; y++) for (let X = 0; X < N; X++) { let v = 0, a = .55, o = P; for (let k = 0; k < 5; k++) { v += a * vn(X / N * o, y / N * o, o); a *= .5; o *= 2; }
+      const q = (y * N + X) * 4, dn = Math.max(0, Math.min(1, (v - .28) * 1.9)); d[q] = d[q + 1] = d[q + 2] = 255; d[q + 3] = dn * 255; }
+    x.putImageData(im, 0, 0); return WFOG.tile = c; }
+  function windFogDraw(f, t, s) {
+    const W = Math.max(64, Math.round(vp.clientWidth / 4)), H = Math.max(36, Math.round(vp.clientHeight / 4));
+    if (f.width !== W || f.height !== H) { f.width = W; f.height = H; WFOG.m = null; }
+    const x = f.getContext('2d'), tile = windFogTile();
+    const m = WFOG.m || (WFOG.m = Object.assign(document.createElement('canvas'), { width: W, height: H })), mx = m.getContext('2d');
+    const BAND = 2.0, front = (-.1 + s * 3.2) * W, back = front - BAND * W;
+    // the bank's shape: a long band, its leading and trailing edges billowing row by row, frayed by the cloud itself; its heart whole
+    mx.globalCompositeOperation = 'source-over'; mx.globalAlpha = 1; mx.clearRect(0, 0, W, H); const rows = Math.max(40, H >> 2);
+    const band = (soft, inset) => { for (let r = 0; r < rows; r++) { const y0 = r / rows * H, wob = (Math.sin(r / rows * 10.7 + t * 1.3) * .5 + Math.sin(r / rows * 4.1 - t * .9) * .5) * .1 * W;
+      const a = back + wob + inset * W, b = front + wob * .8 - inset * W, L = b - a; if (L <= 4) continue; const g = mx.createLinearGradient(a, 0, b, 0), e = Math.min(.45, soft * W / L);
+      g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(e, 'rgba(0,0,0,1)'); g.addColorStop(1 - e, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      mx.fillStyle = g; mx.fillRect(Math.floor(a) - 2, y0 - 2, Math.ceil(L) + 4, H / rows + 4); } };
+    band(.28, 0);
+    { const sz = H * .8, pat = mx.createPattern(windFogTile(), 'repeat'); pat.setTransform(new DOMMatrix([sz / 128, 0, 0, sz / 128, (t * 1.25 * W) % sz, Math.sin(t) * 4])); mx.globalCompositeOperation = 'destination-out'; mx.globalAlpha = .75; mx.fillStyle = pat; mx.fillRect(0, 0, W, H); }
+    mx.globalCompositeOperation = 'source-over'; mx.globalAlpha = 1; band(.08, .3);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W, H);
+    // the thick heart: dark night fog
+    x.fillStyle = 'rgb(17,19,25)'; x.fillRect(0, 0, W, H);
+    // the cloud layers, slow and broad to fast and fine, all running with the wind
+    const L3 = [{ k: 1.9, v: .55, a: .55, c: 'rgb(54,60,72)' }, { k: 1.15, v: .95, a: .5, c: 'rgb(82,90,104)' }, { k: .62, v: 1.6, a: .38, c: 'rgb(118,126,142)' }];
+    for (const l of L3) { const sz = H * l.k, ox = (t * l.v * W) % sz, oy = Math.sin(t * .7 + l.k) * sz * .06, pat = x.createPattern(tile, 'repeat');
+      pat.setTransform(new DOMMatrix([sz / 128, 0, 0, sz / 128, ox, oy])); x.globalAlpha = l.a; x.fillStyle = pat; x.globalCompositeOperation = 'source-over'; x.fillRect(0, 0, W, H);
+      x.globalCompositeOperation = 'source-atop'; x.fillStyle = l.c; x.globalAlpha = l.a * .6; x.fillRect(0, 0, W, H); }
+    x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 1; { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(120,132,160,.10)'); g.addColorStop(1, 'rgba(0,0,0,.18)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }   // moonlight from above, dark low down
+    x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(m, 0, 0);
+    x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  }
   // ---- (v744) the chain's names. No marks on the screen any more: a chain is told only by its blows and by its name, struck
   // into the log as it lands. Each weapon has names for the third quick blow and for both finishers, at three ranks of
   // skill (a novice's, an adept's, a master's), two or more to a rank, so the same chain is seldom called the same twice ----
@@ -27975,6 +28025,7 @@ o=]#########=>
     const put = (c, X, Y, cls = '') => { c.className = cls; c.style.left = X + 'px'; c.style.top = Y + 'px'; c.style.width = c.width * PX + 'px'; c.style.height = c.height * PX + 'px'; return c; };
     ov.style.setProperty('--mt-title-x', (L.title.cx * 100) + '%');
     { const wd = put(paintTable(W, H, PX, { ...L, cand: L.pcand }), 0, 0, 'mt-wood'); wd.style.transform = 'rotate(180deg)'; el.appendChild(wd); }
+    try { mtDrape(el, L, PX, W, H); } catch (e) { console.error('drape', e); }   // (v757)
     // (v746) a torch somewhere off to the left throws a warm, wavering light over the wood; the far corners sink into shadow
     { const clip = `polygon(0 0, ${L.edge[0]}px 0, ${L.edge[1]}px ${H}px, 0 ${H}px)`; for (const cls of ['mt-torch', 'mt-vig']) { const t = document.createElement('i'); t.className = cls; t.style.clipPath = clip; el.appendChild(t); } }
     // the candle and its flame
@@ -28025,9 +28076,13 @@ o=]#########=>
     // waking things: the mouse wakes them by passing over; a finger by a first touch, and acts on the second
     const tend = document.createElement('canvas'); tend.className = 'mtb-tend'; book.appendChild(tend);
     const wake = (node, on) => { const was = node.classList.contains('on'); node.classList.toggle('on', on); if (node === book && on) el.classList.add('woke'); if (node === dag) el.classList.toggle('bleed', on); if (node === book && on && !was) bookTendrils(book, tend); if (node === book && !on) { const lp = book.querySelector('.mtb-left'); if (lp) lp.classList.remove('ask'); } };
+    const bookZone = (X, Y) => { const r = book.getBoundingClientRect(), er = el.getBoundingClientRect(), on = book.classList.contains('on'), l = on ? r.left - r.width * 1.02 : r.left, pad = 12;   /* (v757) where the book is, open or shut, and where it rests */
+      return (X > l - pad && X < r.right + pad && Y > r.top - pad && Y < r.bottom + pad) || (X > er.left + B.x - pad && X < er.left + B.x + B.w + pad && Y > er.top + B.y - pad && Y < er.top + B.y + B.h + pad); };
+    if (!MT.pmv) { MT.pmv = e => { MT.px = e.clientX; MT.py = e.clientY; const bk = MT.el && MT.el.querySelector('.mt-book.on'); if (bk && e.pointerType === 'mouse' && MT.zone && !MT.zone(e.clientX, e.clientY)) { clearTimeout(MT.bkT); MT.bkT = setTimeout(() => { if (MT.zone && !MT.zone(MT.px, MT.py) && MT.wake) MT.wake(bk, false); }, 260); } }; window.addEventListener('pointermove', MT.pmv, { passive: true }); }
+    MT.zone = bookZone; MT.wake = wake;
     for (const node of [book, skull, dag]) {
-      node.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') wake(node, true); });
-      node.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') wake(node, false); });
+      node.addEventListener('pointerenter', e => { if (e.pointerType !== 'mouse') return; if (node === book) clearTimeout(MT.bkT); wake(node, true); });
+      node.addEventListener('pointerleave', e => { if (e.pointerType !== 'mouse') return; if (node !== book) { wake(node, false); return; } clearTimeout(MT.bkT); MT.bkT = setTimeout(() => { if (book.classList.contains('on') && !bookZone(MT.px, MT.py)) wake(book, false); }, 260); });
       node.addEventListener('click', e => { if (e.target.closest('button')) return; if (!node.classList.contains('on')) { [book, skull, dag].forEach(n2 => n2 !== node && wake(n2, false)); wake(node, true); } });
     }
     el.addEventListener('click', e => { const b = e.target.closest('button[data-go]'); if (!b) return; const owner = b.closest('.mt-book,.mt-skull,.mt-dagger'); if (owner && !owner.classList.contains('on')) { wake(owner, true); return; }
@@ -28408,6 +28463,35 @@ o=]#########=>
         if (s.b) { x.fillStyle = `rgba(235,250,255,${.55 * a})`; x.fillRect(Math.round(s.x), Math.round(s.y - u * 4), 1, 1); continue; }
         x.fillStyle = `rgba(255,255,255,${a})`; const X = Math.round(s.x), Y = Math.round(s.y); x.fillRect(X, Y, 1, 1); if (a > .45) { x.fillStyle = `rgba(230,250,255,${a * .9})`; x.fillRect(X - 1, Y, 3, 1); x.fillRect(X, Y - 1, 1, 3); } if (a > .8) { x.fillStyle = `rgba(200,240,255,${a * .5})`; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X, Y - 2, 1, 5); } }
     }
+  }
+  // ---- (v757) where the cloth reaches the table's edge it no longer stops: it folds over the lip and hangs down past it, in
+  // loose folds and a frayed hem, stirring a little as if in a draught ----
+  function mtDrape(el, L, PX, W, H) {
+    const cl = L.cloth, ca = Math.cos(cl.ang), sa = Math.sin(cl.ang), edge = y => L.edge[0] + (L.edge[1] - L.edge[0]) * y / H;
+    const covers = (sx, sy) => { const X = W - sx, Y = H - sy, cx = X - cl.cx, cy = Y - cl.cy, cu = cx * ca + cy * sa, cv = -cx * sa + cy * ca; return Math.abs(cu) < cl.hw && cv > cl.top && cv < cl.bot ? cu : null; };
+    const rows = []; for (let j = 0; j < Math.ceil(H / PX); j++) { const y = j * PX, ex = edge(y), cu = covers(ex - 3, y); if (cu !== null) rows.push({ j, y, ex, cu }); }
+    if (!rows.length) return; const j0 = rows[0].j, j1 = rows[rows.length - 1].j, n = j1 - j0 + 1, DROP = Math.max(30, W * .042);
+    const x0 = Math.floor(Math.min(...rows.map(r => r.ex)) / PX) - 2, wpx = Math.ceil((Math.max(...rows.map(r => r.ex)) - x0 * PX) / PX + DROP / PX * 2 + 8);
+    const c = document.createElement('canvas'); c.className = 'mt-drape'; c.width = wpx; c.height = n; c.style.left = x0 * PX + 'px'; c.style.top = j0 * PX + 'px'; c.style.width = wpx * PX + 'px'; c.style.height = n * PX + 'px';
+    const wood = el.querySelector('.mt-wood'); el.insertBefore(c, wood ? wood.nextSibling : el.firstChild);
+    const x = c.getContext('2d'), im = x.createImageData(wpx, n), d = im.data, R = new Map(rows.map(r => [r.j, r]));
+    const hsh = (a, b) => { let h = Math.imul(a * 73856093 ^ b * 19349663, 2654435761); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+    let last = 0;
+    const draw = now => {
+      if (!el.isConnected) return; requestAnimationFrame(draw); if (now - last < 33) return; last = now;
+      if (!el.getClientRects().length) return; const t = now / 1000; d.fill(0);
+      for (let jj = 0; jj < n; jj++) { const r = R.get(j0 + jj); if (!r) continue;
+        const along = (jj + .5) / n, ends = Math.min(1, Math.min(jj, n - 1 - jj) / 24), sway = Math.sin(t * 1.1 + jj * .045) * 1.4 + Math.sin(t * 2.3 - jj * .12) * .5;
+        const fold = Math.sin(jj * .21 + Math.sin(jj * .05) * 2 + t * .35) * .5 + Math.sin(jj * .53 - t * .6) * .25, hem = (DROP / PX) * (.55 + .45 * Math.sqrt(ends)) + fold * 1.6 + sway * .6 + (hsh(jj, 3) - .5) * 1.4;
+        const ex = (r.ex / PX) - x0, cu = r.cu;
+        for (let i = Math.floor(ex - 1.5); i < wpx; i++) { const u = i - ex; if (u > hem) break; const q = (jj * wpx + i) * 4;
+          const k = u < .6 ? 1.25 : (u < 2.2 ? 1.05 : .9 - .5 * Math.min(1, u / hem)) * (.7 + fold * .55) * (.86 + hsh(i, jj) * .14) * (((i + jj) & 1) ? 1.04 : .96);
+          const hemT = hem - u < 1.4, sh = hemT ? .55 : 1, lit = .62 + .35 * (1 - along);
+          d[q] = Math.min(255, 50 * k * sh * lit); d[q + 1] = Math.min(255, 17 * k * sh * lit); d[q + 2] = Math.min(255, 17 * k * sh * lit); d[q + 3] = hemT && hsh(i * 7, jj) < .35 ? 0 : 255; }
+        // the drape's shadow on what lies behind and below it
+        for (let i = Math.floor(ex + hem); i < Math.min(wpx, ex + hem + 7); i++) { if (i < 0) continue; const q = (jj * wpx + i) * 4; if (d[q + 3]) continue; d[q + 3] = 150 * (1 - (i - ex - hem) / 7); } }
+      x.putImageData(im, 0, 0); };
+    requestAnimationFrame(draw);
   }
   // ================= attacks =================
   let peaceT = 0;
@@ -31454,7 +31538,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v756';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v757';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -32410,7 +32494,7 @@ o=]#########=>
       <dl class="cs-kit"><div><dt>Melee</dt><dd>${S.melee}</dd></div><div><dt>Weapon</dt><dd><b>${S.weapon}</b>: ${S.wDesc}</dd></div><div><dt>Ability</dt><dd><b>${S.ability}</b>: ${S.aDesc}</dd></div></dl>
       <div class="cs-btns"><button class="btn" id="campTake">Take up the ${SUBS[F.sub].title || CL.name}</button></div>
     </div></div><div class="cs-rod"></div>`;
-    el.querySelectorAll('.cs-paths button').forEach(b => b.onclick = () => { if (F.sub === b.dataset.sub) return; F.sub = b.dataset.sub; choice.sub = F.sub; campRedo(F, true); campScroll(); el.querySelector(`[data-sub="${F.sub}"]`).focus(); });
+    el.querySelectorAll('.cs-paths button').forEach(b => b.onclick = () => { if (F.sub === b.dataset.sub) return; F.sub = b.dataset.sub; choice.sub = F.sub; campRedo(F); if (F.beast) { const ty = { wolf: 'awolf', hawk: 'ahawk', dragon: 'adrake' }[F.sub] || 'awolf'; try { ensureBeast(ty); } catch (e) { } F.beast.type = F.beast.art = ty; } campScroll(); /* (v757) at once */ el.querySelector(`[data-sub="${F.sub}"]`).focus(); });
     document.getElementById('campTake').onclick = campFolkOpen;
     if (!el.classList.contains('on')) { campFit(); const sh = el.querySelector('.cs-sheet'); if (sh) el.style.setProperty('--shH', sh.offsetHeight + 'px'); void el.offsetWidth; el.classList.add('on'); C.scrollT = performance.now(); sfx(900, 500, .35, 'triangle', .008); }   // (v735) fitted first, then unrolled
     else campFit();
