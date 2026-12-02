@@ -1264,6 +1264,12 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v756) the name a little further right; the prompt given room to breathe, in an open face that does not crowd */
+  body .overlay.menu-mode.mt-on .mtitle canvas.logo { transform: translateX(5.5vw); }
+  body .mtable .mt-hint { font: 600 clamp(14px, 1.45cqw, 22px) var(--label); letter-spacing: .14em; line-height: 1.35; text-transform: uppercase; padding-left: 1.8em; text-align: center; }
+  body .mtable .mt-hint small { margin-top: .3em; padding-left: 0; font: italic 400 1.02em "EB Garamond", Georgia, serif; letter-spacing: .06em; text-transform: none; }
+  body .mtable .mt-hint b { position: absolute; left: 0; top: .05em; margin: 0; }
+
   /* (v755) the table's things, larger; the open book sits a little further right so its left page stays on screen */
   body .mt-book.on { transform: translate(60%, 1%) scale(1.05) rotate(-1.5deg); }
   @keyframes mtrite755 { 0% { transform: translate(60%, 1%) scale(1.05) rotate(-1.5deg); } 15% { transform: translate(59%, 0%) scale(1.07) rotate(-3.5deg); } 30% { transform: translate(61%, 2%) scale(1.04) rotate(.5deg); }
@@ -27954,9 +27960,9 @@ o=]#########=>
     // (v748) a narrower table: its edge from 39% of the width at the top to 21.5% at the bottom; the name and the things on it
     // set down a line parallel to that edge (the wood is painted as a right-hand table and turned half round onto the left)
     const s = Math.min(H, W * .62), ta = .5, line = y => W * (.257 - .178 * y / H);
-    const bw = s * .275, bh = s * .36, by = H * .06, sky = H * .555, dy = H * .85;   // (v755) larger
+    const bw = s * .26, bh = s * .34, by = H * .045, sky = H * .56, dy = H * .87;   // (v756) apart, none touching   // (v755) larger
     const ex0 = W * .785, ex1 = W * .61, ang = -.32, cx = W * .83, cy = H * .7;
-    return { ex0, ex1, s, line, book: { w: bw, h: bh, x: line(by + bh / 2) - bw / 2, y: by }, skull: { cx: line(sky), cy: sky, size: s * .25 }, dag: { cx: line(dy), cy: dy, len: s * .44 },
+    return { ex0, ex1, s, line, book: { w: bw, h: bh, x: line(by + bh / 2) - bw / 2, y: by }, skull: { cx: line(sky), cy: sky, size: s * .23 }, dag: { cx: line(dy), cy: dy, len: s * .42 },
       title: { cx: line(H * .065) / W }, cand: [W * .3, H * .35], pcand: [W * .7, H * .65],
       cloth: { cx, cy, ang, hw: W * .155, top: -H * .62, bot: H * 1.3, tear: { u: -W * .0759 + H * .0945, v: -W * .0252 - H * .2847, len: s * .15, w: 9, c: Math.cos(ta), s: Math.sin(ta) } },
       edge: [W * .39, W * .215] };
@@ -27991,7 +27997,7 @@ o=]#########=>
       const inner = paintPage(bw, bh, 60, -1); { const x = inner.getContext('2d'); x.fillStyle = 'rgba(40,16,10,.86)'; x.fillRect(0, 0, bw, bh); } bk.appendChild(img(inner, 'mtb-paper'));
       cv.appendChild(fr); cv.appendChild(bk); book.appendChild(cv); }
     el.appendChild(book);
-    { const hn = document.createElement('div'); hn.className = 'mt-hint'; hn.innerHTML = `<b>◂</b>${touchUI ? 'Tap' : 'Press'} the book<small>to begin</small>`; hn.style.left = (B.x + B.w + 14) + 'px'; hn.style.top = (B.y + B.h * .5) + 'px'; el.appendChild(hn); }   // (v755)
+    { const hn = document.createElement('div'); hn.className = 'mt-hint'; hn.innerHTML = `<b>◂</b>${touchUI ? 'Tap' : 'Press'} the book<small>to begin</small>`; hn.style.left = (B.x + B.w + 20) + 'px'; hn.style.top = (B.y + B.h * .84) + 'px'; el.appendChild(hn); }   // (v755)
     // the skull, its jaw-dropped double, the eyes' fire, the green it throws on the wood
     const Sk = L.skull, sw = Math.round(Sk.size / PX), sc = 1.25 / sw;
     const sk0 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(0), mat: boneMat }), sk1 = sdfSprite({ w: sw, h: sw, s: sc, pitch: .42, yaw: .32, cy: -.05, sdf: skullSDF(.36), mat: boneMat });
@@ -28145,30 +28151,64 @@ o=]#########=>
     };
     requestAnimationFrame(step);
   }
-  // ---- (v750) the camp's opening shot: before the fog parts the camera is set on the fire, low and a little back, the seven
-  // around it; it holds there a moment while the fog clears, eases in toward the flames, then flies (a smooth, unhurried
-  // move) to the one chosen. While it holds, all seven stand in their colours; they fall back to shadow as it flies ----
-  const CAMP_INTRO = { HOLD: 1.15, FLY: 2.2 };
+  // ---- (v755) the camp's opening: the fog lifts on the fire itself, seen close and low from the open side of the clearing; then
+  // the camera rises off it, swings round above the flames and comes down before the one chosen. The other six are already
+  // gone to shadow before the first frame, so nobody is seen and then taken away ----
+  const CAMP_INTRO = { HOLD: 1.5, FLY: 3.6 };
+  function campIntroKey(C) { return C.figs[C.sel || 'warrior'] || Object.values(C.figs)[0]; }
+  function campIntroGeo(C) {
+    const F = campIntroKey(C), ux0 = C.fx - F.x, uy0 = C.fy - F.y, ul = Math.hypot(ux0, uy0) || 1, ux = ux0 / ul, uy = uy0 / ul;
+    let px = -uy, py = ux; if (py < 0) { px = -px; py = -py; }   // the side of the fire toward the open ground (the wide view's side)
+    return { F, ux, uy, px, py };
+  }
+  function campAim(C, cx, cy, cz, tx, ty, tz) { const kp = (cols * cellW / 2) / K / (rows * cellH), d = Math.max(.3, Math.hypot(tx - cx, ty - cy)); return { a: Math.atan2(ty - cy, tx - cx), pitch: Math.max(-.7, Math.min(.42, (tz - cz) / d * kp)) }; }
   function campIntroShot(C) {
-    const w = C.wide, kp = (cols * cellW / 2) / K / (rows * cellH), y = C.fy + Math.max(3.2, (w.y - C.fy) * .82), z = w.z - .15, dist = y - C.fy;
-    return { x: C.fx, y, z, a: -Math.PI / 2, pitch: (.55 - z) / dist * kp + .03, vk: 1 };
+    const g = campIntroGeo(C), r = 1.05, x = C.fx + g.px * r, y = C.fy + g.py * r, z = .52, lk = campAim(C, x, y, z, C.fx, C.fy, .3);
+    return { x, y, z, a: lk.a, pitch: lk.pitch, vk: 1 };
   }
   function campIntroStep(C, tg, dt) {
     const I = C.intro; if (!I) return false; const sh = campIntroShot(C), cm = C.cam;
     if (!C.fogOut) { I.t = 0; Object.assign(cm, sh); C.camZ = cm.z; return true; }
     I.t += dt;
-    if (I.t < CAMP_INTRO.HOLD) { const k = I.t / CAMP_INTRO.HOLD, e = k * k * (3 - 2 * k); Object.assign(cm, { ...sh, y: sh.y - e * .45, z: sh.z - e * .06, pitch: sh.pitch + e * .01 }); C.camZ = cm.z; return true; }
-    if (!I.from) I.from = { ...cm };
-    const p = Math.min(1, (I.t - CAMP_INTRO.HOLD) / CAMP_INTRO.FLY), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, f = I.from, tz = tg.z ?? EYE_FILM;
-    // round the fire, not through it: a curve whose middle swings out to the side the chosen one stands on, and rises a little
-    if (!I.side) I.side = (tg.x - C.fx) >= 0 ? 1 : -1;
-    const cx = C.fx + I.side * 2.7, cy = C.fy + (f.y - C.fy) * .35, u = 1 - e;
-    cm.x = u * u * f.x + 2 * u * e * cx + e * e * tg.x; cm.y = u * u * f.y + 2 * u * e * cy + e * e * tg.y;
-    // the eye turns to keep the fire, then the one chosen, ahead
-    const look = Math.atan2(C.fy - cm.y, C.fx - cm.x), aim = e < .55 ? look : look + angDiff(tg.a, look) * ((e - .55) / .45);
-    cm.a = f.a + angDiff(aim, f.a) * Math.min(1, e * 3); cm.pitch = f.pitch + (tg.pitch - f.pitch) * e; cm.z = f.z + (tz - f.z) * e + Math.sin(Math.PI * e) * .35; cm.vk = f.vk + ((tg.vk ?? 1) - f.vk) * e; C.camZ = cm.z;
-    if (p >= 1) { cm.a = tg.a; }
-    if (p >= 1) C.intro = null; return true;
+    const g = campIntroGeo(C), th0 = Math.atan2(g.py, g.px);
+    if (I.t < CAMP_INTRO.HOLD) {   // held on the flames while the fog parts: a slow breath in toward them
+      const k = I.t / CAMP_INTRO.HOLD, e = k * k * (3 - 2 * k), r = 1.05 - .14 * e, x = C.fx + Math.cos(th0) * r, y = C.fy + Math.sin(th0) * r, z = .52 + .04 * e, lk = campAim(C, x, y, z, C.fx, C.fy, .3 + .03 * e);
+      Object.assign(cm, { x, y, z, a: lk.a, pitch: lk.pitch, vk: 1 }); C.camZ = z; I.r0 = r; I.z0 = z; return true; }
+    const s = Math.min(1, (I.t - CAMP_INTRO.HOLD) / CAMP_INTRO.FLY), e = s < .5 ? 4 * s * s * s : 1 - Math.pow(-2 * s + 2, 3) / 2;
+    // where it comes down: the target's own place, in polar form about the fire, so the move is one sweep round it
+    const r0 = I.r0 ?? .91, z0 = I.z0 ?? .56, r1 = Math.max(.35, Math.hypot(tg.x - C.fx, tg.y - C.fy)), th1 = Math.atan2(tg.y - C.fy, tg.x - C.fx);
+    const th = th0 + angDiff(th1, th0) * e, rise = Math.sin(Math.PI * Math.min(1, s * 1.15)), r = r0 + (r1 - r0) * e + .75 * rise, tz = tg.z ?? EYE_FILM;
+    const lift = Math.min(1, s / .3), up = lift * lift * (3 - 2 * lift);   // up first, off the flames
+    const z = z0 + (tz - z0) * e + .72 * Math.sin(Math.PI * Math.pow(s, .7)) * (.35 + .65 * up);
+    const x = C.fx + Math.cos(th) * r, y = C.fy + Math.sin(th) * r;
+    // the eye: down on the fire as it rises, then over to the chosen one, then settling exactly on the framing the camp uses
+    // the eye: down on the fire as it rises, then its aim slides across the ground to the chosen one, then settles exactly on the framing the camp uses
+    const F = g.F, w = Math.max(0, Math.min(1, (s - .26) / .34)), ww = w * w * (3 - 2 * w), lx = C.fx + (F.x - C.fx) * ww, ly = C.fy + (F.y - C.fy) * ww, lz = .25 + ((F.z || 0) + .5 - .25) * ww;
+    let { a, pitch } = campAim(C, x, y, z, lx, ly, lz);
+    const f2 = Math.max(0, Math.min(1, (s - .78) / .22)), ff = f2 * f2 * (3 - 2 * f2); a += angDiff(tg.a, a) * ff; pitch += (tg.pitch - pitch) * ff;
+    Object.assign(cm, { x, y, z, a, pitch, vk: 1 + ((tg.vk ?? 1) - 1) * e }); C.camZ = z;
+    if (s >= 1) { Object.assign(cm, { x: tg.x, y: tg.y, z: tz, a: tg.a, pitch: tg.pitch, vk: tg.vk ?? 1 }); C.intro = null; }
+    return true;
+  }
+  // ---- (v755) a fuller campfire for the camp: a ring of weathered stones, a bed of ash and charcoal, a lean-to of split logs
+  // charred toward the heart and seamed with embers, live coals, one log lying across the front with its cut end showing ----
+  {
+    const ops = [['ell', ['A', 'a', 'a'], 24, 19.2, 19.5, 3.8], ['ell', ['k', 'k', 'K'], 24, 18.6, 14.5, 2.7]];
+    const stone = (x, y, rx, ry, moss) => { ops.push(['ell', ['S', 's', 'd'], x, y, rx, ry], ['px', 'H', x - rx * .4, y - ry * .55]); if (moss) ops.push(['px', 'm', x + rx * .2, y - ry * .7], ['px', 'm', x + rx * .5, y - ry * .5]); };
+    for (let n = 0; n < 9; n++) { const th = Math.PI + .25 + n / 8 * (Math.PI - .5); stone(24 + 20.5 * Math.cos(th), 17.6 + 4.2 * Math.sin(th), 2.1, 1.35, n % 3 === 1); }
+    const log = (x0, y0, x1, y1, w0, w1) => { ops.push(['line', 'b', x0, y0 + .4, x1, y1 + .4, w0 + .25, w1 + .2], ['line', 'w', x0, y0, x1, y1, w0, w1], ['line', 'W', x0, y0 - w0 * .45, x0 + (x1 - x0) * .6, y0 + (y1 - y0) * .6 - w1 * .4, w0 * .35, w1 * .3]);
+      ops.push(['line', 'c', x0 + (x1 - x0) * .62, y0 + (y1 - y0) * .62, x1, y1, w1 * 1.05, w1 * .9]);
+      for (const q of [.7, .8, .9]) ops.push(['px', q === .8 ? 'G' : 'E', x0 + (x1 - x0) * q, y0 + (y1 - y0) * q + (q === .9 ? -.4 : .3)]);
+      for (const q of [.18, .34, .5]) ops.push(['px', 'b', x0 + (x1 - x0) * q, y0 + (y1 - y0) * q]); };
+    log(6, 19.5, 22.5, 9.5, 1.5, .9); log(42, 19.2, 25.5, 9.2, 1.5, .9); log(16, 21, 23.5, 10, 1.3, .8); log(33, 21, 24.5, 9.8, 1.3, .8); log(24.5, 21.5, 24, 9, 1.2, .7);
+    let sd = 7; const rnd = () => ((sd = Math.imul(sd ^ (sd >>> 15), 2246822519) + 374761393 | 0) >>> 0) / 4294967296;
+    for (let n = 0; n < 26; n++) { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()); ops.push(['px', rr < .35 ? 'Y' : rr < .7 ? 'G' : 'E', 24 + Math.cos(a) * rr * 9, 17.6 + Math.sin(a) * rr * 1.9]); }
+    ops.push(['line', 'b', 11, 20.6, 34, 19.6, 1.35], ['line', 'w', 11, 20.2, 34, 19.2, 1.1], ['line', 'W', 12, 19.6, 33, 18.7, .4], ['ell', ['W', 'W', 'r'], 34.6, 19.2, 1.5, 1.4], ['px', 'r', 34.6, 19.2], ['px', 'c', 11.4, 20.2], ['px', 'E', 12.2, 19.9]);
+    for (let n = 0; n < 7; n++) { const th = .32 + n / 6 * (Math.PI - .64); stone(24 + 21 * Math.cos(th), 18.2 + 4.6 * Math.sin(th), 2.7, 1.75, n % 3 === 0); }
+    SPR.campfire2 = { w: .84, h: .42, z: 0, glow: .32, fpal: 'warm', flames: [[.5, .4, .34], [.41, .48, .22], [.59, .46, .23], [.33, .6, .12], [.67, .58, .13]], art: paint(48, 24, ops),
+      pal: { k: [28, 22, 20, .78], K: [44, 30, 24, .78], a: [76, 72, 68, .62], A: [96, 92, 88, .6], S: [162, 156, 146, .86], s: [118, 112, 104, .82], d: [70, 64, 60, .8], H: [196, 188, 172, .88], m: [78, 104, 58, .78],
+        w: [96, 64, 40, .84], W: [146, 104, 66, .88], b: [58, 38, 24, .82], c: [30, 22, 20, .88], r: [182, 138, 92, .86], E: [214, 58, 22, 1], G: [255, 132, 40, 1], Y: [255, 216, 130, 1] } };
+    { const sp = SPR.campfire2; sp.aw = Math.max(...sp.art.map(r => r.length)); sp.ah = sp.art.length; compileArt(sp); }   // as the sprites made at load are
   }
   // ---- (v751) the war-table HUD, after the old Dota: the bottom of the screen is a carved panel of dark iron trimmed in bronze.
   // The minimap sits in its own frame at the bottom left; beside it the hero's portrait, alive (breathing, glancing about,
@@ -31414,7 +31454,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v755';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v756';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -31917,7 +31957,7 @@ o=]#########=>
       gb(x, y, x + sz * 1.4, y + sz, 0, sz * (.6 + h2(k, Math.round(a * 7) + 4) * .7), 'ruin', { c: ST(k * 3 + Math.round(a * 5)), g: g0 + 34 }); }
     for (let k = 0; k < 30; k++) { const an = h2(k, 21) * TAU, r = 3.6 + h2(k, 23) * 3.4, x = fx + Math.cos(an) * r * 1.1, y = fy + Math.sin(an) * r * .8, sz = .1 + h2(k, 25) * .22; if (y > fy + 2.2 && Math.abs(x - fx) < 2.6) continue; if (Math.hypot(x - fx, y - fy) < 3.3) continue; gb(x, y, x + sz * 1.3, y + sz, 0, sz * (.5 + h2(k, 27) * .8), 'ruin', { c: ST(k + 80), g: g0 + 21 + (k % 3) }); }
     // the fire, and what lies about it
-    L.fire = push('prop', 'campfire', fx, fy, { r: .3, fire: 'warm', fz: .1, fs: .3 });
+    L.fire = push('prop', 'campfire2', fx, fy, { r: .32, fire: 'warm', fz: .1, fs: .3 });   // (v756)
     L.fireL = { x: fx, y: fy, r: 1, g: .6, b: .3, i: 3.4, k: .07, flick: true }; L.statics.push(L.fireL, { x: fx, y: fy - 1, r: .5, g: .62, b: .95, i: .6, k: .03 });
     { const lg = campOff('magus', 1.2, -1.1), mt = campOff('assassin', -.86, .76), pt = campOff('alchemist', 1.08, 1.04);   // (v735) each seat with its owner
       push('prop', 'campLog', fx + lg[0], fy + lg[1], { r: .2, rot: .55 + CAMP_FIG.magus.rho }); push('prop', 'campMat', fx + mt[0], fy + mt[1], { r: .2, rot: .4 + CAMP_FIG.assassin.rho }); push('prop', 'campRoll', fx + 3.7, fy + 1.9, { r: .2, rot: 1.25 }); L.campPot = push('prop', 'campPot', fx + pt[0], fy + pt[1], { r: .12 }); }   // (v623) the Alchemist's pot, where he stirs
@@ -32071,6 +32111,7 @@ o=]#########=>
       campBody(F); F.e = { id: entId++, kind: 'prop', type: 'npcBlank', x: F.x, y: F.y, r: .2, zOff: F.z, campFig: cls, campI: n + 1, xf: 1 }; G.ents.push(F.e);
       F.light = { x: F.x, y: F.y + .5, r: CAMP_AURA[cls][0] / 255, g: CAMP_AURA[cls][1] / 255, b: CAMP_AURA[cls][2] / 255, i: 0, k: .9 }; G.statics.push(F.light);
       figs[cls] = F; campQueue(F); });
+    for (const F of Object.values(figs)) if (F.cls !== 'warrior') { F.fadeV = 0; F.shadeV = 1; }   // (v756) unseen from the start
     CAMP.wide = campWide(CAMP); CAMP.cam = { ...campIntroShot(CAMP) }; CAMP.intro = { t: 0 };   // (v750) the opening shot on the fire
     P.x = CAMP.cam.x; P.y = CAMP.cam.y; P.a = CAMP.cam.a; pitch = pitchView = CAMP.cam.pitch; pitchAuto = 0; VK = K;
   }
@@ -32182,6 +32223,9 @@ o=]#########=>
     G.fireL.i = 3.3 + Math.sin(t * 9.1) * .16 + Math.sin(t * 23) * .1 + Math.sin(t * 3.3) * .2;
     if (Math.random() < dt * 4) campPart(C.fx + (Math.random() - .5) * .3, C.fy + (Math.random() - .5) * .3, .3, { vz: .45 + Math.random() * .6, vx: (Math.random() - .5) * .5 + .15, vy: (Math.random() - .5) * .3, life: 1.3, col: Math.random() < .5 ? [255, 180, 70] : [255, 120, 40], glow: true, size: .014, drag: .6 });
     if (Math.random() < dt * 2) campPart(C.fx + (Math.random() - .5) * .2, C.fy, .7, { vz: .4, vx: .15, life: 2.2, col: [58, 54, 56], soft: .5, size: .09, drag: .3 });
+    if (Math.random() < dt * 5) { const a = Math.random() * TAU, r = Math.random() * .22; campPart(C.fx + Math.cos(a) * r, C.fy + Math.sin(a) * r * .6, .12 + Math.random() * .2, { vz: .7 + Math.random() * .9, vx: Math.cos(a) * .12 + .06, vy: Math.sin(a) * .08, life: .7 + Math.random() * 1.1, col: Math.random() < .3 ? [255, 226, 150] : Math.random() < .5 ? [255, 150, 60] : [230, 80, 30], glow: true, size: .008 + Math.random() * .01, drag: .9 }); }   // (v756) a finer, busier spray of embers
+    if (Math.random() < dt * .35) for (let q = 0; q < 9; q++) campPart(C.fx + (Math.random() - .5) * .25, C.fy + (Math.random() - .5) * .15, .2, { vz: 1.1 + Math.random() * 1.2, vx: (Math.random() - .5) * .7, vy: (Math.random() - .5) * .4, life: .6 + Math.random() * .7, col: [255, 170 + Math.random() * 60, 70], glow: true, size: .012, drag: 1.1 });   // a log settling: a burst
+    if (Math.random() < dt * 1.4) campPart(C.fx + (Math.random() - .5) * .3, C.fy + (Math.random() - .5) * .2, .45, { vz: .25 + Math.random() * .2, vx: .08 + Math.random() * .08, life: 2.8, col: Math.random() < .5 ? [44, 40, 42] : [78, 70, 66], soft: .6, size: .06 + Math.random() * .06, drag: .25 });
     if (AC && Math.random() < dt * 1.6) sfx(1500 + Math.random() * 1800, 500, .03, 'square', .004 + Math.random() * .004);
     { const pt = G.campPot; if (pt) { if (Math.random() < dt * 2.2) campPart(pt.x + (Math.random() - .5) * .08, pt.y + (Math.random() - .5) * .08, .2, { vz: .22 + Math.random() * .12, vx: (Math.random() - .5) * .06, life: 1.8, col: [176, 214, 160], soft: .35, size: .055, drag: .4 }); if (Math.random() < dt * 3) campPart(pt.x + (Math.random() - .5) * .1, pt.y + (Math.random() - .5) * .1, .18, { vz: .08, life: .35, col: [170, 250, 110], glow: true, size: .012 }); } }   // (v623) the pot steams, its brew bubbling green
     // each of them
@@ -32214,7 +32258,7 @@ o=]#########=>
       if (F.beast && !sel) { const b = F.beast; F.beast = null; G.ents = G.ents.filter(e => e !== b); for (let q = 0; q < 20; q++) campPart(b.x + (Math.random() - .5) * .6, b.y + (Math.random() - .5) * .6, Math.random() * .7, { vz: .8, life: .6, col: [170, 235, 200], glow: true, size: .026 }); }
     }
     // the view: wide over the fire, or closed in on the one chosen (it stands in the left of the frame, the scroll beside it)
-    for (const F of Object.values(C.figs)) { const vis = C.sel && C.sel !== F.cls && !(C.intro && !C.intro.from) ? 0 : 1; F.fadeV = F.fadeV ?? 1; F.shadeV = F.shadeV ?? 0;   // (v735) shadow, then smoke; or shadow, then colour
+    for (const F of Object.values(C.figs)) { const vis = C.intro ? (F === campIntroKey(C) ? 1 : 0) : C.sel && C.sel !== F.cls ? 0 : 1; /* (v756) */ F.fadeV = F.fadeV ?? 1; F.shadeV = F.shadeV ?? 0;   // (v735) shadow, then smoke; or shadow, then colour
       if (!vis) { F.shadeV = Math.min(1, F.shadeV + dt * 4.5); if (F.shadeV > .6 && F.fadeV > 0) { F.fadeV = Math.max(0, F.fadeV - dt * 2.2);
           if (F.fadeV > .02) for (let q = 0; q < 3; q++) campPart(F.x + (Math.random() - .5) * .5, F.y + (Math.random() - .5) * .4, F.z + Math.random() * (F.D.bodyH || 1), { vz: .35 + Math.random() * .5, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .2, life: 1.1, col: Math.random() < .2 ? [70, 52, 96] : [16, 12, 22], soft: .6, size: .08 + Math.random() * .06, drag: .8 }); }
         if (F.fadeV <= 0 && F.mode !== 'rest') { F.mode = 'ready'; F.mt = .3; } }
