@@ -1264,6 +1264,10 @@
   @keyframes inv3float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -4px; } }
   @keyframes inv3sheen { 0%, 55% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
   body.inv3on #vhud, body.inv3on .ab-bar, body.inv3on .prompt, body.inv3on .pickup { visibility: hidden; }
+  /* (v758) no filter on the wind's fog (some browsers leave a ghost of a filtered layer behind once it is hidden) */
+  body #windFog { filter: none; }
+  .mtable canvas.mt-drape { filter: none; }
+
   /* (v757) the wind's fog, beneath the table; the cloth hanging over the table's edge */
   #windFog { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; pointer-events: none; display: none; image-rendering: auto; filter: blur(1.5px); }
   body #menuFog { display: none !important; }
@@ -27467,10 +27471,11 @@ o=]#########=>
     // the scene itself is pushed by the wind: the old one drifts off with the bank, the new one drifts in behind it and settles
     const kk = s < .5 ? (s / .5) ** 2 : (1 - (s - .5) / .5) ** 2, sh = (s < .5 ? 2.6 : -2.6) * kk;
     cv.style.transform = `translateX(${sh.toFixed(2)}%) scale(${(1 + .035 * kk).toFixed(4)})`;
-    windFogDraw(f, MCY.t, s);
-    if (s >= 1) { MCY.ph = 0; MCY.t = 0; f.style.display = 'none'; cv.style.transform = ''; setTimeout(() => { cv.style.transition = ''; }, 50); }
+    try { windFogDraw(f, MCY.t, s); } catch (e) { if (!MCY.err) { MCY.err = 1; console.error('wind fog', e); } }
+    if (s >= 1) { MCY.ph = 0; MCY.t = 0; try { f.getContext('2d').clearRect(0, 0, f.width, f.height); } catch (e) { } f.style.display = 'none'; cv.style.transform = ''; setTimeout(() => { cv.style.transition = ''; }, 50); }
   }
-  function menuCycleOff() { if (MENU_VIEW || MCY.ph) { MENU_VIEW = null; MCY.ph = 0; MCY.t = 0; MCY.i = 0; if (MCY.el) MCY.el.style.display = 'none'; cv.style.transform = ''; cv.style.transition = ''; } }
+  function menuCycleOff() { const f = MCY.el || document.getElementById('windFog'); if (f && f.style.display !== 'none') { try { f.getContext('2d').clearRect(0, 0, f.width, f.height); } catch (e) { } f.style.display = 'none'; }
+    if (MENU_VIEW || MCY.ph) { MENU_VIEW = null; MCY.ph = 0; MCY.t = 0; MCY.i = 0; cv.style.transform = ''; cv.style.transition = ''; } }
   // the fog: three layers of tiling cloud, each at its own scale and speed, carried left to right inside a long bank whose
   // edges billow; its heart is wholly thick, and the scene changes there, unseen. Night-grey, a little moonlit, never tinted
   const WFOG = { tile: null };
@@ -27483,6 +27488,11 @@ o=]#########=>
     for (let y = 0; y < N; y++) for (let X = 0; X < N; X++) { let v = 0, a = .55, o = P; for (let k = 0; k < 5; k++) { v += a * vn(X / N * o, y / N * o, o); a *= .5; o *= 2; }
       const q = (y * N + X) * 4, dn = Math.max(0, Math.min(1, (v - .28) * 1.9)); d[q] = d[q + 1] = d[q + 2] = 255; d[q + 3] = dn * 255; }
     x.putImageData(im, 0, 0); return WFOG.tile = c; }
+  function fogTiles(x, tile, sz, ox, oy, W, H) {   // the cloud tile, scaled once to a whole size and laid as a repeating fill shifted by the wind (no seams)
+    sz = Math.max(8, Math.round(sz)); const key = 't' + sz; let sc = WFOG[key];
+    if (!sc) { sc = WFOG[key] = document.createElement('canvas'); sc.width = sc.height = sz; const c2 = sc.getContext('2d'); c2.imageSmoothingEnabled = true; c2.drawImage(tile, 0, 0, sz, sz); }
+    const pat = x.createPattern(sc, 'repeat'), dx = ((ox % sz) + sz) % sz, dy = ((oy % sz) + sz) % sz;
+    x.save(); x.translate(dx, dy); x.fillStyle = pat; x.fillRect(-dx, -dy, W, H); x.restore(); }
   function windFogDraw(f, t, s) {
     const W = Math.max(64, Math.round(vp.clientWidth / 4)), H = Math.max(36, Math.round(vp.clientHeight / 4));
     if (f.width !== W || f.height !== H) { f.width = W; f.height = H; WFOG.m = null; }
@@ -27496,15 +27506,14 @@ o=]#########=>
       g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(e, 'rgba(0,0,0,1)'); g.addColorStop(1 - e, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
       mx.fillStyle = g; mx.fillRect(Math.floor(a) - 2, y0 - 2, Math.ceil(L) + 4, H / rows + 4); } };
     band(.28, 0);
-    { const sz = H * .8, pat = mx.createPattern(windFogTile(), 'repeat'); pat.setTransform(new DOMMatrix([sz / 128, 0, 0, sz / 128, (t * 1.25 * W) % sz, Math.sin(t) * 4])); mx.globalCompositeOperation = 'destination-out'; mx.globalAlpha = .75; mx.fillStyle = pat; mx.fillRect(0, 0, W, H); }
+    { mx.globalCompositeOperation = 'destination-out'; mx.globalAlpha = .75; fogTiles(mx, windFogTile(), H * .8, t * 1.25 * W, Math.sin(t) * 4, W, H); }
     mx.globalCompositeOperation = 'source-over'; mx.globalAlpha = 1; band(.08, .3);
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; x.clearRect(0, 0, W, H);
     // the thick heart: dark night fog
     x.fillStyle = 'rgb(17,19,25)'; x.fillRect(0, 0, W, H);
     // the cloud layers, slow and broad to fast and fine, all running with the wind
     const L3 = [{ k: 1.9, v: .55, a: .55, c: 'rgb(54,60,72)' }, { k: 1.15, v: .95, a: .5, c: 'rgb(82,90,104)' }, { k: .62, v: 1.6, a: .38, c: 'rgb(118,126,142)' }];
-    for (const l of L3) { const sz = H * l.k, ox = (t * l.v * W) % sz, oy = Math.sin(t * .7 + l.k) * sz * .06, pat = x.createPattern(tile, 'repeat');
-      pat.setTransform(new DOMMatrix([sz / 128, 0, 0, sz / 128, ox, oy])); x.globalAlpha = l.a; x.fillStyle = pat; x.globalCompositeOperation = 'source-over'; x.fillRect(0, 0, W, H);
+    for (const l of L3) { const sz = H * l.k; x.globalAlpha = l.a; x.globalCompositeOperation = 'source-over'; fogTiles(x, tile, sz, t * l.v * W, Math.sin(t * .7 + l.k) * sz * .06, W, H);
       x.globalCompositeOperation = 'source-atop'; x.fillStyle = l.c; x.globalAlpha = l.a * .6; x.fillRect(0, 0, W, H); }
     x.globalCompositeOperation = 'source-atop'; x.globalAlpha = 1; { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(120,132,160,.10)'); g.addColorStop(1, 'rgba(0,0,0,.18)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }   // moonlight from above, dark low down
     x.globalCompositeOperation = 'destination-in'; x.globalAlpha = 1; x.drawImage(m, 0, 0);
@@ -28221,26 +28230,17 @@ o=]#########=>
     const g = campIntroGeo(C), r = 1.05, x = C.fx + g.px * r, y = C.fy + g.py * r, z = .52, lk = campAim(C, x, y, z, C.fx, C.fy, .3);
     return { x, y, z, a: lk.a, pitch: lk.pitch, vk: 1 };
   }
-  function campIntroStep(C, tg, dt) {
-    const I = C.intro; if (!I) return false; const sh = campIntroShot(C), cm = C.cam;
-    if (!C.fogOut) { I.t = 0; Object.assign(cm, sh); C.camZ = cm.z; return true; }
-    I.t += dt;
-    const g = campIntroGeo(C), th0 = Math.atan2(g.py, g.px);
-    if (I.t < CAMP_INTRO.HOLD) {   // held on the flames while the fog parts: a slow breath in toward them
-      const k = I.t / CAMP_INTRO.HOLD, e = k * k * (3 - 2 * k), r = 1.05 - .14 * e, x = C.fx + Math.cos(th0) * r, y = C.fy + Math.sin(th0) * r, z = .52 + .04 * e, lk = campAim(C, x, y, z, C.fx, C.fy, .3 + .03 * e);
-      Object.assign(cm, { x, y, z, a: lk.a, pitch: lk.pitch, vk: 1 }); C.camZ = z; I.r0 = r; I.z0 = z; return true; }
-    const s = Math.min(1, (I.t - CAMP_INTRO.HOLD) / CAMP_INTRO.FLY), e = s < .5 ? 4 * s * s * s : 1 - Math.pow(-2 * s + 2, 3) / 2;
-    // where it comes down: the target's own place, in polar form about the fire, so the move is one sweep round it
-    const r0 = I.r0 ?? .91, z0 = I.z0 ?? .56, r1 = Math.max(.35, Math.hypot(tg.x - C.fx, tg.y - C.fy)), th1 = Math.atan2(tg.y - C.fy, tg.x - C.fx);
-    const th = th0 + angDiff(th1, th0) * e, rise = Math.sin(Math.PI * Math.min(1, s * 1.15)), r = r0 + (r1 - r0) * e + .75 * rise, tz = tg.z ?? EYE_FILM;
-    const lift = Math.min(1, s / .3), up = lift * lift * (3 - 2 * lift);   // up first, off the flames
-    const z = z0 + (tz - z0) * e + .72 * Math.sin(Math.PI * Math.pow(s, .7)) * (.35 + .65 * up);
+  function campIntroStep(C, tg, dt) {   // (v758) one unbroken move: from the first lifting of the fog it rises off the fire, swings round and comes down before the chosen one
+    const I = C.intro; if (!I) return false; const cm = C.cam;
+    if (!C.fogOut) { I.t = 0; Object.assign(cm, campIntroShot(C)); C.camZ = cm.z; return true; }
+    I.t += dt; const T = 5.4, s = Math.min(1, I.t / T), e = s * s * s * (s * (s * 6 - 15) + 10);   // smootherstep: no jolt at either end
+    const g = campIntroGeo(C), F = g.F, th0 = Math.atan2(g.py, g.px), r0 = 1.05, z0 = .52;
+    const r1 = Math.max(.35, Math.hypot(tg.x - C.fx, tg.y - C.fy)), th1 = Math.atan2(tg.y - C.fy, tg.x - C.fx), tz = tg.z ?? EYE_FILM, arc = Math.sin(Math.PI * e);
+    const th = th0 + angDiff(th1, th0) * e, r = r0 + (r1 - r0) * e + .85 * arc, z = z0 + (tz - z0) * e + .55 * Math.sin(Math.PI * Math.pow(e, .8));
     const x = C.fx + Math.cos(th) * r, y = C.fy + Math.sin(th) * r;
-    // the eye: down on the fire as it rises, then over to the chosen one, then settling exactly on the framing the camp uses
-    // the eye: down on the fire as it rises, then its aim slides across the ground to the chosen one, then settles exactly on the framing the camp uses
-    const F = g.F, w = Math.max(0, Math.min(1, (s - .26) / .34)), ww = w * w * (3 - 2 * w), lx = C.fx + (F.x - C.fx) * ww, ly = C.fy + (F.y - C.fy) * ww, lz = .25 + ((F.z || 0) + .5 - .25) * ww;
-    let { a, pitch } = campAim(C, x, y, z, lx, ly, lz);
-    const f2 = Math.max(0, Math.min(1, (s - .78) / .22)), ff = f2 * f2 * (3 - 2 * f2); a += angDiff(tg.a, a) * ff; pitch += (tg.pitch - pitch) * ff;
+    const sm = (a, b, v) => { const k = Math.max(0, Math.min(1, (v - a) / (b - a))); return k * k * (3 - 2 * k); };
+    const w = sm(.12, .78, e), lx = C.fx + (F.x - C.fx) * w, ly = C.fy + (F.y - C.fy) * w, lz = .28 + ((F.z || 0) + .5 - .28) * w;
+    let { a, pitch } = campAim(C, x, y, z, lx, ly, lz); const f2 = sm(.7, 1, e); a += angDiff(tg.a, a) * f2; pitch += (tg.pitch - pitch) * f2;
     Object.assign(cm, { x, y, z, a, pitch, vk: 1 + ((tg.vk ?? 1) - 1) * e }); C.camZ = z;
     if (s >= 1) { Object.assign(cm, { x: tg.x, y: tg.y, z: tz, a: tg.a, pitch: tg.pitch, vk: tg.vk ?? 1 }); C.intro = null; }
     return true;
@@ -28464,32 +28464,44 @@ o=]#########=>
         x.fillStyle = `rgba(255,255,255,${a})`; const X = Math.round(s.x), Y = Math.round(s.y); x.fillRect(X, Y, 1, 1); if (a > .45) { x.fillStyle = `rgba(230,250,255,${a * .9})`; x.fillRect(X - 1, Y, 3, 1); x.fillRect(X, Y - 1, 1, 3); } if (a > .8) { x.fillStyle = `rgba(200,240,255,${a * .5})`; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X, Y - 2, 1, 5); } }
     }
   }
-  // ---- (v757) where the cloth reaches the table's edge it no longer stops: it folds over the lip and hangs down past it, in
-  // loose folds and a frayed hem, stirring a little as if in a draught ----
+  // ---- (v758) where the cloth reaches the table's edge it carries on over it: the same cloth, in the same colour row by row
+  // (read from the painted table itself), its weave and nap, rolling over the lip and hanging down past it in loose folds to a
+  // frayed hem; lit by the same torch and sunk in the same vignette as the wood, and stirring a little as if in a draught ----
   function mtDrape(el, L, PX, W, H) {
     const cl = L.cloth, ca = Math.cos(cl.ang), sa = Math.sin(cl.ang), edge = y => L.edge[0] + (L.edge[1] - L.edge[0]) * y / H;
-    const covers = (sx, sy) => { const X = W - sx, Y = H - sy, cx = X - cl.cx, cy = Y - cl.cy, cu = cx * ca + cy * sa, cv = -cx * sa + cy * ca; return Math.abs(cu) < cl.hw && cv > cl.top && cv < cl.bot ? cu : null; };
-    const rows = []; for (let j = 0; j < Math.ceil(H / PX); j++) { const y = j * PX, ex = edge(y), cu = covers(ex - 3, y); if (cu !== null) rows.push({ j, y, ex, cu }); }
+    const wd = el.querySelector('.mt-wood'); if (!wd) return; const wc = wd.getContext('2d'), WW = wd.width, WH = wd.height, wpx0 = wc.getImageData(0, 0, WW, WH).data;
+    const raw = (sx, sy) => { const i = Math.max(0, Math.min(WW - 1, Math.floor((WW * PX - sx) / PX))), j = Math.max(0, Math.min(WH - 1, Math.floor((WH * PX - sy) / PX))), q = (j * WW + i) * 4; return [wpx0[q], wpx0[q + 1], wpx0[q + 2]]; };
+    const covers = (sx, sy) => { const X = W - sx, Y = H - sy, cx = X - cl.cx, cy = Y - cl.cy, cu = cx * ca + cy * sa, cv = -cx * sa + cy * ca; return Math.abs(cu) < cl.hw - 6 && cv > cl.top && cv < cl.bot ? cu : null; };
+    const rows = []; for (let j = 0; j < Math.ceil(H / PX); j++) { const y = j * PX, ex = edge(y), cu = covers(ex - 3, y); if (cu === null) continue;
+      let r = 0, g = 0, b = 0; for (let k = 3; k <= 13; k += 2) { const c = raw(ex - k, y); r += c[0]; g += c[1]; b += c[2]; } rows.push({ j, y, ex, cu, col: [r / 6, g / 6, b / 6] }); }
     if (!rows.length) return; const j0 = rows[0].j, j1 = rows[rows.length - 1].j, n = j1 - j0 + 1, DROP = Math.max(30, W * .042);
-    const x0 = Math.floor(Math.min(...rows.map(r => r.ex)) / PX) - 2, wpx = Math.ceil((Math.max(...rows.map(r => r.ex)) - x0 * PX) / PX + DROP / PX * 2 + 8);
+    const x0 = Math.floor(Math.min(...rows.map(r => r.ex)) / PX) - 2, wpx = Math.ceil((Math.max(...rows.map(r => r.ex)) - x0 * PX) / PX + DROP / PX * 2 + 10);
     const c = document.createElement('canvas'); c.className = 'mt-drape'; c.width = wpx; c.height = n; c.style.left = x0 * PX + 'px'; c.style.top = j0 * PX + 'px'; c.style.width = wpx * PX + 'px'; c.style.height = n * PX + 'px';
-    const wood = el.querySelector('.mt-wood'); el.insertBefore(c, wood ? wood.nextSibling : el.firstChild);
-    const x = c.getContext('2d'), im = x.createImageData(wpx, n), d = im.data, R = new Map(rows.map(r => [r.j, r]));
+    el.insertBefore(c, wd.nextSibling);
+    // the light the wood gets from the overlays above it (the torch, screened; the vignette), worked out here for the cloth below the lip
+    const light = (sx, sy) => { const dt = Math.hypot((sx + .06 * W) / (.46 * W), (sy - .74 * H) / (.6 * H)), ta = dt < .45 ? .3 - .18 * dt / .45 : dt < .75 ? .12 * (1 - (dt - .45) / .3) : 0;
+      const dv = Math.hypot((sx - .3 * W) / (.7 * W), (sy - .58 * H) / (.6 * H)), va = dv < .4 ? 0 : Math.min(.5, .5 * (dv - .4) / .6), la = sy < .16 * H ? .5 * (1 - sy / (.16 * H)) : sy > .86 * H ? .45 * (sy - .86 * H) / (.14 * H) : 0;
+      return { ta: ta * .9, v: (1 - va) * (1 - la) }; };
+    const LT = rows.map(r => { const o = []; for (let i = 0; i < wpx; i++) o.push(light((x0 + i + .5) * PX, r.y)); return o; });
+    const x = c.getContext('2d'), im = x.createImageData(wpx, n), d = im.data, R = new Map(rows.map((r, k) => [r.j, { ...r, k }]));
     const hsh = (a, b) => { let h = Math.imul(a * 73856093 ^ b * 19349663, 2654435761); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
+    const TC = [255, 130, 50];
     let last = 0;
     const draw = now => {
       if (!el.isConnected) return; requestAnimationFrame(draw); if (now - last < 33) return; last = now;
       if (!el.getClientRects().length) return; const t = now / 1000; d.fill(0);
-      for (let jj = 0; jj < n; jj++) { const r = R.get(j0 + jj); if (!r) continue;
-        const along = (jj + .5) / n, ends = Math.min(1, Math.min(jj, n - 1 - jj) / 24), sway = Math.sin(t * 1.1 + jj * .045) * 1.4 + Math.sin(t * 2.3 - jj * .12) * .5;
+      for (let jj = 0; jj < n; jj++) { const r = R.get(j0 + jj); if (!r) continue; const lt = LT[r.k];
+        const ends = Math.min(1, Math.min(jj, n - 1 - jj) / 24), sway = Math.sin(t * 1.1 + jj * .045) * 1.4 + Math.sin(t * 2.3 - jj * .12) * .5;
         const fold = Math.sin(jj * .21 + Math.sin(jj * .05) * 2 + t * .35) * .5 + Math.sin(jj * .53 - t * .6) * .25, hem = (DROP / PX) * (.55 + .45 * Math.sqrt(ends)) + fold * 1.6 + sway * .6 + (hsh(jj, 3) - .5) * 1.4;
-        const ex = (r.ex / PX) - x0, cu = r.cu;
-        for (let i = Math.floor(ex - 1.5); i < wpx; i++) { const u = i - ex; if (u > hem) break; const q = (jj * wpx + i) * 4;
-          const k = u < .6 ? 1.25 : (u < 2.2 ? 1.05 : .9 - .5 * Math.min(1, u / hem)) * (.7 + fold * .55) * (.86 + hsh(i, jj) * .14) * (((i + jj) & 1) ? 1.04 : .96);
-          const hemT = hem - u < 1.4, sh = hemT ? .55 : 1, lit = .62 + .35 * (1 - along);
-          d[q] = Math.min(255, 50 * k * sh * lit); d[q + 1] = Math.min(255, 17 * k * sh * lit); d[q + 2] = Math.min(255, 17 * k * sh * lit); d[q + 3] = hemT && hsh(i * 7, jj) < .35 ? 0 : 255; }
-        // the drape's shadow on what lies behind and below it
-        for (let i = Math.floor(ex + hem); i < Math.min(wpx, ex + hem + 7); i++) { if (i < 0) continue; const q = (jj * wpx + i) * 4; if (d[q + 3]) continue; d[q + 3] = 150 * (1 - (i - ex - hem) / 7); } }
+        const ex = (r.ex / PX) - x0;
+        for (let i = Math.floor(ex - 2); i < wpx; i++) { const u = i - ex; if (u > hem) break; if (i < 0) continue; const q = (jj * wpx + i) * 4;
+          // over the lip it is the cloth on the table; then it turns down and away from the light, folding as it falls
+          const turn = u < 0 ? 1 : u < 2.5 ? 1 + .06 * Math.sin(u / 2.5 * Math.PI) : 1 - .42 * Math.min(1, (u - 2.5) / Math.max(4, hem - 2.5));
+          const f = u < 0 ? 1 : 1 + fold * .32 * Math.min(1, u / 4), weave = ((i + jj) & 1) ? 1.05 : .95, nap = .9 + hsh(i, jj) * .2, hemT = hem - u < 1.3;
+          const k = turn * f * weave * nap * (hemT ? .6 : 1), L0 = lt[i];
+          for (let ch = 0; ch < 3; ch++) { let v = r.col[ch] * k; v = v + ((255 - (255 - v) * (255 - TC[ch]) / 255) - v) * L0.ta; d[q + ch] = Math.min(255, v * L0.v); }
+          d[q + 3] = hemT && hsh(i * 7, jj) < .35 ? 0 : 255; }
+        for (let i = Math.floor(ex + hem); i < Math.min(wpx, ex + hem + 7); i++) { if (i < 0) continue; const q = (jj * wpx + i) * 4; if (d[q + 3]) continue; d[q + 3] = 140 * (1 - (i - ex - hem) / 7); } }
       x.putImageData(im, 0, 0); };
     requestAnimationFrame(draw);
   }
@@ -31538,7 +31550,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v757';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v758';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
