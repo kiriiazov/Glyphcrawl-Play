@@ -28464,18 +28464,25 @@ o=]#########=>
         x.fillStyle = `rgba(255,255,255,${a})`; const X = Math.round(s.x), Y = Math.round(s.y); x.fillRect(X, Y, 1, 1); if (a > .45) { x.fillStyle = `rgba(230,250,255,${a * .9})`; x.fillRect(X - 1, Y, 3, 1); x.fillRect(X, Y - 1, 1, 3); } if (a > .8) { x.fillStyle = `rgba(200,240,255,${a * .5})`; x.fillRect(X - 2, Y, 5, 1); x.fillRect(X, Y - 2, 1, 5); } }
     }
   }
-  // ---- (v758) where the cloth reaches the table's edge it carries on over it: the same cloth, in the same colour row by row
-  // (read from the painted table itself), its weave and nap, rolling over the lip and hanging down past it in loose folds to a
+  // ---- (v759) where the cloth reaches the table's edge it carries on over it: the same band of cloth, its sides running on
+  // straight past the edge (so the flap ends slant as the cloth does), short as a hang seen from above is, in the cloth's own colour
+  // (read from the painted table, ignoring the rip and the hem), its weave and nap, rolling over the lip and hanging down past it in loose folds to a
   // frayed hem; lit by the same torch and sunk in the same vignette as the wood, and stirring a little as if in a draught ----
   function mtDrape(el, L, PX, W, H) {
     const cl = L.cloth, ca = Math.cos(cl.ang), sa = Math.sin(cl.ang), edge = y => L.edge[0] + (L.edge[1] - L.edge[0]) * y / H;
     const wd = el.querySelector('.mt-wood'); if (!wd) return; const wc = wd.getContext('2d'), WW = wd.width, WH = wd.height, wpx0 = wc.getImageData(0, 0, WW, WH).data;
     const raw = (sx, sy) => { const i = Math.max(0, Math.min(WW - 1, Math.floor((WW * PX - sx) / PX))), j = Math.max(0, Math.min(WH - 1, Math.floor((WH * PX - sy) / PX))), q = (j * WW + i) * 4; return [wpx0[q], wpx0[q + 1], wpx0[q + 2]]; };
     const covers = (sx, sy) => { const X = W - sx, Y = H - sy, cx = X - cl.cx, cy = Y - cl.cy, cu = cx * ca + cy * sa, cv = -cx * sa + cy * ca; return Math.abs(cu) < cl.hw - 6 && cv > cl.top && cv < cl.bot ? cu : null; };
-    const rows = []; for (let j = 0; j < Math.ceil(H / PX); j++) { const y = j * PX, ex = edge(y), cu = covers(ex - 3, y); if (cu === null) continue;
-      let r = 0, g = 0, b = 0; for (let k = 3; k <= 13; k += 2) { const c = raw(ex - k, y); r += c[0]; g += c[1]; b += c[2]; } rows.push({ j, y, ex, cu, col: [r / 6, g / 6, b / 6] }); }
-    if (!rows.length) return; const j0 = rows[0].j, j1 = rows[rows.length - 1].j, n = j1 - j0 + 1, DROP = Math.max(30, W * .042);
-    const x0 = Math.floor(Math.min(...rows.map(r => r.ex)) / PX) - 2, wpx = Math.ceil((Math.max(...rows.map(r => r.ex)) - x0 * PX) / PX + DROP / PX * 2 + 10);
+    const DROP = Math.max(14, W * .0155), rows = [];
+    for (let j = 0; j < Math.ceil(H / PX); j++) { const y = j * PX, ex = edge(y); let hit = false; for (let u = -3; u <= DROP + 4; u += 2) if (covers(ex + u, y) !== null) { hit = true; break; } if (hit) rows.push({ j, y, ex }); }
+    if (!rows.length) return;
+    // the cloth's colour by the edge: the median of what lies just inside it, so a rip or a stitched hem is not dragged out over the edge
+    const samp = []; for (const r of rows) for (let k = 4; k <= 16; k += 3) if (covers(r.ex - k, r.y) !== null) { const c = raw(r.ex - k, r.y); samp.push(c); }
+    const med = ch => { const v = samp.map(c => c[ch]).sort((a, b) => a - b); return v.length ? v[v.length >> 1] : [20, 7, 9][ch]; }, COL = [med(0), med(1), med(2)];
+    for (const r of rows) { let n = 0, a = [0, 0, 0]; for (let k = 4; k <= 10; k += 3) if (covers(r.ex - k, r.y) !== null) { const c = raw(r.ex - k, r.y); if (Math.abs(c[0] - COL[0]) < COL[0] * .35 + 4) { a[0] += c[0]; a[1] += c[1]; a[2] += c[2]; n++; } }
+      r.col = n ? a.map((v, ch) => v / n * .6 + COL[ch] * .4) : COL.slice(); }
+    const j0 = rows[0].j, j1 = rows[rows.length - 1].j, n = j1 - j0 + 1;
+    const x0 = Math.floor(Math.min(...rows.map(r => r.ex)) / PX) - 2, wpx = Math.ceil((Math.max(...rows.map(r => r.ex)) - x0 * PX) / PX + DROP / PX * 1.6 + 10);
     const c = document.createElement('canvas'); c.className = 'mt-drape'; c.width = wpx; c.height = n; c.style.left = x0 * PX + 'px'; c.style.top = j0 * PX + 'px'; c.style.width = wpx * PX + 'px'; c.style.height = n * PX + 'px';
     el.insertBefore(c, wd.nextSibling);
     // the light the wood gets from the overlays above it (the torch, screened; the vignette), worked out here for the cloth below the lip
@@ -28491,17 +28498,17 @@ o=]#########=>
       if (!el.isConnected) return; requestAnimationFrame(draw); if (now - last < 33) return; last = now;
       if (!el.getClientRects().length) return; const t = now / 1000; d.fill(0);
       for (let jj = 0; jj < n; jj++) { const r = R.get(j0 + jj); if (!r) continue; const lt = LT[r.k];
-        const ends = Math.min(1, Math.min(jj, n - 1 - jj) / 24), sway = Math.sin(t * 1.1 + jj * .045) * 1.4 + Math.sin(t * 2.3 - jj * .12) * .5;
-        const fold = Math.sin(jj * .21 + Math.sin(jj * .05) * 2 + t * .35) * .5 + Math.sin(jj * .53 - t * .6) * .25, hem = (DROP / PX) * (.55 + .45 * Math.sqrt(ends)) + fold * 1.6 + sway * .6 + (hsh(jj, 3) - .5) * 1.4;
+        const ends = 1, sway = Math.sin(t * 1.1 + jj * .045) * 1.4 + Math.sin(t * 2.3 - jj * .12) * .5;
+        const fold = Math.sin(jj * .21 + Math.sin(jj * .05) * 2 + t * .35) * .5 + Math.sin(jj * .53 - t * .6) * .25, hem = (DROP / PX) * (.8 + .2 * Math.sin(jj * .07 + 1)) + fold * .9 + sway * .35 + (hsh(jj, 3) - .5) * 1.2;
         const ex = (r.ex / PX) - x0;
-        for (let i = Math.floor(ex - 2); i < wpx; i++) { const u = i - ex; if (u > hem) break; if (i < 0) continue; const q = (jj * wpx + i) * 4;
+        for (let i = Math.floor(ex - 1); i < wpx; i++) { const u = i - ex; if (u > hem) break; if (i < 0) continue; const q = (jj * wpx + i) * 4; if (covers((x0 + i + .5) * PX, r.y) === null) continue;   /* the band's own sides, run on past the edge */
           // over the lip it is the cloth on the table; then it turns down and away from the light, folding as it falls
-          const turn = u < 0 ? 1 : u < 2.5 ? 1 + .06 * Math.sin(u / 2.5 * Math.PI) : 1 - .42 * Math.min(1, (u - 2.5) / Math.max(4, hem - 2.5));
-          const f = u < 0 ? 1 : 1 + fold * .32 * Math.min(1, u / 4), weave = ((i + jj) & 1) ? 1.05 : .95, nap = .9 + hsh(i, jj) * .2, hemT = hem - u < 1.3;
+          const turn = u < 0 ? 1 : u < 1.5 ? 1 + .04 * Math.sin(u / 1.5 * Math.PI) : 1 - .38 * Math.min(1, (u - 1.5) / Math.max(3, hem - 1.5));
+          const f = u < 0 ? 1 : 1 + fold * .22 * Math.min(1, u / 3), weave = ((i + jj) & 1) ? 1.05 : .95, nap = .9 + hsh(i, jj) * .2, hemT = hem - u < 1.3;
           const k = turn * f * weave * nap * (hemT ? .6 : 1), L0 = lt[i];
           for (let ch = 0; ch < 3; ch++) { let v = r.col[ch] * k; v = v + ((255 - (255 - v) * (255 - TC[ch]) / 255) - v) * L0.ta; d[q + ch] = Math.min(255, v * L0.v); }
           d[q + 3] = hemT && hsh(i * 7, jj) < .35 ? 0 : 255; }
-        for (let i = Math.floor(ex + hem); i < Math.min(wpx, ex + hem + 7); i++) { if (i < 0) continue; const q = (jj * wpx + i) * 4; if (d[q + 3]) continue; d[q + 3] = 140 * (1 - (i - ex - hem) / 7); } }
+        for (let i = Math.floor(ex + hem); i < Math.min(wpx, ex + hem + 7); i++) { if (i < 0) continue; const q = (jj * wpx + i) * 4; if (d[q + 3] || covers((x0 + i + .5) * PX, r.y) === null) continue; d[q + 3] = 110 * (1 - (i - ex - hem) / 7); } }
       x.putImageData(im, 0, 0); };
     requestAnimationFrame(draw);
   }
@@ -31550,7 +31557,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v758';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v759';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
