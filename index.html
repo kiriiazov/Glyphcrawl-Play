@@ -1807,6 +1807,28 @@
   body.phone #inv4bg { background: radial-gradient(ellipse 62% 80% at 70% 46%, rgba(255,190,110,.13), transparent 70%), radial-gradient(ellipse 50% 90% at 14% 70%, rgba(0,0,0,.5), transparent 75%); }
   @media (prefers-reduced-motion: reduce) { #inv4hero.in, #inv4hero.out, .inv4 .pm, #cv { transition: none; animation: none; } }
 
+  /* (v764) the camera swings round to you: the world stays lit enough to see where you stand; no map behind */
+  body.inv5 canvas.inv4room { display: none !important; }
+  body.inv5.inv4on:not(.inv4closing) #cv { filter: brightness(.8) saturate(.88) contrast(1.04); transform: none; }
+  body.inv5 #inv4bg { background: linear-gradient(90deg, rgba(4,3,2,0) 30%, rgba(4,3,2,.42) 46%, rgba(4,3,2,.55)), linear-gradient(#000 0 3%, transparent 3% 97%, #000 97%); }
+  body.inv5 #inv4hero, body.inv5 #inv4hero.out { transform: none; }
+  body.inv5 #inv4hero.in { transition: opacity .42s ease; }
+  body.inv5 .overlay.inv4.inv4open .pm { animation-delay: .62s; }
+  /* (v764) the tabs always fit: they share the width, the open one wider, its name cut short if it must be */
+  body.phone .inv4 .pm-tabs { display: flex; flex-wrap: nowrap; gap: 2px; min-width: 0; }
+  body.phone .inv4 .pm-tabs button { flex: 1 1 0; min-width: 0; padding-left: 2px !important; padding-right: 2px !important; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  body.phone .inv4 .pm-tabs button[aria-selected="true"] { flex: 2.4 1 0; }
+  body.phone .inv4 .pm-tabs button .tl { overflow: hidden; text-overflow: ellipsis; }
+  body.phone.pmnarrow .overlay.inv4 .pm { left: 23%; }
+  body.phone.pmnarrow #inv4drag { width: 22%; }
+  body.phone.pmnarrow .inv4 .pm-tabs button[aria-selected="true"] { flex: 1.9 1 0; }
+  body.phone.pmnarrow .inv4 .skrow { grid-template-columns: 14px minmax(0, 1fr) 20px auto; gap: 2px 4px; }
+  body.phone.pmnarrow .inv4 .skrow .skn b { font-size: 11px; line-height: 1.15; letter-spacing: 0; overflow-wrap: anywhere; } body.phone.pmnarrow .inv4 .skrow .skv { font-size: 13px; }
+  body.phone.pmnarrow .inv4 .skrow .skup { width: 20px; height: 20px; font-size: 13px; } body.phone.pmnarrow .inv4 .skrow .skup:disabled { display: none; }
+  body.phone.pmnarrow .inv4 .albrew { gap: 4px; } body.phone.pmnarrow .inv4 .albtns { flex-wrap: wrap; gap: 3px; } body.phone.pmnarrow .inv4 .albtns .btn { padding: 4px 6px; min-width: 0; }
+  body.phone .inv4 .alfilt { flex-wrap: nowrap; min-width: 0; } body.phone .inv4 .alfilt button { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  body.phone.pmnarrow .inv4 .alfilt button { padding: 2px 3px; font-size: 9.5px; } body.phone.pmnarrow .inv4 .alcs { padding: 2px 4px; }
+
   body.phone .inv3 .pm { width: 66%; top: 6px; bottom: 6px; gap: 6px; } body.phone .inv3.hero-l .pm { right: 8px; } body.phone .inv3.hero-r .pm { left: 8px; }
   body.phone .inv3 .pm-grid > .journal { display: none; } body.phone .inv3 .panel { padding: 10px 11px; } body.phone .inv3 .inv { grid-template-columns: 1fr 1fr; }
   /* the cards in the room: the flat page is laid out unseen, and each panel is moved onto its own card, pinned in place */
@@ -3178,6 +3200,7 @@ o=]#########=>
   }
   function resize() {
     const fs = placeFrame();
+    try { document.body.classList.toggle('pmnarrow', document.body.classList.contains('phone') && vp.offsetWidth / Math.max(1, vp.offsetHeight) < 1.6); } catch (e) {}   // (v764)
     if (typeof portraitCheck === 'function') portraitCheck();
     try { drawBackdrop(); } catch (e) { console.warn('backdrop', e); }
     if (typeof fitOverlays === 'function') fitOverlays();
@@ -27224,7 +27247,8 @@ o=]#########=>
   function inv4Layout(F) {
     const LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720, phone = document.body.classList.contains('phone');
     const u = LHp * .9 / ((F.y1 - F.y0) / F.R);   // screen pixels per pixel of a 1x bake
-    return { u, ax: LWp * (phone ? .17 : .19), oy: LHp * .975 - (F.y1 + 1) / F.R * u };
+    const nar = phone && document.body.classList.contains('pmnarrow');   // (v764)
+    return { u: nar ? u * .84 : u, ax: LWp * (nar ? .115 : phone ? .17 : .19), oy: LHp * .975 - (F.y1 + 1) / F.R * (nar ? u * .84 : u) };
   }
   // letters on the brighter pixels, as the world shows them close: drawn once per frame baked, at the size it is shown
   // (v763) the hero in the bag drawn in two layers: coarse blocks of the shape on the creation grid, coloured by the lit fine
@@ -27291,26 +27315,92 @@ o=]#########=>
     if (done) { const F = inv4Paint(J.j.def); if (F) { F.R = J.R; I.raw[J.key] = F; if (J.R >= 2) (I.cq || (I.cq = [])).push(J.key); } I.job = null; }
   }
   const inv4Sig = () => [P.race, P.sex, P.sub, ...Object.values(P.gear || {}).map(it => it && (it.name + (it.rarity || '')))].join('|');
+  // ---- (v764) opening the bag: the camera leaves your eyes, steps back and swings round in front of you, so you see yourself
+  // standing where you are, in the street, the crypt or the field; then the bag's own figure takes over from the one in the
+  // world and the windows come up as they always did. Closing, the camera swings back round behind you and into your eyes ----
+  let INV5 = null, INV5_N = 0; const INV5_DUR = 1.05, INV5_BACK = .75, INV5_HH = 1.12;
+  const inv5Sm = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const inv5Ease = k => k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const inv5Wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  function inv5Open(L) {
+    if (!G || !P || G.intro || CAMP || CINE || G.menuScene || CUT || !L) return null;
+    const x0 = P.x, y0 = P.y, a0 = P.a, LWp = vp.offsetWidth || 1280;
+    // where in front of you the camera can stand: as near the bag's own angle as the room allows
+    let best = null;
+    for (const o of [0, .3, -.3, .6, -.6, .95, -.95, 1.3, -1.3, 1.7, -1.7]) { const th = a0 - INV4_YAW + o, c = inv3Clear(x0, y0, Math.cos(th), Math.sin(th), 2.4);
+      const sc = Math.min(c, 1.9) * 2 - Math.abs(o) * 1.1; if (!best || sc > best.sc) best = { th, c, sc, o }; }
+    const th0 = a0 + Math.PI, dth = inv5Wrap(best.th - th0) || -(Math.PI + INV4_YAW), dist = Math.max(.75, Math.min(1.9, best.c - .3));
+    // the room along the way round, so the camera never passes through a wall
+    const clr = []; for (let i = 0; i <= 16; i++) { const th = th0 + dth * i / 16; clr.push(inv3Clear(x0, y0, Math.cos(th), Math.sin(th), 2.4)); }
+    for (const k of Object.keys(SPR)) if (k.startsWith('inv5H_')) delete SPR[k];
+    const I = { x0, y0, a0, gz0: P.gz, p0: pitchView + pitchAuto, vk0: VK, th0, dth, dist, clr, k: 0, dir: 1, anim: true, lt: performance.now(), t0: performance.now(),
+      f: Math.abs(L.ax / LWp - .5) * 2, bakes: [], job: null, todo: [], showHero: true, closing: false, fin: null, n: ++INV5_N };
+    // you from behind at once; then the rest of the way round, a little each frame (the last one first: it is held longest)
+    const relAt = s => ((th0 + dth * s + Math.PI - a0) % TAU + TAU) % TAU;
+    try { I.bakes.push({ s: 0, key: inv5Key(I, 0), rel: relAt(0) }); SPR[I.bakes[0].key] = bakeHero(P, true, -1, Math.PI - relAt(0), null, 56); } catch (e) { console.error('inv5 bake', e); return null; }
+    for (const s of [1, .3, .55, .78]) I.todo.push({ s, rel: relAt(s) });
+    return I;
+  }
+  const inv5Key = (I, s) => 'inv5H_' + I.n + '_' + Math.round(s * 100);
+  function inv5Work(I) {
+    if (!I.job && I.todo.length) { const T = I.todo.shift(); try { I.job = { T, j: bakeHeroJob(P, true, -1, Math.PI - T.rel, null, 56) }; } catch (e) { console.error('inv5 bake', e); } }
+    if (!I.job) return; let done = false; try { done = I.job.j.step(performance.now() + 7); } catch (e) { console.error('inv5 bake', e); I.job = null; return; }
+    if (done) { const T = I.job.T, key = inv5Key(I, T.s); SPR[key] = I.job.j.def; I.bakes.push({ s: T.s, key, rel: T.rel }); I.job = null; }
+  }
+  // how far round the camera is (0 behind you, 1 in front): the nearest heading baked
+  function inv5Hero(I, s) { let b = null; for (const B of I.bakes) if (!b || Math.abs(B.s - s) < Math.abs(b.s - s)) b = B; return b && b.key; }
+  function inv5Render(t) {
+    const I = INV5, now = performance.now(), dt = Math.min(.05, Math.max(0, (now - I.lt) / 1000)); I.lt = now;
+    if (I.anim) { I.k = Math.max(0, Math.min(1, I.k + I.dir * dt / (I.dir > 0 ? INV5_DUR : INV5_BACK))); if ((I.dir > 0 && I.k >= 1) || (I.dir < 0 && I.k <= 0)) I.anim = false; }
+    if (I.dir > 0) inv5Work(I);
+    const q = inv5Ease(I.k), s = inv5Sm(.06, 1, q), th = I.th0 + I.dth * s;
+    const ci = Math.max(0, Math.min(16, s * 16)), i0 = Math.floor(ci), c = I.clr[i0] + (I.clr[Math.min(16, i0 + 1)] - I.clr[i0]) * (ci - i0);
+    const d = Math.max(0, Math.min(I.dist * inv5Sm(0, .45, q), c - .28)), cx = I.x0 + Math.cos(th) * d, cy = I.y0 + Math.sin(th) * d;
+    // the lens: wide enough that all of you fits at the distance there is, you off to the left where the bag's figure will stand
+    const vkF = Math.max(.42, Math.min(1.7, (cols * cellW / 2) * INV5_HH / (Math.max(.6, I.dist) * .88 * rows * cellH))), vk = I.vk0 + (vkF - I.vk0) * q;
+    const ca = th + Math.PI + Math.atan(vk * I.f) * inv5Sm(.1, 1, q);
+    const hk = I.showHero && d > .42 ? inv5Hero(I, s) : null, hero = hk ? { id: -7250, kind: 'npc', bk: hk, x: I.x0, y: I.y0, r: .3 } : null;
+    if (hero && d < .8) hero.campFade = Math.max(.02, (d - .42) / .38);
+    const sv = { x: P.x, y: P.y, a: P.a, gz: P.gz, vz: P.vz, pt: pitch, pv: pitchView, pa: pitchAuto, sm: showMap, sp: spinA, vk: VK };
+    I.inR = true; I.eye = EYE_PLAY + (INV5_HH * .5 + .03 - EYE_PLAY) * q;
+    try {
+      P.x = cx; P.y = cy; P.a = ca; P.gz = I.gz0; P.vz = 0; render.hzT = t; pitch = pitchView = I.p0 * (1 - q); pitchAuto = 0; showMap = false; spinA = 0; VK = vk;
+      if (hero) G.ents.push(hero);
+      render0(t);
+    } finally {
+      if (hero) { const i = G.ents.indexOf(hero); if (i >= 0) G.ents.splice(i, 1); }
+      P.x = sv.x; P.y = sv.y; P.a = sv.a; P.gz = sv.gz; P.vz = sv.vz; pitch = sv.pt; pitchView = sv.pv; pitchAuto = sv.pa; showMap = sv.sm; spinA = sv.sp; VK = sv.vk; I.inR = false;
+    }
+    // the bag's figure comes in over the one in the world as the camera settles; once it is there, the world's is put away
+    if (I.dir > 0 && !I.heroIn && I.k > .8) { I.heroIn = true; const hc = document.getElementById('inv4hero'); if (hc) { hc.classList.remove('out'); void hc.offsetWidth; hc.classList.add('in'); }
+      setTimeout(() => { if (INV5 === I && !I.closing) { I.showHero = false; render.lastState = 'x'; } }, 450); }
+    if (I.dir < 0 && !I.anim) setTimeout(() => { if (INV5 === I) { INV5 = null; inv4Done(); } }, 0);
+  }
+  function inv5Close(I) {
+    I.closing = true; I.showHero = true; I.job = null; I.todo.length = 0;
+    setTimeout(() => { if (INV5 !== I) return; I.dir = -1; I.anim = true; I.lt = performance.now(); render.lastState = 'x'; }, 170);
+  }
   function inv4Open() {
     if (!G || !P || G.intro || CAMP || CINE || G.menuScene || state !== 'player') return;
     const hc = inv4El();
     INV4 = { t0: performance.now(), k: 0, raw: {}, act: null, closing: false, fin: null, yaw: INV4_YAW, yaw0: INV4_YAW, moved: 0 };
     const I = INV4;
     try { I.raw['look@0c'] = inv4Bake('look', 1.6, 0); I.L = inv4Layout(I.raw['look@0c']); } catch (e) { console.error('inv4 bake', e); }
-    document.body.classList.add('inv4on'); hc.classList.remove('out'); void hc.offsetWidth; hc.classList.add('in');
-    requestAnimationFrame(() => inv4Room(true));   // (v744) the room behind
+    try { INV5 = inv5Open(I.L); } catch (e) { console.error('inv5', e); INV5 = null; }   // (v764) the camera swings round to you
+    document.body.classList.toggle('inv5', !!INV5); document.body.classList.add('inv4on'); hc.classList.remove('out', 'in'); void hc.offsetWidth; if (!INV5) hc.classList.add('in');
+    if (!INV5) requestAnimationFrame(() => inv4Room(true));   // (v744) the room behind (v764: when there is no world to turn round in)
     I.sig = inv4Sig();
     const loop = () => { if (INV4 !== I) return;
-      if (!I.closing && performance.now() - I.t0 > 750) {   // (the first fine bakes wait for the menu to settle)
+      if (!I.closing && performance.now() - I.t0 > (INV5 ? 1150 : 750)) {   // (the first fine bakes wait for the menu to settle; v764: and the camera)
         if (performance.now() - (I.sigT || 0) > 250) { I.sigT = performance.now(); const sg = inv4Sig(); if (sg !== I.sig) { I.sig = sg; I.job = null; try { const F = inv4Bake('look', 1.6, 0); I.raw = F ? { 'look@0c': F } : {}; } catch (e) { console.error('inv4 bake', e); } } }   // new gear: made again
-        inv4Work(I); }
+        inv4Work(I); if (INV5 && !INV5.anim && !INV5.closing && (INV5.job || INV5.todo.length)) inv5Work(INV5); }   // (v764) the rest of the way round, for the way back
       inv4Draw(); requestAnimationFrame(loop); }; requestAnimationFrame(loop);
-    setTimeout(() => { if (INV4 === I) ov.classList.remove('inv4open'); }, 700);   // the windows slide in once; a new page does not slide again
+    setTimeout(() => { if (INV4 === I) ov.classList.remove('inv4open'); }, INV5 ? 1250 : 700);   // the windows slide in once; a new page does not slide again
     render.lastState = 'x';   // the world once more, without your hands in it
   }
   function inv4Draw() {
     const I = INV4, c = document.getElementById('inv4hero'); if (!I || !c || !I.L) return;
-    if (!I.closing) inv4Room();
+    if (!I.closing && !INV5) inv4Room();
     const dpr = Math.min(2, devicePixelRatio || 1), LWp = vp.offsetWidth || 1280, LHp = vp.offsetHeight || 720;
     if (c.width !== Math.round(LWp * dpr) || c.height !== Math.round(LHp * dpr)) { c.width = Math.round(LWp * dpr); c.height = Math.round(LHp * dpr); const F0 = I.raw['look@0'] || I.raw['look@0c']; if (F0) I.L = inv4Layout(F0); }
     const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
@@ -27333,10 +27423,10 @@ o=]#########=>
   function inv4Close(fin) {
     const I = INV4; if (!I) { fin(); return; } if (I.closing) return;
     I.closing = true; I.fin = fin; ov.classList.add('inv4out'); const hc = document.getElementById('inv4hero'); if (hc) { hc.classList.remove('in'); hc.classList.add('out'); }
-    document.body.classList.add('inv4closing'); setTimeout(inv4Done, 300);
+    document.body.classList.add('inv4closing'); if (INV5) inv5Close(INV5); else setTimeout(inv4Done, 300);   // (v764) the camera goes back into your eyes first
   }
   function inv4Done() {
-    const I = INV4, f = I && I.fin; INV4 = null; document.body.classList.remove('inv4on', 'inv4closing'); ov.classList.remove('inv4', 'inv4out', 'inv4open');
+    const I = INV4, f = I && I.fin; INV4 = null; INV5 = null; document.body.classList.remove('inv4on', 'inv4closing', 'inv5'); ov.classList.remove('inv4', 'inv4out', 'inv4open');
     const hc = document.getElementById('inv4hero'); if (hc) { hc.classList.remove('in', 'out'); const x = hc.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, hc.width, hc.height); }
     if (f) f();
   }
@@ -30555,7 +30645,9 @@ o=]#########=>
       if (!ok(k) || (L.trail && L.trail[k])) continue; out.push({ x: e.x + (Math.random() - .5) * .3, y: e.y + (Math.random() - .5) * .3, hab: town ? 'garden' : 'meadow' }); }
     if (open && L.wells) for (const w of L.wells) for (let t = 0; t < 2; t++) { const a = Math.random() * TAU, x = w.x + Math.cos(a) * (w.r + .4), y = w.y + Math.sin(a) * (w.r + .4); if (ok(Math.floor(y) * W + Math.floor(x))) out.push({ x, y, hab: 'water' }); }
     // a town keeps its squares, roads, doorways and stalls clear
-    if (town) { const keep = L.ents.filter(e => AL_DOOR.test(e.type || '') || e.kind === 'npc'); return out.filter(s => { const k = Math.floor(s.y) * W + Math.floor(s.x); if (!ok(k)) return false;
+    if (town && L.cityK) for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i; if (ok(k) && L.fl[k] === 11 && Math.random() < .12) out.push({ x: i + .2 + Math.random() * .6, y: j + .2 + Math.random() * .6, hab: 'garden' }); }   // (v764) the city's lawns
+    const soft = k => !L.cityK || ((L.fl[k] === 10 || L.fl[k] === 11 || L.fl[k] === 21 || L.fl[k] === 22 || (L.dirt && L.dirt[k] > 60)) && !(L.pave && L.pave[k]));   // (v764) no herb grows out of paving
+    if (town) { const keep = L.ents.filter(e => AL_DOOR.test(e.type || '') || e.kind === 'npc'); return out.filter(s => { const k = Math.floor(s.y) * W + Math.floor(s.x); if (!ok(k) || !soft(k)) return false;
       if (keep.some(e => Math.hypot(e.x - s.x, e.y - s.y) < 1.4 && !(e.type === 'well' && s.hab === 'water'))) return false;
       return true; }); }
     return out;
@@ -31858,7 +31950,7 @@ o=]#########=>
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v763';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v764';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -38449,9 +38541,82 @@ o=]#########=>
         return mix(mul(plaster, tone), mul([122, 98, 76], .7 * (1 + (vn(wx * 2, hh * 1.5, 41, 8) - .5) * .06)), k); },
     };
   })();
+
+  // ================= (v764) Vel Harrow underfoot: each district its own floor =================
+  // The avenue's long ashlar with a basalt band and a pale runner down its middle; the royal houses' diagonal chequer of cream
+  // and plum marble; the cathedral's great slabs with dark diamond insets at their corners; the cross street a mix of three
+  // stones; the guard ward's granite setts; the parade ground's big slabs ruled with pale drill lines; the river guard's wet
+  // blue slate with moss in its joints; cobbles at the north gate and in the low quarter; basketweave brick on the living
+  // streets; the market's terracotta tiles framed in stone. Every stone is at least a third of a pace across and its joints
+  // are soft and only a little darker (no thin black lines to blink as you walk); the ground darkens and cools at the foot of
+  // a wall and wears paler and darker in broad patches
+  let CFLR = 0;   // the cell being lit is one of these floors: shade() gives it the walls' wider tone instead of the paving's flat one
+  const VHF = (() => {
+    const h = (x, y, s = 0) => { let n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(s | 0, 2246822519)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+    const sm = t => t * t * (3 - 2 * t), c01 = t => t < 0 ? 0 : t > 1 ? 1 : t;
+    const vn = (x, y, s) => { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi), a = h(xi, yi, s), b = h(xi + 1, yi, s), c = h(xi, yi + 1, s), d = h(xi + 1, yi + 1, s); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
+    const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+    const jt = (e, half = .036) => c01((half + .02 - e) / .04);   // a soft joint
+    const stone = (c, id, sp = .22) => mul(c, 1 + (h(id, 7, 3) - .5) * sp + (h(id, 9, 5) > .93 ? (h(id, 11, 5) - .5) * .3 : 0));   // each stone its own tone, now and then one quite another
+    const fin = (c, j, jc = .8) => mix(c, mul(c, jc), j);
+    // courses of stones of set lengths, offset row by row: [stone id, distance to its nearest edge]
+    const course = (x, y, ch, pats) => { const row = Math.floor(y / ch), fy = y / ch - row, P = pats[((row % pats.length) + pats.length) % pats.length], W = P.reduce((a, b) => a + b, 0);
+      const xx = ((x + h(row, 91) * W) % W + W) % W; let a = 0, k = 0; for (; k < P.length - 1; k++) { if (xx < a + P[k]) break; a += P[k]; }
+      return [row * 31 + k + Math.floor((x + h(row, 91) * W) / W) * 7, Math.min(xx - a, a + P[k] - xx, fy * ch, (1 - fy) * ch), row]; };
+    const grid = (x, y, sx, sy) => { const i = Math.floor(x / sx), j = Math.floor(y / sy), u = x / sx - i, v = y / sy - j; return [i, j, Math.min(u, 1 - u) * sx, Math.min(v, 1 - v) * sy, u, v]; };
+    // round stones: the two nearest of a jittered grid
+    const vor = (x, y, s, jit) => { const X = x * s, Y = y * s, i0 = Math.floor(X), j0 = Math.floor(Y); let d1 = 9, d2 = 9, id = 0;
+      for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const i = i0 + a, j = j0 + b, px = i + .5 + (h(i, j, 41) - .5) * jit, py = j + .5 + (h(i, j, 43) - .5) * jit, d = (X - px) ** 2 + (Y - py) ** 2;
+        if (d < d1) { d2 = d1; d1 = d; id = i * 7919 + j; } else if (d < d2) d2 = d; }
+      return [id, (Math.sqrt(d2) - Math.sqrt(d1)) / s * .5, Math.sqrt(d1) / s]; };
+    const M = {
+      avenue(x, y, lx) {
+        if (lx != null && Math.abs(lx) < 1.25) {   // the runner: big pale slabs, square, edged in basalt
+          if (Math.abs(lx) > 1.02) return fin(stone([92, 90, 100], Math.floor(y / .9) + 500, .12), jt(Math.min(Math.abs(lx) - 1.02, 1.25 - Math.abs(lx), Math.min(((y / .9) % 1 + 1) % 1, 1 - ((y / .9) % 1 + 1) % 1) * .9), .02), .85);
+          const g = grid(x + .02, y, 1.02, 1.02); return fin(stone([178, 172, 164], g[0] * 13 + g[1] * 5 + 900, .14), jt(Math.min(g[2], g[3])), .82); }
+        const [id, e, row] = course(x, y, .72, [[1.5, 1.2, 1.6], [2.2, 2.1], [1.3, 1.7, 1.3], [1.9, 2.4]]);
+        const band = ((row % 5) + 5) % 5 === 0; return fin(stone(band ? [96, 94, 104] : [150, 146, 152], id), jt(e), band ? .86 : .8); },
+      royal(x, y) { const u = (x + y) * .7071 / .86, v = (x - y) * .7071 / .86, i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j, e = Math.min(fu, 1 - fu, fv, 1 - fv) * .86, dark = (i + j) & 1;
+        let c = stone(dark ? [116, 100, 118] : [182, 172, 154], i * 17 + j * 3, .12); const vein = Math.abs(vn(x * 2.2 + dark * 9, y * 1.4, 13) - .5); if (vein < .03) c = mix(c, dark ? [150, 134, 150] : [150, 140, 126], (1 - vein / .03) * .5);
+        return fin(c, jt(e, .03), .8); },
+      cathedral(x, y) { const g = grid(x, y, 1.15, 1.15), cu = Math.min(g[4], 1 - g[4]) * 1.15, cv = Math.min(g[5], 1 - g[5]) * 1.15;
+        if (cu + cv < .27) return fin([84, 80, 92], jt(.27 - (cu + cv), .02), .9);   // the dark diamond where four slabs meet
+        return fin(stone([162, 158, 150], g[0] * 11 + g[1] * 7 + 300, .16), jt(Math.min(g[2], g[3]) - (cu + cv < .32 ? .04 : 0)), .8); },
+      mixed(x, y) { const [id, e] = course(x, y, .78, [[1.4, 1.3, 1.3], [2.1, 1.9], [1.2, 1.6, 1.2], [1.8, 2.2], [1.3, 1.2, 1.5]]), k = h(id, 3, 17);
+        return fin(stone(k < .45 ? [168, 148, 118] : k < .8 ? [142, 140, 136] : [118, 126, 140], id, .26), jt(e), .8); },
+      granite(x, y) { const g = grid(x + ((Math.floor(y / .5) & 1) ? .25 : 0), y, .5, .5); return fin(stone([118, 122, 132], g[0] * 37 + g[1] * 11, .26), jt(Math.min(g[2], g[3]), .032), .78); },
+      parade(x, y) { const g = grid(x, y, 1.5, 1.5); if ((((g[0] % 4) + 4) % 4 === 0 && g[4] < .16) || ((((g[1] % 4) + 4) % 4) === 0 && g[5] < .16)) return stone([180, 174, 152], g[0] * 3 + g[1] * 101 + 7, .08);   // the drill lines, pale stone let in
+        return fin(stone([128, 128, 124], g[0] * 29 + g[1] * 13, .18), jt(Math.min(g[2], g[3])), .8); },
+      slate(x, y) { const [id, e, d1] = vor(x, y, 1.15, .9); let c = stone([98, 110, 124], id, .24); const wet = vn(x * .5, y * .5, 51); if (wet > .58) c = mix(c, mul(c, .78), c01((wet - .58) / .1) * .7);
+        const j = jt(e, .045); if (j > .05 && vn(x * 3.1, y * 3.1, 53) > .45) return mix(c, [72, 90, 66], j * .6);   // moss in the joints
+        return fin(c, j, .76); },
+      cobble(x, y, dark) { const [id, e, d1] = vor(x, y, 2.3, .75); let c = stone(dark ? [112, 104, 94] : [140, 130, 114], id, .24); c = mul(c, 1.04 - d1 * .35);   // each one domed: paler at its middle
+        return fin(c, jt(e, .04), dark ? .7 : .74); },
+      brick(x, y) { const B = .62, i = Math.floor(x / B), j = Math.floor(y / B), u = x / B - i, v = y / B - j, hz = (i + j) & 1;   // basketweave: each block two bricks, the next block turned
+        const a = hz ? v : u, k = a < .5 ? 0 : 1, f = a < .5 ? a * 2 : a * 2 - 1, e = Math.min(Math.min(u, 1 - u, v, 1 - v) * B, Math.min(f, 1 - f) * B * .5);
+        const P = [[140, 94, 76], [130, 100, 80], [150, 114, 88], [118, 86, 72]], id = i * 7 + j * 13 + k; return fin(stone(P[Math.floor(h(id, 5, 23) * 4)], id, .16), jt(e, .03), .72); },
+      market(x, y) { const g = grid(x, y, .5, .5), big = grid(x, y, 2, 2); if (big[4] < .07 || big[5] < .07) return stone([160, 156, 146], big[0] * 5 + big[1] * 3, .1);   // a frame of pale stone every two paces
+        const P = [[148, 106, 86], [134, 100, 84], [154, 130, 100]], id = g[0] * 19 + g[1] * 7; return fin(stone(P[Math.floor(h(id, 1, 29) * 3)], id, .14), jt(Math.min(g[2], g[3]), .03), .76); },
+    };
+    const WHICH = { 'The Royal Avenue': 'avenue', 'The royal houses': 'royal', 'Cathedral Square': 'cathedral', 'The cross street': 'mixed', 'The guard ward': 'granite', 'The parade ground': 'parade',
+      'The river guard': 'slate', 'The north gate': 'cobble', 'The low quarter': 'cobbleD', 'The living streets': 'brick', 'The Market Circle': 'market', 'The sunken plaza': 'market', 'Ost’s forge': 'cobbleD' };
+    return function (fx, fy, ti, tj, kind) {
+      const D = cityMap(), nm = ti >= 0 && tj >= 0 && ti < D.W ? D.names[D.id[tj * D.W + ti]] : '', P0 = G.paveC;
+      // a street keeps one floor its whole length, whatever quarter it runs through; the rest of the ground is its quarter's
+      const w = kind === 1 ? (fy > 44 ? 'avenue' : 'mixed') : kind === 9 ? (nm === 'The Market Circle' ? 'market' : 'brick') : kind === 6 || kind === 7 ? 'market' : kind === 5 ? 'mixed' : WHICH[nm] || 'mixed';
+      let c = w === 'avenue' ? M.avenue(fx, fy, P0 && fy > 44 ? fx - P0.x : null) : w === 'cobble' ? M.cobble(fx, fy, false) : w === 'cobbleD' ? M.cobble(fx, fy, true) : M[w](fx, fy);
+      // broad wear, and the foot of a wall: darker, a little cooler and damper
+      c = mul(c, .9 + vn(fx * .19, fy * .19, 61) * .2);
+      const W = G.W, mp = G.map, u = fx - ti, v = fy - tj; let dw = 9;
+      if (mp[tj * W + ti - 1] > 0) dw = Math.min(dw, u); if (mp[tj * W + ti + 1] > 0) dw = Math.min(dw, 1 - u); if (mp[(tj - 1) * W + ti] > 0) dw = Math.min(dw, v); if (mp[(tj + 1) * W + ti] > 0) dw = Math.min(dw, 1 - v);
+      if (dw < .5) { const k = 1 - dw / .5, kk = k * k; c = [c[0] * (1 - .2 * kk), c[1] * (1 - .17 * kk), c[2] * (1 - .12 * kk)]; }
+      return c;
+    };
+  })();
+  function vhFl(fx, fy, ti, tj, kind) { VTX_FT = null; vtxF(VHF(fx, fy, ti, tj, kind)); CFLR = 1; }
   let TXNF = 0, TXNC = 0;   // (v740) the cell being lit has one of the new textures; the tone put() gives it
   function vtxW(c) { const L = c[0] * .3 + c[1] * .59 + c[2] * .11 || 1; tr = c[0] * 130 / L; tg = c[1] * 130 / L; tb = c[2] * 130 / L; TXNF = 1; return L / 338; }
-  function vtxF(c) { if (VTX_FT) { c = [c[0] * VTX_FT[0], c[1] * VTX_FT[1], c[2] * VTX_FT[2]]; VTX_FT = null; } const L = c[0] * .3 + c[1] * .59 + c[2] * .11 || 1; cpSet(L / 338, c[0] * 130 / L, c[1] * 130 / L, c[2] * 130 / L); TXNF = 1; }
+  function vtxF(c) { if (VTX_FT) { c = [c[0] * VTX_FT[0], c[1] * VTX_FT[1], c[2] * VTX_FT[2]]; VTX_FT = null; } const L = c[0] * .3 + c[1] * .59 + c[2] * .11 || 1; cpSet(L / 338, c[0] * 130 / L, c[1] * 130 / L, c[2] * 130 / L); TXNF = 1; if (G.cityK) CFLR = 1; }
 
   // two nearest points of a jittered grid (s cells per unit): CP_D1, CP_D2, CP_ID
   let CP_D1 = 0, CP_D2 = 0, CP_ID = 0;
@@ -38476,18 +38641,18 @@ o=]#########=>
   }
   function cityPave(fx, fy, ti, tj, z) { VTX_FT = G.cityK ? cityFloorTint(ti, tj) : null; const W = G.W, P0 = G.paveC, fine = h2(Math.floor(fx * 16), Math.floor(fy * 16));
     // the flags of the main streets: the cross street's own (big dressed flags in courses), the same stone, so the ways run on as one
-    const flag = () => vtxF(VTX.flags(fx, fy));   // (v740)
+    const flag = () => vhFl(fx, fy, ti, tj, z);   // (v740; v764: the district's own floor)
     if (z === 1) {
       const lx = fx - P0.x;
       if (fy > 44) {   // the Royal Avenue: a shallow gutter of long stones down each side
-        const ax = Math.abs(lx); if (ax > 4.72 && ax < 5.12) { const s = ((fy * 1.1) % 1 + 1) % 1; if (s < .05) return cpSet(.06, 64, 62, 60); return cpSet(.15 + sn2(fx * 3, fy * 2) * .05, 110, 108, 106); } }
+        const ax = Math.abs(lx); if (ax > 4.72 && ax < 5.12) { const e = Math.min(ax - 4.72, 5.12 - ax); return cpSet(.14 + Math.min(.05, e * .4) + sn2(fx * 1.3, fy * .7) * .04, 104, 104, 108); } }   // (v764) one long channel, no joints
       else if (fy > 4.5) {   // the high street: a gutter down the middle, an iron grate over the drain every six cells
-        if (Math.abs(lx) < .24) { const gy = ((fy % 6) + 6) % 6; if (Math.abs(gy - 3) < .32 && Math.abs(lx) < .2) { const bar = ((fy * 9) % 1 + 1) % 1 < .45; return bar ? cpSet(.2, 92, 90, 88) : cpSet(.03, 20, 20, 24); }
-          const s = ((fy * .9) % 1 + 1) % 1; if (s < .04 || Math.abs(lx) > .2) return cpSet(.07, 66, 64, 62); return cpSet(.15 + sn2(fx * 4, fy * 3) * .05, 112, 110, 106); } }
+        if (Math.abs(lx) < .3) { const gy = ((fy % 6) + 6) % 6; if (Math.abs(gy - 3) < .3 && Math.abs(lx) < .24) return cpSet(.09, 70, 70, 76);   // (v764) the grate: one dark iron square
+          return cpSet(.13 + Math.min(.05, (.3 - Math.abs(lx)) * .3) + sn2(fx * 1.5, fy * .8) * .04, 106, 106, 110); } }   // the gutter: one long channel
       return flag(); }
     if (z === 4) {   // the cathedral square: setts in arcs, and at its middle a compass star of pale stone in a ring of dark
       const dx = fx - P0.sq[0], dy = fy - P0.sq[1], rc = Math.hypot(dx, dy);
-      if (rc < 2.05) { if (rc > 1.74) { const s = ((Math.atan2(dy, dx) * 9.5) % 1 + 1) % 1; return s < .08 || rc < 1.78 || rc > 2.01 ? cpSet(.07, 66, 64, 62) : cpSet(.17 + fine * .04, 104, 102, 100); }   // the ring: dark granite
+      if (rc < 2.05) { if (rc > 1.74) return cpSet(.15 + Math.min(.04, Math.min(rc - 1.74, 2.05 - rc) * .3), 98, 96, 100);   // the ring: dark granite (v764: no joints to blink)
         const k = Math.atan2(dy, dx) / (Math.PI / 4), pi = Math.round(k), fr = k - pi, tip = (pi & 1) ? 1.08 : 1.6, w = Math.abs(fr) * 2, st = tip * (1 - w) + .42 * w;
         if (rc < st) return cpSet(fr < 0 ? .4 : .3, 196, 190, 176);   // the star: four long points and four short, each lit on one side
         return cpSet(.15 + fine * .04, 118, 116, 114); }
@@ -38497,26 +38662,26 @@ o=]#########=>
       if (z === 6) { if (r < 2.3) { const q = Math.abs(Math.sin(th * 6)) * (1 - r / 2.3); if (r > 2.05) return cpSet(.08, 70, 66, 62); return q > .35 ? cpSet(.38, 196, 188, 170) : cpSet(.2 + fine * .04, 128, 120, 110); } return flag(); }
       if (z === 7) {   // (v674) the ring of steps: pale stone treads, each nose worn bright with its shadow under it, joints along the tread;
         // past the steps the plaza's flags on one side and the ring street's setts on the other
-        if (r <= MK_R0) { if (r > MK_R0 - .14) return cpSet(.1, 84, 80, 74); return flag(); }   // a kerb of darker stone at the foot of the steps
+        if (r <= MK_R0) { if (r > MK_R0 - .2) return cpSet(.17, 96, 92, 86); return flag(); }   // a kerb of darker stone at the foot of the steps
         if (r < MK_R1) { const f = (r - MK_R0) / (MK_R1 - MK_R0) * MK_N, ti2 = Math.floor(f), q = f - ti2, al = th * r * 1.55 + ti2 * .5, ai = Math.floor(al);
-          if (q < .08) return cpSet(.36 + fine * .04, 214, 208, 194); if (q < .15) return cpSet(.1, 96, 90, 84);
-          if (al - ai < .035) return cpSet(.11, 110, 104, 96); const hv = h2(ai, ti2); return cpSet(.24 + hv * .05 + fine * .03 + q * .04, 186 + hv * 8, 178 + hv * 6, 162); }
+          if (q < .1) return cpSet(.34 + fine * .03, 214, 208, 194); if (q < .2) return cpSet(.18, 120, 112, 104);
+          if (al - ai < .05) return cpSet(.2, 140, 132, 122); const hv = h2(ai, ti2); return cpSet(.24 + hv * .05 + fine * .03 + q * .04, 186 + hv * 8, 178 + hv * 6, 162); }
         if (r < MK_R1 + .16) return cpSet(.3 + fine * .04, 200, 194, 180); }   // the top step's nose, then the setts
       return vtxF(VTX.ring(r, th, fx, fy)); }   // (v740)
     if (z === 5) {   // the stairways: (v675) the streets' own dressed stone; each tread's nose a little paler, a thin shadow under it
       const v = fy - tj, ax = G.hst ? G.hst[tj * W + ti] : 0;
       const axS = G.hst ? G.hst[tj * W + ti] : 0, lx = axS === 1 ? fy - tj : fx - ti, dW = axS === 1 ? W : 1, side = G.pave[tj * W + ti - dW] !== 5 ? lx : G.pave[tj * W + ti + dW] !== 5 ? 1 - lx : 9;
-      if (side < .1) { if (side < .02) return cpSet(.07, 70, 68, 66); return cpSet(.2 + fine * .03, 132, 126, 118); }   // a kerb of darker stone along the wall
+      if (side < .14) return cpSet(.19 + fine * .02, 124, 118, 112);   // a kerb of darker stone along the wall (v764: no black edge)
       if (ax) { const n = G.hsn[tj * W + ti] || 1, H4 = G.hz, k4 = (tj * W + ti) * 4, lo = ax === 1 ? (H4[k4] + H4[k4 + 2]) / 2 : (H4[k4] + H4[k4 + 1]) / 2, hi = ax === 1 ? (H4[k4 + 1] + H4[k4 + 3]) / 2 : (H4[k4 + 2] + H4[k4 + 3]) / 2;
         let a2 = ax === 1 ? fx - ti : v; if (hi < lo) a2 = 1 - a2; const q = a2 * n - Math.floor(a2 * n);
         if (q < .07) return cpSet(.31 + fine * .03, 166, 160, 148);   // the nose, worn a little paler
-        if (q < .11) return cpSet(.09, 80, 76, 72);   // its shadow
+        if (q < .14) return cpSet(.17, 104, 98, 92);   // its shadow (v764: softer)
         const al = (ax === 1 ? fy : fx) * .9 + Math.floor(a2 * n + (ax === 1 ? ti : tj)) * .37, ai = Math.floor(al), hv = h2(ai, (ax === 1 ? ti : tj) * 3 + 1);   // the tread: long flags, joints across it
-        if (al - ai < .04) return cpSet(.07, 70, 68, 66);
+        if (al - ai < .05) return cpSet(.2, 128, 122, 114);
         return cpSet(.26 + hv * .08 + fine * .02 + q * .02, 150 + hv * 12, 144 + hv * 8, 134); }
       return flag(); }   // a landing: the streets' flags
     if (z === 9) {   // (v671) small square setts in straight rows, warm grey
-      return vtxF(VTX.setts(fx, fy)); }   // (v740)
+      return vhFl(fx, fy, ti, tj, 9); }   // (v740; v764)
     return cpSet(.3, 128, 126, 122);
   }
   function townGnd(fx, fy, ti, tj, dd) { const W = G.W; let base = 0, r = 0, g = 0, b = 0;
@@ -38639,6 +38804,7 @@ o=]#########=>
   function shade(i, base, r, g, b, wx, wy, lv) {   // (v733) as in v700
     if (VEINK) { const d = wy - PRY(wx); if (d > -1 && d < 1) base *= 1 - VEINK * (1 - Math.abs(d)) * (.24 + .1 * Math.sin((wx - T * .6) * 2.1 + d * 3)); }
     const txn = TXNF; TXNF = 0;   // (v740) one of the new textures: none of the gentling below
+    const cfl = CFLR; CFLR = 0;   // (v764)
     if (SURF_BARE && !txn && (SHN === 2 || SHN === 3)) { const lc = r * .3 + g * .59 + b * .11; if (lc > 1) { const k = Math.sqrt(132 / lc); r *= k; g *= k; b *= k; } }   // (v738) a dark joint colour pulled halfway toward a stone's
     let cr = lv * LT0 + AMB[0], cg = lv * LT1 + AMB[1], cb = lv * LT2 + AMB[2];
     for (let q = 0; q < LCN; q++) {
@@ -38653,7 +38819,7 @@ o=]#########=>
       const k1 = b1 / bt, k2 = b2 / bt;
       SURF = SURF_BARE ? 1 : 0; put(i, b1 + b2, r * Math.min(1.25, .25 + cr) * k1 + FOGC[0] * k2, g * Math.min(1.25, .25 + cg) * k1 + FOGC[1] * k2, b * Math.min(1.25, .25 + cb) * k1 + FOGC[2] * k2); SURF = 0; return;
     }
-    SURF = SURF_BARE ? 1 : 0; if (SURF) base = SHN === 2 || SHN === 3 ? .5 + .5 * base : .3 + .7 * base; /* (v740) the new textures too: the same tone as every surface */   /* (v738) */ /* the ground calmer than walls */ put(i, base * lum, r * Math.min(1.25, .25 + cr), g * Math.min(1.25, .25 + cg), b * Math.min(1.25, .25 + cb)); SURF = 0;
+    SURF = SURF_BARE ? 1 : 0; if (SURF) base = (SHN === 2 || SHN === 3) && !cfl ? .5 + .5 * base : .3 + .7 * base; /* (v740) the new textures too: the same tone as every surface */   /* (v738) */ /* the ground calmer than walls */ put(i, base * lum, r * Math.min(1.25, .25 + cr), g * Math.min(1.25, .25 + cg), b * Math.min(1.25, .25 + cb)); SURF = 0;
   }
 
   function blit(def, left, top, wC, hR, lv, tint) {
@@ -40458,7 +40624,7 @@ o=]#########=>
   let RTON = false; const RTS = { setup: 0, march: 0, far: 0, pix: 0, cols: 0, boxes: 0, sprites: 0, post: 0, compose: 0, n: 0 }; let RTT = 0;
   let RTPX = false, RTPT = 0, PCAT = 6; const RTPC = new Float64Array(8), RTPN = new Float64Array(8);   // (per-pixel time by what the pixel turned out to be: trees, wall, sky, near ground, far land, riser, other)
   const rtm = k => { if (!RTON) return; const n = performance.now(); RTS[k] += n - RTT; RTT = n; };
-  function render(t) { if (INV3 && state === 'player' && !INV3.inR) return inv3Render(t); return render0(t); }   // (v724)
+  function render(t) { if (INV5 && state === 'player' && !INV5.inR) return inv5Render(t); if (INV3 && state === 'player' && !INV3.inR) return inv3Render(t); return render0(t); }   // (v724; v764)
   function render0(t) { PXD = -1;   // (v719)
     DEFER = false;   // (v703)
     FOE_RACE_N = 3;   // v521: a few foes' race sprites made a frame at most
@@ -40532,6 +40698,7 @@ o=]#########=>
     EYE_H = CINE || CUT || G.cineK || G.menuScene || state === 'menu' || state === 'create' || state === 'cut' ? EYE_FILM : EYE_PLAY;   // (v606)
     if (state === 'dead' && GORE.dT != null) EYE_H *= 1 - .74 * fpOut(GORE.dT / .6);   // (v721) the view drops to the floor
     if (INV3 && INV3.inR) EYE_H = INV3.eye;   // (v724) over your shoulder
+    if (INV5 && INV5.inR) EYE_H = INV5.eye;   // (v764) the camera swinging round to you
     HG = !!G.hz;
     if (HG && !CINE && !PORT_IN) heightGuard();
     if (HG && (PORT_Z != null || (CINE && CINE.camZ != null) || (CAMP && state === 'create' && CAMP.camZ != null))) { const cz0 = PORT_Z ?? (CINE && CINE.camZ != null ? CINE.camZ : CAMP.camZ); P.gz = cz0 - EYE_H; P.vz = 0; PGZ_G = G; if (HK.length < rows + 4) { HK = new Int8Array(rows + 4); HD = new Float32Array(rows + 4); } HZMAX = Math.max(G.hzMax || 0, cz0); }
@@ -41179,7 +41346,7 @@ o=]#########=>
             } else if (G.cityK && (f === 21 || f === 22)) { hwFloor(fx, fy, f); base = HWB; r = HWR; g = HWG; b = HWBL;   // (v606) the herb-wife's beds and gravel walk, out in the city
             } else if (G.cityK && (f === 9 || f === 10 || f === 11)) {
               if (f === 9) {   // big dressed flagstones, laid in courses, a lighter kerb every few
-                vtxF(VTX.flags(fx, fy)); base = CPB; r = CPC[0]; g = CPC[1]; b = CPC[2];   // (v740)
+                vhFl(fx, fy, ti, tj); base = CPB; r = CPC[0]; g = CPC[1]; b = CPC[2];   // (v740; v764: the district's own floor)
               } else if (f === 10 && G.mkt && lqGround(fx, fy, ti, tj)) { base = LQB; r = LQC[0]; g = LQC[1]; b = LQC[2];   // (v672) the low quarter's ground
               } else if (f === 10) {   // the Shambles' mud (v740)
                 vtxF(VTX.mud(fx, fy)); base = CPB; r = CPC[0]; g = CPC[1]; b = CPC[2];
@@ -42033,7 +42200,7 @@ o=]#########=>
       pitchView += (pitch - pitchView) * Math.min(1, dt * 20);
       // behind a game window the world is nearly covered: draw it rarely (never behind the character menu) so the window stays smooth
       if (INV4 && state !== 'player') { INV4.fin = null; inv4Done(); }   // (v741) left some other way
-      const covered = state === 'player' ? (INV3 ? (INV3.anim || INV3.acting ? 1 : 4) : 0) : state === 'company' || state === 'loot' || state === 'ench' || state === 'paused' || state === 'dead' ? 6 : 1;
+      const covered = state === 'player' ? (INV5 ? (INV5.anim ? 1 : 0) : INV3 ? (INV3.anim || INV3.acting ? 1 : 4) : 0) : state === 'company' || state === 'loot' || state === 'ench' || state === 'paused' || state === 'dead' ? 6 : 1;
       { const g = wantGrid(); if (g.rows !== rows || (g[aspect] || g['16:9']) !== cols) resize(); }   // (v727)
       if (covered === 1 || (covered && frameNo % covered === 0) || !render.once || render.lastState !== state) { render(now / 1000); render.once = true; render.lastState = state; }
     } catch (err) { console.error(err); noteErr(err, 'frame ' + state); }
