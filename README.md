@@ -1,5 +1,5 @@
-# Glyphcrawl (playable build)
+# MORTOLL (playable build)
 
 Open the game: https://kiriiazov.github.io/Glyphcrawl-Play/
 
-This repo holds only the latest published build (`index.html`, with `gear842.js` for the painted gear icons). Source and build chain live in a private repo.
+A dark fantasy dungeon crawler that runs in the browser. This repo holds only the latest published build (v872): `index.html`, with `gear842.js` and `gear850.js` beside it, which the game loads at run time. The licences of the fonts used are in `fonts-ofl.txt`. The source lives in a private repo.
