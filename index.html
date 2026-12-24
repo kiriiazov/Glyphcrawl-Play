@@ -10376,9 +10376,185 @@ o=]#########=>
     for (const m of G.ents) if (m.kind === 'mon' && Math.hypot(m.x - s0.x, m.y - s0.y) < 10) { if (hasDeed('bellRung')) { m.awake = true; m.face = Math.atan2(s0.y - m.y, s0.x - m.x); } else { m.awake = false; m.face = Math.atan2(m.y - s0.y, m.x - s0.x); } }
   }
   function gen0(depth) { return themeFor(depth).key === 'swamp' || GEN_SUB || LAYERED ? gen1(depth) : genLayered(depth); }
+  // ================= (v887) floors grown from one great place (Section I, floors 1 to 4) =================
+  // One great place is laid first: a stair shaft, a cleft, a flooded cistern, a quarry or a buried church. Its own path is broken,
+  // so the way weaves out through the rock, by the rooms the floor always had, and comes back in lower down. A quiet crawl
+  // passes a break behind the walls, a shut gate leads back, and rooms that lie beside the drop are opened onto it with a rail.
+  // Heights in the plan are in its own measure; S887 brings them to the game's.
+  const PL887 = { on: true, last: null, fails: {} }, S887 = .52, KINDS887 = ['church', 'shaft', 'canyon', 'cistern', 'quarry'];
+  const NAME887 = {
+    church: ['The Sunken Church', 'hall', 'A whole church lies down here with the roof still on it. You have come in by the galleries.'],
+    shaft: ['The Burial Stair', 'bone', 'The dead were carried down this stair, round and round. It has fallen away in places.'],
+    canyon: ['The Ossuary Cleft', 'ruin', 'The rock has split from end to end. Somebody has worked along both sides of it, and thrown bones in the middle.'],
+    cistern: ['The Drowned Barracks', 'cellar', 'Water, a great deal of it, and very still. The Watch kept walkways round it.'],
+    quarry: ['The Quarry of Saints', 'mason', 'They cut their saints out of this pit. Each step of it looks down on the next.'] };
+  const want887 = depth => PL887.on && J865.on && LAYERED && !GEN_SUB && depth >= 1 && depth <= 4;
+  const kind887 = depth => { if (window.__place887) return window.__place887; const S = P.pl887 && P.pl887.length === 5 ? P.pl887 : (P.pl887 = KINDS887.slice().sort(() => Math.random() - .5)); return S[(localDepth(depth) - 1) % 5]; };
+  function world887(N) {
+    const w = { N, cell: new Array(N * N).fill(null), regs: [], treads: [], props: [], water: [], res: new Uint8Array(N * N), rooms: [], rail: new Set() }, K = (x, y) => y * N + x; w.K = K;
+    w.in = (x, y, m = 3) => x >= m && y >= m && x < N - m && y < N - m; w.at = (x, y) => x < 0 || y < 0 || x >= N || y >= N ? null : w.cell[K(x, y)]; w.no = (x, y) => !w.in(x, y) || w.cell[K(x, y)] || w.res[K(x, y)];
+    w.reg = o => { o.id = w.regs.length; w.regs.push(o); return o; };
+    w.put = (x, y, z, reg, o) => { let c = w.cell[K(x, y)]; if (!c) c = w.cell[K(x, y)] = { s: [], r: reg.id }; c.s.push(Object.assign({ z, r: reg.id }, o)); c.s.sort((a, b) => a.z - b.z); return c; };
+    return w; }
+  const D887 = [[1, 0], [0, 1], [-1, 0], [0, -1]], cl887 = (v, a, b) => v < a ? a : v > b ? b : v, lp887 = (a, b, t) => a + (b - a) * t, shuf887 = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }, pk887 = a => a[Math.floor(Math.random() * a.length)];
+  // a room off a port (a floor cell on an edge, and the way out of it): its size is its type's own; rock all round it but for its neck
+  function dig887(w, port, type, o = {}) {
+    const T = ROOMS[type], cap = o.cap || 99, r0 = q => Math.min(cap, R(q[0], q[1])); let W = r0(T.w), D = r0(T.h); if (T.long) { D = R(T.long[0], T.long[1]); W = R(T.short[0], T.short[1]); } else if (Math.random() < .5) [W, D] = [D, W];
+    const [dx, dy] = port.d, sx = -dy, sy = dx, neck = o.neck || R(1, 2);
+    for (const u0 of shuf887(Array.from({ length: W - 2 }, (_, q) => q + 1))) { const P0 = (u, v) => [port.x + dx * (neck + 1 + v) + sx * (u - u0), port.y + dy * (neck + 1 + v) + sy * (u - u0)]; let ok = true;
+      for (let v = -1; v <= D && ok; v++) for (let u = -1; u <= W; u++) { const [x, y] = P0(u, v); if (v === -1 && neck === 1 && w.at(x, y) == null && !w.res[w.K(x, y)] && w.in(x, y)) continue; if (w.no(x, y)) { ok = false; break; } } if (!ok) continue;
+      const nk = []; for (let n = 1; n <= neck; n++) { const x = port.x + dx * n, y = port.y + dy * n; if (w.no(x, y) || (n < neck || neck === 1 ? 0 : 0)) ok = false; for (const s of [-1, 1]) if (w.at(x + sx * s, y + sy * s) && n > 1) ok = false; nk.push([x, y]); } if (!ok) continue;
+      // a great door of this room's own: a side with deep rock behind all of it, kept for good
+      let keep = null; if (o.door) { for (const sd of shuf887([0, 1, 2])) { const c = []; let good = true; const n = sd ? D : W, m = Math.floor(n / 2); for (let q = 1; q <= o.door && good; q++) for (let s = -4; s <= 4; s++) { const a = m + s, [x, y] = sd === 0 ? P0(a, D - 1 + q) : sd === 1 ? P0(-q, a) : P0(W - 1 + q, a); if (x < 1 || y < 1 || x >= w.N - 1 || y >= w.N - 1) { good = q > 5; continue; } if (w.at(x, y) || w.res[w.K(x, y)]) { good = false; break; } c.push(w.K(x, y)); } if (good) { keep = c; break; } } if (!keep) continue; }
+      const nr = w.reg({ kind: 'neck', cells: [] }), rg = w.reg({ kind: 'room', type, z: port.z, cells: [], d: port.d, role: o.role, from: port.r, hard: true }); for (const [x, y] of nk) { w.put(x, y, port.z, nr); nr.cells.push([x, y, port.z]); }
+      let a = 1e9, b = 1e9, c = -1, d = -1; for (let v = 0; v < D; v++) for (let u = 0; u < W; u++) { const [x, y] = P0(u, v); w.put(x, y, port.z, rg); rg.cells.push([x, y, port.z]); a = Math.min(a, x); b = Math.min(b, y); c = Math.max(c, x); d = Math.max(d, y); }
+      if (keep) for (const k of keep) w.res[k] = 1; Object.assign(rg, { x: a, y: b, w: c - a + 1, h: d - b + 1, cx: (a + c + 1) / 2, cy: (b + d + 1) / 2, door: nk[nk.length - 1], door2: nk[nk.length - 1], port }); w.rooms.push(rg); return rg; }
+    return null; }
+  const edges887 = (w, rg) => { const out = []; for (const [x, y, z] of rg.cells) { if (rg.kind === 'room' && ((x < rg.x + 1 || x > rg.x + rg.w - 2) && (y < rg.y + 1 || y > rg.y + rg.h - 2))) continue; for (const d of D887) if (!w.no(x + d[0], y + d[1]) && !w.no(x + d[0] * 2, y + d[1] * 2)) out.push({ x, y, z, d, r: rg.id }); } return out; };
+  const ports887 = (w, segs) => { const Q = segs.map(() => []); w.cell.forEach((c, k) => { if (!c) return; const x = k % w.N, y = k / w.N | 0; for (const s of c.s) { const i = segs.findIndex(r => r.id === s.r); if (i < 0) continue; for (const d of D887) if (!w.no(x + d[0], y + d[1]) && !w.no(x + 2 * d[0], y + 2 * d[1])) Q[i].push({ x, y, z: s.z, d, r: s.r }); } }); return Q; };
+  // a way through the rock from one of these ports to one of those; the fall is taken in flights with a landing between
+  function link887(w, from, to, o = {}) {
+    const N = w.N, K = w.K, wide = o.wide || 1, noise = {}, nz = (x, y) => noise[(x >> 2) + ',' + (y >> 2)] ??= Math.random() * (o.wander ?? 2), goals = new Map(); for (const p of to) { const x = p.x + p.d[0], y = p.y + p.d[1]; if (!w.no(x, y)) goals.set(K(x, y), p); } if (!goals.size) return null;
+    const ok = (x, y) => { if (w.no(x, y) || !w.in(x, y, 4)) return false; if (goals.has(K(x, y))) return true; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) if (w.at(x + a, y + b)) return false; return true; };   // (rock on every side but at its two mouths)
+    const best = new Map(), Q = [], push = n => { let i = Q.length; Q.push(n); while (i > 0) { const p = i - 1 >> 1; if (Q[p].f <= Q[i].f) break; [Q[p], Q[i]] = [Q[i], Q[p]]; i = p; } }, pop = () => { const t = Q[0], l = Q.pop(); if (Q.length) { Q[0] = l; let i = 0; for (;;) { let c = 2 * i + 1; if (c >= Q.length) break; if (c + 1 < Q.length && Q[c + 1].f < Q[c].f) c++; if (Q[i].f <= Q[c].f) break; [Q[c], Q[i]] = [Q[i], Q[c]]; i = c; } } return t; }, tg = to[0];
+    for (const p of from) { const x = p.x + p.d[0], y = p.y + p.d[1]; if (!w.no(x, y) && w.in(x, y, 4)) push({ x, y, g: Math.random() * 3, f: 0, src: p, di: D887.findIndex(d => d[0] === p.d[0] && d[1] === p.d[1]), n: 1, par: null }); }
+    let guard = 0; while (Q.length && guard++ < (o.far || 1500)) { const c = pop(), k = K(c.x, c.y); if (best.has(k)) continue; best.set(k, c); const end = goals.get(k);
+      if (end) { const need = Math.abs(end.z - c.src.z) / (o.steep || .62); if (c.n >= need + 2 && c.n >= (o.min || 2) && c.n <= need + (o.slack || 12)) { const g = carve887(w, c, end, o); if (g) return g; } best.delete(k); goals.delete(k); if (!goals.size) return null; continue; }
+      for (let i = 0; i < 4; i++) { const x = c.x + D887[i][0], y = c.y + D887[i][1]; if (best.has(K(x, y)) || !ok(x, y)) continue; const g = c.g + 1 + nz(x, y) + (i !== c.di ? o.turn || 1.4 : 0); push({ x, y, g, f: g + (Math.abs(tg.x - x) + Math.abs(tg.y - y)) * .8, src: c.src, di: i, n: c.n + 1, par: c }); } }
+    return null; }
+  function carve887(w, c, end, o) { const path = []; for (let q = c; q; q = q.par) path.unshift([q.x, q.y]); const src = c.src, L = path.length, dz = end.z - src.z, dir = (i, j) => [path[j][0] - path[i][0], path[j][1] - path[i][1]];
+    // a flight never turns: every bend is a landing, and so are both ends. The fall is taken by as many straight cells as it needs, together
+    const D = path.map((_, i) => { const a = i ? dir(i - 1, i) : src.d, b = i < L - 1 ? dir(i, i + 1) : [-end.d[0], -end.d[1]]; return a[0] === b[0] && a[1] === b[1] ? a : null; }), str = []; for (let i = 1; i < L - 1; i++) if (D[i]) str.push(i); const need = Math.ceil(Math.abs(dz) / (o.steep || .66)); if (Math.abs(dz) > .02 && str.length < need) return null; const o0 = Math.floor((str.length - need) * (.2 + Math.random() * .6)), use = new Set(Math.abs(dz) > .02 ? str.slice(o0, o0 + need) : []), E = [src.z]; for (let i = 0; i < L; i++) E.push(E[i] + (use.has(i) ? dz / need : 0));
+    const rg = w.reg({ kind: 'way', role: o.role, cells: [], path: [], from: src, to: end }), lay = (x, y, i) => { const z = (E[i] + E[i + 1]) / 2; w.put(x, y, z, rg, use.has(i) ? { way: 1, e0: E[i], e1: E[i + 1], d: D[i] } : { way: 1 }); rg.cells.push([x, y, z]); return z; };
+    path.forEach(([x, y], i) => rg.path.push([x, y, lay(x, y, i)]));
+    if (o.wide > 1) path.forEach(([x, y], i) => { if (i < 1 || i > L - 2 || !D[i]) return; const d = D[i]; for (const q of [1, -1]) { if (o.wide === 2 && q < 0) continue; const X = x + (d[1] ? q : 0), Y = y + (d[0] ? q : 0); if (w.no(X, Y) || !D887.every(e => { const t = w.at(X + e[0], Y + e[1]); return !t || t.r === rg.id; })) continue; lay(X, Y, i); } }); return rg; }
+  function bridge887(w, x1, y1, z1, x2, y2, z2, seg, broken) { const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, b = w.reg({ kind: 'land', bridge: 1, seg, cells: [], T: Math.abs(ux) > .998 || Math.abs(uy) > .998 ? pk887([0, 5, 0]) : 3 });
+    for (let y = Math.min(y1, y2) - 2 | 0; y <= Math.max(y1, y2) + 2; y++) for (let x = Math.min(x1, x2) - 2 | 0; x <= Math.max(x1, x2) + 2; x++) { const rx = x + .5 - x1, ry = y + .5 - y1, t = rx * ux + ry * uy, s = Math.abs(rx * -uy + ry * ux); if (t < -.6 || t > L + .6 || s > 1.05 || (broken && t > L * .38 && t < L * .62)) continue; const c = w.at(x, y); if (!c || c.s.length > 1) continue; const z = lp887(z1, z2, cl887(t / L, 0, 1)); if (z - c.s[0].z < 2.6) continue; w.put(x, y, z, b, { deck: 1 }); b.cells.push([x, y, z]); } return b; }
+  // ---- the five places. Each hands back its stretches (0, 1, 2, and the floor 3), where you come in, and where the way out should stand
+  const ss887 = t => t * t * (3 - 2 * t), LAND887 = {
+    shaft(w) { const N = w.N, cx = N / 2 + R(-3, 3), cy = N / 2 + R(-3, 3), Ro = 11.4, Ri = 7.1, turn = .985, fall = 7.6, a0 = Math.random() * TAU, sg = Math.random() < .5 ? 1 : -1, S = [0, 1, 2].map(i => w.reg({ kind: 'land', seg: i, cells: [] })), F = w.reg({ kind: 'land', seg: 3, cells: [] }), zb = -fall, cut = [[.30, .36], [.62, .68]];
+      const zz = t => { const f = 6 * t / turn, i = Math.min(5, Math.floor(f)); return -(i + ss887(cl887((f - i) * 1.4 - .2, 0, 1))) / 6 * fall; }, pt = (t, r) => { const A = (t * TAU + a0) * sg; return [cx + Math.cos(A) * r, cy + Math.sin(A) * r, A]; };
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const dx = x + .5 - cx, dy = y + .5 - cy, r = Math.hypot(dx, dy); if (r > Ro) continue; const t = ((Math.atan2(dy, dx) * sg - a0) / TAU % 1 + 1) % 1; let sgm = -1; if (r >= Ri && t < turn) sgm = t < cut[0][0] ? 0 : t < cut[0][1] ? -1 : t < cut[1][0] ? 1 : t < cut[1][1] ? -1 : 2; const z = sgm < 0 ? 0 : zz(t);
+        if (sgm >= 0 && z > zb + .1) { if (z > zb + 4.1) { w.put(x, y, zb, F); F.cells.push([x, y, zb]); w.put(x, y, z, S[sgm], { deck: 1 }); } else w.put(x, y, z, S[sgm], { sm: 1 }); S[sgm].cells.push([x, y, z]); } else { w.put(x, y, zb, F); F.cells.push([x, y, zb]); } }
+      let last = 9; for (let t = 0; t < turn; t += .0008) { if (cut.some(c => t > c[0] && t < c[1])) { last = 9; continue; } const z = zz(t); if (last - z > .22) { const [x, y, A] = pt(t, (Ro + Ri) / 2); w.treads.push({ x, y, z, a: A + sg * Math.PI / 2, w: Ro - Ri - .3, dp: .5 }); last = z; } }
+      const b = .40, [x1, y1] = pt(b, Ri + .7), [x2, y2] = pt(b - .5 + .06, Ri + .7); w.water.push({ x: cx, y: cy, rx: 3.4, ry: 3.4, z: zb + .1 }); for (let i = 0; i < 8; i++) { const A = i / 8 * TAU; w.props.push({ t: 'tomb', x: cx + Math.cos(A) * 5.2, y: cy + Math.sin(A) * 5.2, r: .5 }); }
+      return { segs: [...S, F], start: pt(.03, Ro), goal: pt(.12, Ro), up: 5.5, same: [2, 3], mid: [cx, cy] }; },
+    canyon(w) { const N = w.N, v = Math.random() < .5, A = [], amp = R(5, 9), ph = Math.random() * TAU; for (let i = 0; i <= 60; i++) { const t = i / 60, s = 17 + t * (N - 34), c = N / 2 + Math.sin(t * 4.6 + ph) * amp; A.push(v ? [s, c] : [c, s]); }
+      const S = [0, 1, 2].map(i => w.reg({ kind: 'land', seg: i, cells: [] })), F = w.reg({ kind: 'land', seg: 3, cells: [] }), zf = -7.2, tb = .56 + Math.random() * .08, br = .34, wd = t => 6.6 + 1.9 * Math.sin(t * 9 + ph * 2) + (t < .12 ? 1 : 0), z1 = t => t < br ? -t * 3 : -1.6 - (t - br) * 1.2, z2 = t => t > .75 ? -2 : -2 - (.75 - t) * 1.2, down = t => cl887((tb - .02 - t) / (tb - .24), 0, 1);
+      for (let y = 4; y < N - 4; y++) for (let x = 4; x < N - 4; x++) { let b = 1e9, q = 0; A.forEach(([a, c], i) => { const d = Math.hypot(a - x - .5, c - y - .5); if (d < b) { b = d; q = i; } }); const t = q / 60, p = A[Math.max(0, q - 1)], n = A[Math.min(60, q + 1)], sd = Math.sign((n[0] - p[0]) * (y + .5 - p[1]) - (n[1] - p[1]) * (x + .5 - p[0])) || 1, W = wd(t); if (b > W || ((q === 0 || q === 60) && b > 4.5)) continue; const fz = zf + .3 * Math.sin(x * .5) * Math.sin(y * .43); let z = fz, g = F;
+        if (b > W - 3.1) { if (sd > 0 && (t < br - .045 || t > br + .045)) { z = z1(t); g = t < br ? S[0] : S[1]; } else if (sd < 0 && t > .2) { z = Math.max(fz, lp887(z2(t), zf - .4, down(t))); g = z > fz + .15 ? S[2] : F; } } w.put(x, y, z, g, { sm: 1 }); g.cells.push([x, y, z]); }
+      const at = (t, side, inn = 2) => { const i = Math.round(t * 60), p = A[Math.max(0, i - 1)], n = A[Math.min(60, i + 1)], l = Math.hypot(n[0] - p[0], n[1] - p[1]), W = wd(t) - inn; return [A[i][0] - (n[1] - p[1]) / l * W * side, A[i][1] + (n[0] - p[0]) / l * W * side]; };
+      for (const t of [tb + .06, .88]) { const a = at(t, 1), b = at(t, -1); bridge887(w, a[0], a[1], z1(t), b[0], b[1], z2(t), 1); }
+      let last = 99; for (let t = tb - .02; t > .24; t -= .002) { const z = lp887(z2(t), zf - .4, down(t)); if (last - z < .24) continue; last = z; const j = Math.floor(t * 60), f = t * 60 - j, a = A[j], b = A[j + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), W = wd(t) - 1.6; w.treads.push({ x: lp887(a[0], b[0], f) + (b[1] - a[1]) / l * W, y: lp887(a[1], b[1], f) - (b[0] - a[0]) / l * W, z, a: Math.atan2(b[1] - a[1], b[0] - a[0]), w: 2.5, dp: .55 }); }
+      for (let i = 0; i < 26; i++) { const t = .1 + Math.random() * .8, p = A[Math.round(t * 60)]; w.props.push({ t: pk887(['bones', 'skulls', 'bones', 'rubble', 'skull']), deco: 1, x: p[0] + (Math.random() - .5) * 7, y: p[1] + (Math.random() - .5) * 7 }); }
+      return { segs: [...S, F], start: at(.03, 1), goal: A[0], up: 4.3, same: [2, 3], join: [1, 2], mid: A[30] }; },
+    cistern(w) { const N = w.N, W = R(23, 26), H = R(18, 20), x0 = N / 2 - W / 2 | 0, y0 = N / 2 - H / 2 | 0, zw = -5.2, S = [0, 1, 2].map(i => w.reg({ kind: 'land', seg: i, cells: [] })), F = w.reg({ kind: 'land', seg: 3, cells: [] }), per = 2 * (W + H), rim = 3, cA = W * .5 / per, cB = (W + H * .55) / per, dn = [(W + H + W * .25) / per, (W + H + W) / per], end = (2 * W + H + H * .3) / per; w.hard = 1;
+      for (let y = y0; y < y0 + H; y++) for (let x = x0; x < x0 + W; x++) { const dl = x - x0, dr = x0 + W - 1 - x, dt = y - y0, db = y0 + H - 1 - y, m = Math.min(dl, dr, dt, db), t = (m === dt ? dl : m === dr ? W + dt : m === db ? W + H + dr : 2 * W + H + db) / per; const si = m >= rim ? -1 : t < cA ? 0 : t < cA + .035 ? -1 : t < cB ? 1 : t < cB + .035 ? -1 : t < end ? 2 : -1, z = si === 0 ? 0 : si === 1 ? -1.2 : t < dn[0] ? -2.4 : lp887(-2.4, zw, cl887((t - dn[0]) / (dn[1] - dn[0]), 0, 1));
+        if (si < 0 || z < zw + .15) { w.put(x, y, zw, F); F.cells.push([x, y, zw]); } else { w.put(x, y, z, S[si], si === 2 && t > dn[0] && t < dn[1] ? { st: 1, sm: 1 } : {}); S[si].cells.push([x, y, z]); } }
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) w.props.push({ k: 'pier', x: x0 + 5.5 + i * (W - 11) / 3, y: y0 + 6 + j * (H - 12), r: .5 }); w.water.push({ x: x0 + W / 2, y: y0 + H / 2, w: W, h: H, z: zw + .5 }); return { segs: [...S, F], start: [x0 + 1, y0 + 2], goal: [x0, y0 + H * .45], up: 4.2, same: [2, 3], mid: [x0 + W / 2, y0 + H / 2] }; },
+    quarry(w) { const N = w.N, cx = N / 2, cy = N / 2, q = Math.random() * TAU, S = [0, 1, 2, 3].map(i => w.reg({ kind: 'land', seg: i, cells: [] })), lx = cx + Math.cos(q) * 11, ly = cy + Math.sin(q) * 11, Z = [0, -2.4, -4.8, -7.2];
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = x + .5, Y = y + .5, a = Math.atan2(Y - cy, X - cx); if (Math.hypot(X - cx, Y - cy) > 15 + 2.4 * Math.sin(a * 2 + q) + 1.6 * Math.sin(a * 3 - q * 2)) continue; const f = Math.hypot(X - lx, Y - ly) / 25 + .07 * Math.sin(a * 5 + q) + .04 * Math.sin(X * .7) * Math.sin(Y * .6), i = f > .8 ? 0 : f > .57 ? 1 : f > .35 ? 2 : 3; w.put(x, y, Z[i], S[i], { sm: 1 }); S[i].cells.push([x, y, Z[i]]); }
+      let join = null; for (const u of [2, Math.random() < .35 ? 0 : 1]) for (let k = 0, done = 0; k < 40 && !done; k++) { const A = q + 2.2 + k * .16 + (u < 2 ? 1.4 : 0); let r0 = 0; for (let r = 1; r < 27; r += .25) { const c = w.at(lx + Math.cos(A) * r | 0, ly + Math.sin(A) * r | 0); if (!c) break; if (c.s[0].r === S[u].id) { r0 = r; break; } if (c.s[0].r < S[u].id) break; } if (r0 < 3) continue; const ux = Math.cos(A), uy = Math.sin(A), tx = -uy, ty = ux, cs = new Map(); let ok = true;
+        for (let s = 0; s < 7 && ok; s += .4) for (let o = 0; o < 2.6; o += .4) { const x = lx + ux * (r0 - .6 - o) + tx * s | 0, y = ly + uy * (r0 - .6 - o) + ty * s | 0, c = w.at(x, y); if (!c || c.s[0].r !== S[u + 1].id) { ok = false; break; } if (!cs.has(w.K(x, y))) cs.set(w.K(x, y), cl887(((x + .5 - lx - ux * r0) * tx + (y + .5 - ly - uy * r0) * ty) / 6.6, 0, 1)); } if (!ok) continue; done = 1; if (u < 2) join = [u, u + 1];
+        for (const [k2, s] of cs) w.cell[k2].s[0].z = lp887(Z[u], Z[u + 1], s); for (let s = 0; s < 9; s++) w.treads.push({ x: lx + ux * (r0 - 1.9) + tx * (s + .5) * .73, y: ly + uy * (r0 - 1.9) + ty * (s + .5) * .73, z: lp887(Z[u], Z[u + 1], (s + .5) / 9), a: Math.atan2(ty, tx), w: 2.4, dp: .55 }); }
+      for (let i = 0; i < 18; i++) { const c = pk887(pk887(S).cells); w.props.push({ t: pk887(['rubble', 'rubble', 'bones', 'skull']), deco: 1, x: c[0] + .5, y: c[1] + .5 }); } w.props.push({ k: 'statue', x: lx, y: ly, a: q + Math.PI, h: 3.6, r: .75 }); return { segs: S, start: [cx - Math.cos(q) * 14, cy - Math.sin(q) * 14], far: 1, join, up: 4.6, mid: [lx, ly] }; },
+    church(w) { const N = w.N, nl = 37, cx = N / 2 | 0, y0 = (N - nl - 6) / 2 | 0, G3 = [0, 1, 2].map(i => w.reg({ kind: 'land', seg: i, cells: [] })), F = w.reg({ kind: 'land', seg: 3, cells: [] }), zf = -5.6, hw = 6, th = 13; w.hard = 1;
+      for (let y = y0; y < y0 + nl + 7; y++) for (let x = cx - th; x <= cx + th; x++) { const u = x - cx, v = y - y0, nave = Math.abs(u) <= hw && v < nl, tr = Math.abs(v - 27) <= 4, ap = v >= nl && Math.hypot(u, v - nl + .5) <= hw + .5; if (!nave && !tr && !ap) continue; const z = zf + cl887(v - 34, 0, 3) * .4 * (Math.abs(u) <= hw ? 1 : 0); w.put(x, y, z, F); F.cells.push([x, y, z]);
+        const west = v < 4, side = nave && Math.abs(u) >= hw - 2 && v < 14, si = west && nave ? 0 : side ? (u > 0 ? 0 : 1) : -1; if (si >= 0) { w.put(x, y, 0, G3[si], { deck: 1 }); G3[si].cells.push([x, y, 0]); } if (tr && u < -hw - 2) { w.put(x, y, -1.2, G3[2], { deck: 1 }); G3[2].cells.push([x, y, -1.2]); } }
+      for (let x = cx - hw + 3; x <= cx + 1; x++) for (const y of [y0 + 11, y0 + 12]) { const c = w.at(x, y); if (c && c.s.length < 2) { w.put(x, y, 0, G3[1], { deck: 1 }); G3[1].cells.push([x, y, 0]); } }
+      const n = 8, sx = cx - hw - 2; for (let i = 0; i < n; i++) for (let o = 0; o < 2; o++) { const x = sx + i, y = y0 + 24 + o, c = w.at(x, y); if (!c) continue; const z = lp887(-1.2, zf, (i + .5) / n); c.s = [{ z, r: G3[2].id, sm: 1, st: 1 }]; G3[2].cells.push([x, y, z]); }
+      for (let v = 5; v < 14; v += 4) for (const s of [-1, 1]) w.props.push({ k: 'pier', x: cx + .5 + s * (hw - 2.5), y: y0 + v + .5, r: .3 }); for (const s of [-1, 1]) for (const v of [22.8, 31.7]) w.props.push({ k: 'pier', x: cx + .5 + s * (hw + .1), y: y0 + v, r: .42 }); for (let v = 25; v < 33; v += 2) for (const s of [-1, 1]) if (Math.random() < .7) w.props.push({ t: 'tomb', x: cx + .5 + s * 3, y: y0 + v, r: .5 }); w.props.push({ k: 'statue', x: cx + .5, y: y0 + nl + 4.2, a: -Math.PI / 2, h: 3.4, r: .7 });
+      return { segs: [...G3, F], start: [cx + hw, y0 + 3], goal: [cx + hw, y0 + nl - 2], up: 3.5, same: [2, 3], mid: [cx + .5, y0 + 14], join: [0, 1], q: 1, late: 1 }; } };
+  // ---- walking the plan
+  const UP887 = .8; function nb887(w, x, y, i, f) { const s = w.at(x, y).s[i]; for (const [a, b] of D887) { const n = w.at(x + a, y + b); if (!n) continue; n.s.forEach((t, j) => { if (Math.abs(t.z - s.z) <= UP887) f(x + a, y + b, j); }); } }
+  function flood887(w, st, shut) { const N = w.N, key = (x, y, i) => (y * N + x) * 4 + i, D = new Map([[key(...st), 0]]), from = new Map(), Q = [st]; for (let q = 0; q < Q.length; q++) { const c = Q[q], d = D.get(key(...c)); nb887(w, ...c, (x, y, j) => { const k = key(x, y, j); if (D.has(k) || (shut && shut.has(y * N + x))) return; D.set(k, d + 1); from.set(k, c); Q.push([x, y, j]); }); } return { D, from, key }; }
+  function sees887(w, a, b) { const L = Math.hypot(a[0] - b[0], a[1] - b[1]), n = Math.ceil(L * 3); for (let i = 1; i < n; i++) { const t = i / n, c = w.at(lp887(a[0], b[0], t) | 0, lp887(a[1], b[1], t) | 0), z = lp887(a[2], b[2], t); if (!c || z < c.s[0].z || (c.s[1] && z < c.s[1].z && z > c.s[1].z - .7)) return false; } return true; }
+  function try887(kind, N, need) { const w = world887(N), M = LAND887[kind](w); w.kind = kind; w.M = M; const no = why => { PL887.fails[why] = (PL887.fails[why] || 0) + 1; return null; }, ps = () => ports887(w, M.segs), near = (Q, q) => Q.map(p => [Math.hypot(p.x - q[0], p.y - q[1]) + Math.random() * 2, p]).sort((a, b) => a[0] - b[0]).map(a => a[1]), first = (Q, type, o, lim = 40) => { for (const p of Q.slice(0, lim)) { const r = dig887(w, p, type, o); if (r) return r; } return null; };
+    const nto = (A, B, j) => { const S = shuf887(B).slice(0, 24); return A.map(p => [Math.min(...S.map(q => Math.hypot(p.x - q.x, p.y - q.y))) + Math.random() * j, p]).sort((a, b) => a[0] - b[0]).map(a => a[1]); };
+    if (w.cell.some(c => c && c.s.length > 2)) return no('three deep'); let Q = ps(); const st = first(near(Q[0], M.start), need.start, { neck: 2, door: 7, role: 'start' }, 60); if (!st) return no('start'); Q = ps(); const den = first(M.goal ? near(Q[3], M.goal) : near(Q[3], [st.cx, st.cy]).reverse(), need.den, { neck: 2, door: 6, role: 'den' }, 110); if (!den) return no('den'); w.st = st; w.den = den;
+    const hubs = shuf887(need.hubs); let hi = 0, quiet = 0; const free = i => (M.same && M.same[0] === i) || (M.join && M.join[0] === i) || (kind === 'quarry' && i === 2); let mains = 0;
+    // the narrow things first, while there is rock to spare: one crawl behind a break, and the short way back; then the rooms, then any crawl that still fits
+    const crawl = i => { let q = null; for (let t = 0; t < 4 && !q; t++) { Q = ps(); q = link887(w, nto(Q[i], Q[i + 1], 8).slice(0, 20), nto(Q[i + 1], Q[i], 8).slice(0, 50), { role: 'quiet', slack: 15 + t * 3, wander: 2.2, min: t < 2 ? 8 : 6 }); } if (q) quiet++; return q; }, brk = [0, 1, 2].filter(i => !free(i)), qi = M.q ?? pk887(brk); crawl(qi);
+    if (!quiet) return no('quiet'); const back = () => { let sc = null; for (let t = 0; t < 5 && !sc; t++) { Q = ps(); const lo = Q[t % 2 ? 2 : 3], hi = t === 2 || t === 3 ? edges887(w, st) : Q[0]; sc = link887(w, nto(lo, hi, 16).slice(0, 60), nto(hi, lo, 16).slice(0, 60), { role: 'short', slack: 26 + t * 4, wander: .4, turn: 4, min: 8, steep: .88, far: 2600 }); }
+    if (sc) { const p = sc.path; for (let q = p.length - 4; q > 2; q--) if (p[q - 1][0] + p[q + 1][0] === 2 * p[q][0] && p[q - 1][1] + p[q + 1][1] === 2 * p[q][1] && Math.abs(p[q - 1][2] - p[q + 1][2]) < 1.3) { w.gate = { i: p[q][0], j: p[q][1], dx: p[q - 1][0] - p[q][0], dy: p[q - 1][1] - p[q][1], len: p.length }; break; } } return w.gate; }; if (!M.late && !back()) return no('gate');
+    for (let i = 0; i < 3; i++) { const F = free(i); if (F && (mains >= 3 || Math.random() < .3)) continue; let done = false;
+      for (let t = 0; t < 8 && !done; t++) { Q = ps(); const s0 = snap887(w), r = first(nto(Q[i], Q[i + 1], 5 + t * 3), t > 4 ? pk887(need.minors) : hubs[hi % hubs.length], { role: 'loud', cap: t > 1 ? 10 : 12 }, 60 + t * 20); if (!r) { hi++; continue; } let r2 = null; if (t < 5 && Math.random() < .7) r2 = first(nto(edges887(w, r), Q[i + 1], 6), Math.random() < .5 ? pk887(need.minors) : hubs[(hi + 1) % hubs.length], { role: 'loud', cap: 10 }, 40);
+        Q = ps(); const e0 = edges887(w, r2 || r), B = nto(Q[i + 1], e0, 8).slice(0, 60), l = link887(w, nto(e0, B, 6).slice(0, 24), B, { wide: pk887([2, 2, 3]), role: 'loud', slack: 12 + t, wander: 1 }); if (!l) { back887(w, s0); hi++; continue; } (r2 || r).door2 = l.path[0].slice(0, 2); done = true; hi += r2 ? 2 : 1; mains++; }
+      if (!done && !F) return no('loud ' + i); }
+    if (M.late && !back()) return no('gate'); for (const i of brk) if (i !== qi) crawl(i);
+    // the rooms off the way: what the floor must have, then what it may
+    const side = [...need.must.map(t => [t, 1]), ...Array.from({ length: R(4, 6) }, () => [pk887(need.minors), 0])]; for (const [type, must] of side) { let r = null; for (let t = 0; t < (must ? 14 : 4) && !r; t++) { Q = ps(); r = first(shuf887(must || Math.random() < .7 ? Q[must ? 1 + t % 3 : t % 4] : edges887(w, pk887(w.rooms.filter(q => q.role === 'loud')))), type, { role: 'side' }, 14); } if (!r && must) return no('must ' + type); }
+    // from the start: everything reached, the way long enough, the door seen early
+    const s0 = [Math.floor(st.cx), Math.floor(st.cy), 0], e0 = [Math.floor(den.cx), Math.floor(den.cy), 0], shut = new Set([w.gate.j * N + w.gate.i]); for (const g of w.regs) if (g.role === 'quiet' && g.path) for (const c of g.cells) shut.add(c[1] * N + c[0]); const A = flood887(w, s0), B = flood887(w, s0, shut), k = B.key(...e0); if (!B.D.has(k)) return no('reach'); w.steps = B.D.get(k); if (w.steps < 85 || w.steps > 230) return no('length'); let tot = 0, got = 0; w.cell.forEach((c, q) => c && c.s.forEach((_, i) => { tot++; if (A.D.has(q * 4 + i)) got++; })); if (got / tot < .95) return no('cut off'); for (const r of w.rooms) if (!A.D.has(A.key(r.x, r.y, 0))) return no('room cut off');
+    const way = []; for (let q = e0; q; q = B.from.get(B.key(...q))) way.unshift(q); w.way = way; const g = [den.port.x + .5, den.port.y + .5, den.port.z + 2.6]; w.seen = -1; for (let i = 0; i < way.length * .5; i++) { const [x, y, j] = way[i]; if (Math.hypot(g[0] - x, g[1] - y) > 5 && sees887(w, [x + .5, y + .5, w.at(x, y).s[j].z + 1.6], g)) { w.seen = i; break; } } if (w.seen < 0) return no('unseen');
+    // where a room or a way lies beside a drop in the great place, the wall between is opened and railed
+    w.loggia = []; const land = c => c && w.regs[c.s[0].r].kind === 'land', lg = new Map(); for (const r of w.regs) { if (!(r.kind === 'room' && r.role !== 'den' && r.role !== 'start') && r.kind !== 'way') continue; for (const [x, y, z] of r.cells) { if (r.kind === 'way' && r.role === 'short') continue; for (const [a, b] of D887) { const o = w.at(x + 2 * a, y + 2 * b); if (w.at(x + a, y + b) || w.res[w.K(x + a, y + b)] || !land(o) || o.s.length > 1 || z - o.s[0].z < 2.2) continue; if (w.at(x + a + b, y + b + a) || w.at(x + a - b, y + b - a)) continue; if (r.kind === 'room') { const t = a ? y - r.y : x - r.x, n = a ? r.h : r.w; if (t < 2 || t > n - 3) continue; } const id = r.id + '|' + a + b; (lg.get(id) || lg.set(id, []).get(id)).push([x + a, y + b, z, a, b, r]); } } }
+    for (const L of lg.values()) { const run = L.sort((p, q) => p[0] + p[1] - q[0] - q[1]).filter((_, i) => i % 4 !== 3).slice(0, 7); for (const [x, y, z, a, b, r] of run) { if (w.at(x, y)) continue; w.put(x, y, z, r); w.cell[w.K(x, y)].lg = [a, b]; w.loggia.push([x, y]); } }
+    return w; }
+  const snap887 = w => ({ c: w.cell.map(c => c && { ...c, s: c.s.slice() }), r: w.regs.length, m: w.rooms.length, res: w.res.slice() }), back887 = (w, s) => { w.cell = s.c; w.regs.length = s.r; w.rooms.length = s.m; w.res = s.res; };
+  // a plan for this floor: the place it has been dealt, another if that will not stand, the old builder if none will
+  function need887(depth) { const band = depth <= 1 ? 1 : depth <= 3 ? 2 : 3, arc = arcaneDue(depth), F = FORCE_DEN && FORCE_DEN.depth === depth ? FORCE_DEN.group : XDEN[depth]; return { start: pk887(roomsOf('start', band, depth)), hubs: roomsOf('hub', band, depth), minors: roomsOf('minor', band, depth), den: F ? BOSS_ROOM[F] : pk887(roomsOf('hub', band, depth)), must: [...(arc ? [arc] : []), ...(depth === 1 || depth === 3 ? ['vault'] : [])] }; }
+  function plan887(depth, N, need) { const t0 = performance.now(), k0 = kind887(depth), order = [k0, k0, ...KINDS887.filter(k => k !== k0)]; let n = 0; for (const k of order) { const t1 = performance.now(); for (let q = 0; q < 160 && performance.now() - t1 < (k === k0 ? 1500 : 500); q++) { n++; let w = null; try { w = try887(k, N, need); } catch (e) { console.error('TJ place887', e); } if (w) { PL887.last = { kind: k, tries: n, ms: Math.round(performance.now() - t0), steps: w.steps, seen: w.seen, rooms: w.rooms.length }; return w; } } if (window.__place887) break; } PL887.last = { none: 1, tries: n, ms: Math.round(performance.now() - t0) }; return null; }
+  // the plan becomes the floor's own rooms and open cells
+  function lay887(w, X) { const { map, W, rooms, addRoom } = X, by = new Map(), segR = []; w.rooms.forEach(r => { const p = r.role === 'start' ? null : by.get(r.from) || null, q = addRoom(r.type, r.x, r.y, r.w, r.h, p); q.door = r.door; q.door2 = r.door2; q.pl887 = r; r.q = q; by.set(r.id, q); });
+    const lk = (a, b) => { if (a && b && a !== b && !a.links.includes(b)) { a.links.push(b); b.links.push(a); } }, st = w.st.q, loud = w.rooms.filter(r => r.role === 'loud'), segOf = id => w.regs[id] && w.regs[id].kind === 'land' ? w.regs[id].seg : -1; let prev = st; const at = [st]; for (const r of loud) { lk(prev, r.q); prev = r.q; const s = segOf(r.from); if (s >= 0) at[s + 1] = r.q; } lk(prev, w.den.q); at[4] = w.den.q;
+    for (const r of w.rooms) if (r.role === 'side') { const s = segOf(r.from); if (s >= 0) { let o = null; for (let i = s; i >= 0 && !o; i--) o = at[i]; lk(o || st, r.q); } } for (const [q, d] of jDist865(st)) q.dist = d;
+    w.cell.forEach((c, k) => { if (c) map[k] = 0; }); return { start: st, first: loud[0] ? loud[0].q : w.den.q, den: w.den.q }; }
+  // ---- its ground
+  function heights887(L, rooms, W, H, CH) { const w = L.pl887, map = L.map, hz = new Float32Array(W * H * 4), cz = new Float32Array(W * H), hc = new Float32Array(W * H).fill(NaN), deck = new Float32Array(W * H).fill(NaN), hdkT = L.hdkT || (L.hdkT = new Uint8Array(W * H)), par = new Uint8Array(W * H), hst = new Uint8Array(W * H), hsn = new Uint8Array(W * H), bal = L.bal861 || (L.bal861 = new Uint8Array(W * H)), N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]], up = w.M.up, kd = new Uint8Array(W * H);
+    for (let k = 0; k < W * H; k++) { const c = w.cell[k]; if (!c) continue; hc[k] = c.s[0].z * S887; const g = w.regs[c.s[0].r]; kd[k] = g.kind === 'land' ? 1 : g.kind === 'way' && !c.lg ? 2 : 3; if (c.s[1]) { deck[k] = c.s[1].z * S887; const b = w.regs[c.s[1].r]; hdkT[k] = b.bridge ? b.T : w.kind === 'canyon' ? 3 : 0; } }
+    for (let q = 0; q < 40; q++) { let n = 0; for (let k = W; k < W * H - W; k++) if (!map[k] && hc[k] !== hc[k]) for (const d of [1, -1, W, -W]) if (hc[k + d] === hc[k + d]) { hc[k] = hc[k + d]; kd[k] = 3; n++; break; } if (!n) break; }
+    const sm = k => { const c = w.cell[k]; return !!c && !!(c.s[0].sm || c.s[0].way); };
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const k = j * W + i, z = hc[k] === hc[k] ? hc[k] : 0; for (let c = 0; c < 4; c++) hz[k * 4 + c] = z; if (map[k] || !sm(k)) continue; const s0 = w.cell[k].s[0], way = kd[k] === 2, st = s0.st; if (way) { if (s0.d) { for (let c = 0; c < 4; c++) { const t = s0.d[0] ? (s0.d[0] > 0 ? c & 1 : 1 - (c & 1)) : (s0.d[1] > 0 ? c >> 1 : 1 - (c >> 1)); hz[k * 4 + c] = (t ? s0.e1 : s0.e0) * S887; } hst[k] = s0.d[0] ? 1 : 2; hsn[k] = Math.max(2, Math.min(5, Math.round(Math.abs(s0.e1 - s0.e0) * S887 / .1))); } continue; }
+      for (let c = 0; c < 4; c++) { const ci = i + (c & 1), cj = j + (c >> 1); let s = 0, n = 0, rs = 0, rn = 0; for (let b = -1; b <= 0; b++) for (let a = -1; a <= 0; a++) { const i2 = ci + a, j2 = cj + b; if (i2 < 0 || j2 < 0 || i2 >= W || j2 >= H) continue; const o = j2 * W + i2; if (map[o] || Math.abs(hc[o] - z) > .5) continue; if (kd[o] === kd[k]) { s += hc[o]; n++; } else if (way && (kd[o] === 3 || kd[o] === 1)) { const zz = deck[o] === deck[o] && Math.abs(deck[o] - z) < .4 ? deck[o] : hc[o]; rs += zz; rn++; } } hz[k * 4 + c] = rn ? rs / rn : n ? s / n : z; }
+      if (way || st) { const q = k * 4, gx = (hz[q + 1] + hz[q + 3] - hz[q] - hz[q + 2]) / 2, gy = (hz[q + 2] + hz[q + 3] - hz[q] - hz[q + 1]) / 2, dz = Math.max(Math.abs(gx), Math.abs(gy)); if (dz > .02) { const ax = Math.abs(gx) >= Math.abs(gy) ? 1 : 2; hst[k] = ax; hsn[k] = Math.max(2, Math.min(5, Math.round(dz / .1))); if (ax === 1) { const a = (hz[q] + hz[q + 2]) / 2, b = (hz[q + 1] + hz[q + 3]) / 2; hz[q] = hz[q + 2] = a; hz[q + 1] = hz[q + 3] = b; } else { const a = (hz[q] + hz[q + 1]) / 2, b = (hz[q + 2] + hz[q + 3]) / 2; hz[q] = hz[q + 1] = a; hz[q + 2] = hz[q + 3] = b; } } } }
+    // a ceiling: the rooms' own, the ways' low, the great place's far up
+    const top = up; for (let k = 0; k < W * H; k++) cz[k] = hc[k] !== hc[k] ? CH : kd[k] === 1 ? top : hc[k] + CH + (kd[k] === 2 ? .3 : 0); for (const [x, y] of w.loggia) cz[y * W + x] = hc[y * W + x] + CH - .1;
+    // rails: decks by their parapets, built ledges by a balustrade, the raw rock by none
+    const rk = w.kind === 'canyon' || w.kind === 'quarry'; for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const k = j * W + i, c = w.cell[k]; if (!c || map[k]) continue; let f = 0, g = 0; N4.forEach(([a, b], n) => { const o = k + a + b * W; if (map[o]) return; const dk = deck[o] === deck[o]; if (deck[k] === deck[k]) { if (hdkT[k] !== 3 && !(dk && Math.abs(deck[o] - deck[k]) < .5) && hc[o] < deck[k] - .4) f |= 1 << n; } else if ((kd[k] === 1 && !rk && !hst[k]) || c.lg) { if (c.lg ? c.lg[0] === a && c.lg[1] === b : hc[k] - hc[o] > 1.02 && !(dk && Math.abs(deck[o] - hc[k]) < .5)) g |= 1 << n; } }); par[k] = f; bal[k] |= g; }
+    // nothing stands on a stair, a deck or a ledge's lip; then the place's own things
+    const ents = L.ents, bad = k => hst[k] || deck[k] === deck[k] || bal[k] || kd[k] === 2; for (let n = ents.length - 1; n >= 0; n--) { const e = ents[n], k = Math.floor(e.y) * W + Math.floor(e.x); if ((e.kind === 'prop' || e.kind === 'deco') && bad(k) && !e.fire) ents.splice(n, 1); }
+    L.hz = hz; L.cz = cz; L.hdk = deck; L.hpar = par; L.hst = hst; L.hsn = hsn; L.hzMax = 8; L.boxGroups = null; L.place887 = { name: NAME887[w.kind][0], kd: NAME887[w.kind][1], say: NAME887[w.kind][2], kind: w.kind }; w.kdc = kd; w.hc = hc; w.dk = deck; warp887(L); }
+  // what stands in the great place: its piers, its dead, its fires, and the foes it has always been full of
+  function fill887(L, depth) { const w = L.pl887, W = L.W, ents = L.ents, free = (x, y) => { const k = Math.floor(y) * W + Math.floor(x); return !L.map[k] && w.kdc[k] === 1 && !L.hst[k]; }, onDk = (x, y) => { const d = L.hdk[Math.floor(y) * W + Math.floor(x)]; return d === d; }, tk = (x, y, d) => ents.some(e => (e.kind === 'prop' || e.kind === 'chest') && Math.hypot(e.x - x, e.y - y) < d), way = new Set(w.way.map(q => q[1] * W + q[0])), pp = w.den.port;
+    for (const p of w.props) { if (p.k) { const s = p.r; if (!free(p.x, p.y)) { p.k = null; continue; } (L.boxes = L.boxes || []).push({ x0: p.x - s, y0: p.y - s, x1: p.x + s, y1: p.y + s, z0: 0, z1: 1, m: 'none867', g: 887000, col: true }); } else if (free(p.x, p.y) && (p.deco || !tk(p.x, p.y, .9))) ents.push({ id: entId++, kind: p.deco ? 'deco' : 'prop', type: p.t, x: p.x, y: p.y, ...(p.deco ? { rot: Math.random() * TAU } : { r: p.r }) }); } buildCBox(L);
+    const fire = (type, x, y, z, o = {}) => { const d = SPR[type], f = d.flames && d.flames[0]; ents.push({ id: entId++, kind: 'prop', type, x, y, r: .2, fire: d.fpal || 'warm', fz: type === 'brazier' ? d.h - .04 : d.z + d.h - f[1] * d.h, fs: type === 'brazier' ? .3 : f[2], ...(z != null ? { gz: z, onDeck: true } : {}), ...o }); L.statics.push({ x, y, r: 1, g: .58, b: .28, i: 1.25, k: .2, flick: true, ...(z != null ? { z: z - w.hc[Math.floor(y) * W + Math.floor(x)] + 1 } : {}) }); };
+    // two fires at the great door out, so it is seen from across the drop
+    for (const s of [-1, 1]) { const x = pp.x + .5 - pp.d[0] * .3 - pp.d[1] * s * 1.7, y = pp.y + .5 - pp.d[1] * .3 + pp.d[0] * s * 1.7; if (free(x, y) && !onDk(x, y)) fire('brazier', x, y); } L.statics.push({ x: pp.x + .5, y: pp.y + .5, r: 1, g: .66, b: .32, i: 1.3, k: .2, z: 1.8, flick: true });
+    const got = [], lit = w.regs.filter(r => r.kind === 'land' && !r.bridge); for (const r of lit) { let n = 0; for (const c of shuf887(r.cells)) { if (n >= (r.seg === 3 ? 8 : 6)) break; const x = c[0] + .5, y = c[1] + .5, k = c[1] * W + c[0]; if (got.some(g => Math.hypot(g[0] - x, g[1] - y) < 4.6) || !free(x, y) || way.has(k) || tk(x, y, 1)) continue; const wd = D887.find(([a, b]) => L.map[k + a + b * W]); if (!wd) continue; const dz = Math.abs(c[2] * S887 - w.hc[k]) > .3 ? c[2] * S887 : null; if (r.seg === 3 && onDk(x, y)) continue; fire(pk887(['brazier', 'candelabra', 'brazier', 'ftorch']), x + wd[0] * .05, y + wd[1] * .05, dz); (w.fires = w.fires || []).push([c[0], c[1], wd, dz ?? w.hc[k]]); got.push([x, y]); n++; } }
+    for (const r of lit) for (let q = 0, t = 0; q < 4 && t < 60; t++) { const c = pk887(r.cells), x = c[0] + .5, y = c[1] + .5, k = c[1] * W + c[0]; if (!free(x, y) || onDk(x, y) || way.has(k) || tk(x, y, 1) || !D887.some(([a, b]) => L.map[k + a + b * W])) continue; ents.push(Math.random() < .5 ? { id: entId++, kind: 'prop', type: pk887(THEMES[L.theme || 'crypt'].breakables || ['urn']), x, y, r: .28, breakable: true } : { id: entId++, kind: 'deco', type: pk887(['bones', 'skull', 'candles', 'skulls']), x, y }); q++; }
+    { const g0 = G; G = L; try { let n = 0; const want = 5 + depth, S0 = w.st; for (const r of lit) for (let q = 0, t = 0; q < Math.ceil(want / 4) && t < 80 && n < want; t++) { const c = pk887(r.cells), x = c[0] + .5, y = c[1] + .5; if (Math.hypot(x - S0.cx, y - S0.cy) < 9 || !free(x, y) || Math.hypot(x - pp.x, y - pp.y) < 3 || tk(x, y, .8) || ents.some(e => e.kind === 'mon' && Math.hypot(e.x - x, e.y - y) < 2.4)) continue; if (r.seg === 3 && onDk(x, y)) continue; ents.push(makeMonster(xHordeType(depth), x, y, depth)); q++; n++; } } finally { G = g0; } }
+    const [mx, my] = w.M.mid; const F3 = w.M.segs[3], sky = []; for (const c of [[mx, my, 0], ...shuf887(F3.cells)]) { if (sky.length >= 6) break; const x = c[0] + (sky.length ? .5 : 0), y = c[1] + (sky.length ? .5 : 0); if (sky.some(q => Math.hypot(q[0] - x, q[1] - y) < 8.5)) continue; const k = Math.floor(y) * W + Math.floor(x); if (L.map[k]) continue; let nw = 0; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) if (L.map[k + a + b * W]) nw++; if (nw && sky.length) continue; sky.push([x, y]); L.statics.push({ x, y, r: .5, g: .72, b: .88, i: w.kind === 'church' ? .95 : 1.5, k: .07, z: Math.max(2.4, w.M.up - w.hc[k] - 1.2), ng861: 1 }); } L.mist861 = sky.slice(0, 3).map(([x, y]) => [x, y, (w.hc[Math.floor(y) * W + Math.floor(x)] || 0) + 1.4, 4]);
+    setTimeout(() => { if (G && G.place887 === L.place887 && state === 'play') log(L.place887.say, 'talk'); }, 5200); }
+  // ---- round walls: the stepped edges of the great place are eased into curves. The stone is bent by one smooth field, and so is what stops you
+  function warp887(L) { const w = L.pl887; L.wp887 = null; if (w.hard) return; const W = L.W, H = L.H, C = W + 1, X = new Float32Array(C * (H + 1)), Y = new Float32Array(C * (H + 1)), kd = w.kdc, map = L.map, tp = (i, j) => { const k = j * W + i; return map[k] ? 40 : w.dk[k] === w.dk[k] ? w.dk[k] : w.hc[k]; }, pts = [];
+    for (let j = 2; j < H - 1; j++) for (let i = 2; i < W - 1; i++) { const c = [[i, j], [i - 1, j], [i, j - 1], [i - 1, j - 1]]; let ln = 0, ot = 0; for (const [a, b] of c) { const k = b * W + a; if (!map[k]) { if (kd[k] === 1) ln++; else ot++; } } if (!ln || ot) continue; const q = c.map(p => tp(p[0], p[1])), df = (a, b) => Math.abs(a - b) > .4, e = []; if (df(q[0], q[1])) e.push(C); if (df(q[2], q[3])) e.push(-C); if (df(q[0], q[2])) e.push(1); if (df(q[1], q[3])) e.push(-1); if (e.length === 2) pts.push([j * C + i, e[0], e[1]]); }
+    const px = i => i % C, py = i => Math.floor(i / C); for (let t = 0; t < 6; t++) { const X0 = X.slice(), Y0 = Y.slice(); for (const [k, a, b] of pts) { X[k] = X0[k] * .4 + (X0[k + a] + px(k + a) + X0[k + b] + px(k + b) - 2 * px(k)) * .3; Y[k] = Y0[k] * .4 + (Y0[k + a] + py(k + a) + Y0[k + b] + py(k + b) - 2 * py(k)) * .3; } } for (const [k] of pts) { const d = Math.hypot(X[k], Y[k]); if (d > .42) { X[k] *= .42 / d; Y[k] *= .42 / d; } }
+    const on = new Uint8Array(W * H); for (const [k] of pts) { const i = px(k), j = py(k); for (const [a, b] of [[0, 0], [-1, 0], [0, -1], [-1, -1]]) on[(j + b) * W + i + a] = 1; } const nr = new Uint8Array(W * H); for (let k = W + 1; k < W * H - W - 1; k++) if (on[k]) for (const a of [-1, 0, 1]) for (const b of [-W, 0, W]) nr[k + a + b] = 1; L.wp887 = { X, Y, on, nr, C, W, H }; }
+  function disp887(q, x, y) { const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= q.W || j >= q.H || !q.on[j * q.W + i]) { DX887 = DY887 = 0; return; } const u = x - i, v = y - j, k = j * q.C + i, a = (1 - u) * (1 - v), b = u * (1 - v), c = (1 - u) * v, d = u * v, X = q.X, Y = q.Y; DX887 = X[k] * a + X[k + 1] * b + X[k + q.C] * c + X[k + q.C + 1] * d; DY887 = Y[k] * a + Y[k + 1] * b + Y[k + q.C] * c + Y[k + q.C + 1] * d; }
+  const NOW887 = { W: 0, H: 0, on: [] }; let DX887 = 0, DY887 = 0, UX887 = 0, UY887 = 0; const near887 = (x, y) => { const q = G.wp887; return !!q && q.nr[Math.floor(y) * q.W + Math.floor(x)] === 1; };
+  function un887(x, y) { const q = G.wp887; let a = x, b = y; for (let n = 0; n < 4; n++) { disp887(q, a, b); a = x - DX887; b = y - DY887; } UX887 = a; UY887 = b; }
+  function bend887(root, up) { const q = G.wp887; if (!q || !root) return; root.traverse(o => { const g = o.geometry; if (!g || !g.attributes || !g.attributes.position || (g.userData && g.userData.w887) || o.isInstancedMesh) return; g.userData = g.userData || {}; g.userData.w887 = 1; const p = g.attributes.position, n = g.attributes.normal, A = p.array, B = n && n.array, st = p.itemSize; if (st !== 3 || !(A instanceof Float32Array)) return; let hit = 0; const s = up ? 1 : -1, yi = up ? 1 : 2, E = .05;
+      for (let i = 0; i < A.length; i += 3) { const x = A[i], y = A[i + yi] * s, ci = Math.floor(x), cj = Math.floor(y); if (ci < 0 || cj < 0 || ci >= q.W || cj >= q.H || !q.nr[cj * q.W + ci]) continue; disp887(q, x, y); const dx = DX887, dy = DY887; if (B && n.itemSize === 3 && (dx || dy)) { const nx = B[i], ny = B[i + yi] * s; if (nx || ny) { disp887(q, x + E, y); const a = 1 + (DX887 - dx) / E, c = (DY887 - dy) / E; disp887(q, x, y + E); const b = (DX887 - dx) / E, d = 1 + (DY887 - dy) / E, dt = a * d - b * c; if (dt > .15 && Math.abs(a - 1) < .9 && Math.abs(d - 1) < .9) { const mx = (d * nx - c * ny) / dt, my = (-b * nx + a * ny) / dt, h0 = Math.hypot(nx, ny), h1 = Math.hypot(mx, my) || 1; if (B instanceof Float32Array) { B[i] = mx * h0 / h1; B[i + yi] = my * h0 / h1 * s; } } } } if (dx || dy) { A[i] = x + dx; A[i + yi] = (y + dy) * s; hit = 1; } }
+      if (hit) { p.needsUpdate = true; if (n) n.needsUpdate = true; if (g.boundingSphere) g.computeBoundingSphere(); if (g.boundingBox) g.computeBoundingBox(); } }); }
+  // a foe that sees you over a drop goes round by the stairs: is there a step it cannot take on the straight line to you?
+  function gap887(m) { if (!G.place887) return false; const now = G.clock || 0; if (m.gap8t > now && m.gap8t < now + 1) return m.gap8; m.gap8t = now + .25 + (m.id % 7) * .02; let z = entG(m), r = false; const dx = P.x - m.x, dy = P.y - m.y, n = Math.ceil(Math.hypot(dx, dy) * 4); for (let i = 1; i <= n && !r; i++) { const x = m.x + dx * i / n, y = m.y + dy * i / n, g = groundAt(x, y, z); if (Math.abs(g - z) > .5) r = true; else if (i < n) { SZ = g; if (solid(x, y)) r = true; SZ = NaN; } z = g; } return m.gap8 = r || Math.abs(z - (P.gz || 0)) > .6; }
+  // ---- what only the eye sees: treads on the sloping ledges, the great piers, the statue, the water
+  function draw887(K, A, G2, fl) { const w = G.pl887; if (!w) return; const V = K.V, pal = pal861(), rnd = rng861(G.seed || 887), gz = (x, y) => fl(Math.floor(x), Math.floor(y), x, y);
+    for (const t of w.treads) { const i = Math.floor(t.x), j = Math.floor(t.y), k = j * G.W + i; if (!w.cell[k]) continue; const d = G.hdk[k], z = t.z * S887, u = V(Math.cos(t.a), 0, -Math.sin(t.a)), s = V(-u.z, 0, u.x), n = Math.max(2, Math.round(t.w / .85)); for (let q = 0; q < n; q++) { const o = ((q + .5) / n - .5) * t.w, x = t.x + s.x * o, y = t.y - s.z * o, c = w.cell[Math.floor(y) * G.W + Math.floor(x)]; if (!c || w.kdc[Math.floor(y) * G.W + Math.floor(x)] !== 1) continue; const zt = d === d ? deckAt(x, y) : gz(x, y); if (!(Math.abs(zt - z) < .3)) continue; K.bbox(A.trim, V(x, zt + .012 + rnd() * .008, -y), u, s, V(0, 1, 0), t.dp / 2, t.w / n / 2 - .008, .055, .014, mul861(pal.trim, .78 + rnd() * .26), { jit: .004 }); } }
+    for (const p of w.props) { if (p.k === 'pier') column868(K, A.trim, p.x, -p.y, gz(p.x, p.y), w.M.up + TJ_VR - .1, p.r * .62, pal.trim, rnd); else if (p.k === 'statue') { const u = V(-Math.sin(p.a), 0, -Math.cos(p.a)), n = V(Math.cos(p.a), 0, -Math.sin(p.a)), z = gz(p.x, p.y); K.bbox(A.trim, V(p.x, z + .22, -p.y), u, n, V(0, 1, 0), .72, .72, .24, .03, mul861(pal.trim, .85)); K.bbox(A.trim, V(p.x, z + .5, -p.y), u, n, V(0, 1, 0), .6, .6, .06, .02, mul861(pal.trim, 1)); const F = { u, n, P: (s, h, d) => V(p.x, z + .55, -p.y).addScaledVector(u, s).addScaledVector(n, d).add(V(0, h, 0)) }, q8 = Q861.st8; Q861.st8 = null; statue861(K, A.trim, F, 0, 0, 0, p.h, pal.trim); Q861.st8 = q8; } }
+    // the glow each fire throws on the wall behind it, and a great one at the way out: these carry across the whole place
+    for (const [i, j, wd, z] of w.fires || []) { const di = -wd[0], dj = -wd[1], F = frame861(K, di ? i + (di > 0 ? 0 : 1) : i, di ? j : j + (dj > 0 ? 0 : 1), di, dj, z); wash861(A, F, -.75, 1.75, .1, 2.5, .05, .6); }
+    { const pp = w.den.port, di = -pp.d[0], dj = -pp.d[1], i = pp.x, j = pp.y, z = pp.z * S887, F = frame861(K, di ? i + (di > 0 ? 0 : 1) : i, di ? j : j + (dj > 0 ? 0 : 1), di, dj, z); wash861(A, F, -2.4, 3.4, 0, 3.6, .07, 1); wash861(A, F, -1.1, 2.1, 0, 2.6, .09, 1); }
+    for (const q of w.water) { const g = q.rx ? new THREE.CircleGeometry(1, 40) : new THREE.PlaneGeometry(q.w, q.h, 1, 1); if (q.rx) g.scale(q.rx, q.ry, 1); g.rotateX(-Math.PI / 2); g.translate(q.x, q.z * S887, -q.y); const m = new THREE.Mesh(g, wat887()); m.matrixAutoUpdate = false; m.renderOrder = 3; m.receiveShadow = false; G2.add(m); } }
+  const wat887 = () => { if (PL887.wm) return PL887.wm; const N = 128, d = new Uint8Array(N * N * 4), W8 = Array.from({ length: 14 }, (_, i) => [1 + (i * 5) % 7, ((i * 3) % 9) - 4, i * 1.7, 1 / (1 + i * .35)]); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { let a = 0, b = 0; for (const [u, v, f, k] of W8) { const c = Math.cos((x * u + y * v) / N * TAU + f) * k; a += c * u; b += c * v; } const q = (y * N + x) * 4; d[q] = 128 + cl887(a * 5, -110, 110); d[q + 1] = 128 + cl887(b * 5, -110, 110); d[q + 2] = 235; d[q + 3] = 255; }
+    const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.repeat.set(5, 5); t.needsUpdate = true; return PL887.wm = new THREE.MeshPhongMaterial({ color: 0x0a1716, specular: 0x4a5c58, shininess: 46, normalMap: t, normalScale: new THREE.Vector2(.5, .5), transparent: true, opacity: .84, depthWrite: false }); };
+  // the air of a great place: it lets you see across it (a room or a crawl keeps the close dark it had)
+  function air887(C) { const w = G.pl887; if (!w || !G.place887) return; const k = Math.floor(C.y) * G.W + Math.floor(C.x), z = w.kdc[k], v0 = z === 1 ? 1 : z === 3 ? .4 : .55, v = G.air887 = (G.air887 ?? v0) + (v0 - (G.air887 ?? v0)) * Math.min(1, (MW.dtF || .016) * 1.8), f = TJ.scene.fog; if (f) { f.near = 3 + 6 * v; f.far += (TJ_LITE ? 10 : 24) * v; f.color.setRGB(.034 + .012 * v, .044 + .03 * v, .056 + .034 * v); TJ.scene.background = f.color; }
+    U861.sky.value.multiplyScalar(1 + 1.5 * v); const a = TJ.amb.color, q = 1 + .75 * v; a.setRGB(a.r * q, a.g * q * 1.03, a.b * q * 1.06); if (PL887.wm) { const t = G.clock || 0; PL887.wm.normalMap.offset.set(t * .008, t * .011); } }
   function gen1(depth) {
     // each section's floors are a little bigger than the last: a wider grid and more rooms in it
-    const SEC = sectionOf(depth) - 1, W = 60 + SEC * 8 + (J865.on && depth <= 15 ? 8 - SEC * 2 : 0), H = W, TH = themeFor(depth), band = depth <= 1 ? 1 : depth <= 3 ? 2 : depth <= 5 ? 3 : depth <= 10 ? 4 : depth > 15 && depth <= 20 ? 6 : 5;
+    const SEC = sectionOf(depth) - 1, PLN = want887(depth) ? plan887(depth, 92, need887(depth)) : null, W = PLN ? 92 : 60 + SEC * 8 + (J865.on && depth <= 15 ? 8 - SEC * 2 : 0), H = W, TH = themeFor(depth), band = depth <= 1 ? 1 : depth <= 3 ? 2 : depth <= 5 ? 3 : depth <= 10 ? 4 : depth > 15 && depth <= 20 ? 6 : 5;
     const L = baseLevel(W, H), map = L.map, fl = L.fl, wallT = new Uint8Array(W * H);
     // how far the Blossom has taken the Shrine: nothing on its first two floors, then more with each one down (1 at depth 5)
     const vile = TH.key === 'shrine' ? Math.max(0, localDepth(depth) - 2) / 3 : 0; L.vile = vile;
@@ -10597,6 +10773,9 @@ o=]#########=>
         if (ring >= 2 && !other && ((i + j) & 1 || Math.random() < .5)) map[j * W + i] = 18;
       }
       first = rooms.filter(r => r !== start && r.role === 'hub').sort((a2, b2) => Math.hypot(a2.cx - start.cx, a2.cy - start.cy) - Math.hypot(b2.cx - start.cx, b2.cy - start.cy))[0] || null;
+    } else if (PLN) {   /* (v887) */
+      const q = lay887(PLN, { map, W, rooms, addRoom }); L.pl887 = PLN; start = q.start; first = q.first; PLN.far = q.den; if (q.den.role === 'boss') { bossRoom = q.den; bossGroup = FORCE_DEN && FORCE_DEN.depth === depth ? FORCE_DEN.group : XDEN[depth]; }
+      vault = rooms.find(r => r.type === 'vault') || null; arcane = arcType ? rooms.find(r => r.type === arcType) || null : null; L.short865 = PLN.gate; J865.last = { loops: 2, gate: 1 };
     } else {
       // 1) the start room, somewhere near an edge, and the great open room it leads into
       const sType = GEN_SUB ? pick(roomsOf('hub', band, depth)) : pick(roomsOf('start', band, depth));
@@ -10648,7 +10827,7 @@ o=]#########=>
     let far = OPEN ? rooms.filter(r => r !== start && r.role !== 'boss' && r.role !== 'vault' && r.type !== 'hut' && r.type !== 'outpost').sort((a, b) => Math.hypot(b.cx - start.cx, b.cy - start.cy) - Math.hypot(a.cx - start.cx, a.cy - start.cy))[0] || start : rooms.filter(r => r !== start && r.role !== 'boss' && r.role !== 'vault').sort((a, b) => (dist.get(b) || 0) - (dist.get(a) || 0) || b.w * b.h - a.w * a.h)[0] || first || start;
 
     // (v675) Section I: the way on is a door in the exit room's wall, and on floors 2-4 the exit room is the den
-    const XSP = !GEN_SUB && spiralFloor(depth), XS = !GEN_SUB && !!(XEXIT_K[depth] || XARR_K[depth]), XSA = XS && !!XARR_K[depth], xDen = XS && XEXIT_K[depth] && bossRoom ? bossRoom : null; if (xDen) far = xDen;   // (v678: Sections I and II; v679: XSP, a well head and a spiral down)
+    const XSP = !GEN_SUB && spiralFloor(depth), XS = !GEN_SUB && !!(XEXIT_K[depth] || XARR_K[depth]), XSA = XS && !!XARR_K[depth], xDen = XS && XEXIT_K[depth] && bossRoom ? bossRoom : null; if (PLN) far = PLN.far; if (xDen) far = xDen;   // (v678: Sections I and II; v679: XSP, a well head and a spiral down)
     // the door: a stretch of the room's wall with rock behind it (so nothing shows through from a neighbour), clear of every
     // doorway, a free step in front. In a den: on a side wall, near its far corner from the way in (the keeper stands in
     // the middle, so the way to it runs along the wall, behind pillars); elsewhere: as far from the way in as it can be
@@ -17524,7 +17703,7 @@ o=]#########=>
     const W = M.W, H = M.H, px = P.x, py = P.y, pa = P.a, CHt = THEMES[M.theme].ch;
     // the chasm hall: a big clear room of the middle layer away from where you come in
     const clearR = r => { for (let j = r.y - 1; j <= r.y + r.h; j++) for (let i = r.x - 1; i <= r.x + r.w; i++) { const k = j * W + i; if (M.hdk && M.hdk[k] === M.hdk[k]) return false; if (i >= r.x && j >= r.y && i < r.x + r.w && j < r.y + r.h && (M.map[k] || M.hst[k])) return false; } return true; };   // (clear, level, and no gallery reaching into it)
-    const halls = (M.rooms || []).filter(r => r.w >= 10 && r.h >= 10 && r.x > 5 && r.y > 5 && r.x + r.w < W - 5 && r.y + r.h < H - 5 && clearR(r) && !/boss|vault/.test(r.role || '') && !/library|vault|arcane|alib/.test(r.type)
+    const halls = (M.pl887 ? [] : M.rooms || []).filter(r => r.w >= 10 && r.h >= 10 && r.x > 5 && r.y > 5 && r.x + r.w < W - 5 && r.y + r.h < H - 5 && clearR(r) && !/boss|vault/.test(r.role || '') && !/library|vault|arcane|alib/.test(r.type)
       && Math.hypot(r.x + r.w / 2 - px, r.y + r.h / 2 - py) > 12 && !(M.stairs.x >= r.x - 1 && M.stairs.x <= r.x + r.w && M.stairs.y >= r.y - 1 && M.stairs.y <= r.y + r.h));
     const hall = halls.length ? halls.sort((a, b) => b.w * b.h - a.w * a.h)[0] : null;
     let mask = null;
@@ -17532,7 +17711,7 @@ o=]#########=>
     // a layer is there for a reason, or not at all. The undercroft below is the way down: the chasm's pit is the only way
     // into it, and the stairs to the next depth are in it. The reliquary above is a small locked-away place holding a
     // guarded treasure, up one long stair. A floor has one or both, or (if neither fits) neither
-    let Lo = null, Up = null; const wantUp = Math.random() < (hall ? .35 : .55);
+    let Lo = null, Up = null; const wantUp = !M.pl887 && Math.random() < (hall ? .35 : .55);
     GEN_SUB = true; GEN_SMALL = true;
     try { if (hall) { GEN_MASK = mask; GEN_NEAR = { x: hall.x + hall.w / 2, y: hall.y + hall.h / 2, r: Math.max(hall.w, hall.h) / 2 + 3 }; Lo = gen1(depth); GEN_MASK = null; GEN_NEAR = null; }
       if (wantUp) { GEN_VAULT = true; Up = gen1(depth); } GEN_VAULT = false; } finally { GEN_SUB = false; GEN_SMALL = false; GEN_VAULT = false; GEN_MASK = null; GEN_NEAR = null; }
@@ -17838,6 +18017,7 @@ o=]#########=>
     L.farH = { E, s, w, h, a, max: Math.min(mx, (L.hzMax || 0) + 6) }; }
   // the ground under a point for something now standing at height zr: the deck of a bridge if it is up there, else the floor
   function groundAt(x, y, zr) {
+    if (G.wp887 && near887(x, y)) { un887(x, y); x = UX887; y = UY887; }   /* (v887) */
     const g = floorAt(x, y) + (G.sk868 && G.sk868.size ? skirt868(x, y) : 0); if (!G.hdk) return g;
     const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= G.W || j >= G.H) return g;
     const d = G.hdk[j * G.W + i]; return d === d && zr >= d - .5 ? deckAt(x, y) : g;
@@ -17856,7 +18036,7 @@ o=]#########=>
   // whatever moved anyone this frame (a knockback, a shove, a dash, backing away), nobody ends up on top of ground they
   // could not have stepped up to, over a drop too deep to hop, or inside a bridge's parapet: they are put back where they were
   function heightGuard() {
-    const bad = (x, y, z, drop) => { const g = groundAt(x, y, z), i = Math.floor(x), j = Math.floor(y);
+    const bad = (x, y, z, drop) => { const g = groundAt(x, y, z); if (G.wp887 && near887(x, y)) { un887(x, y); x = UX887; y = UY887; } const i = Math.floor(x), j = Math.floor(y);
       if (g > z + .45 || g < z - drop) return true;
       if (G.hdk) { const d = G.hdk[j * G.W + i]; if (d === d && z >= d - .5 && parIn(j * G.W + i, x - i, y - j)) return true; } return false; };
     const one = (o, z, drop) => { let m = HGM.get(o); if (!m) HGM.set(o, m = {}); if (m.G === G && m.x != null && (m.x !== o.x || m.y !== o.y) && Math.abs(m.x - o.x) + Math.abs(m.y - o.y) < 1.2 && bad(o.x, o.y, z, drop)) { o.x = m.x; o.y = m.y; } m.x = o.x; m.y = o.y; m.G = G; };
@@ -17987,6 +18167,7 @@ o=]#########=>
   // may be a chasm hall: its floor dropped two levels, landings at its doors joined by stone bridges across the drop, and a
   // stair cut down one wall to the bottom; others have a raised dais or a sunken middle
   function layerDungeon(L, rooms, start, W, H, CH, depth, stairs) {
+    if (L.pl887) { heights887(L, rooms, W, H, CH); fill887(L, depth); return; }   /* (v887) */
     const map = L.map, LV = .8, hz = new Float32Array(W * H * 4), cz = new Float32Array(W * H), rid = new Int16Array(W * H).fill(-1), hc = new Float32Array(W * H);
     rooms.forEach((r, q) => { for (let j = r.y; j < r.y + r.h; j++) for (let i = r.x; i < r.x + r.w; i++) if (!map[j * W + i]) rid[j * W + i] = q; });
     // levels down the tree of rooms
@@ -18363,6 +18544,7 @@ o=]#########=>
     for (const e of G0.ents) if (e.route) for (const q of e.route) { const arr = Array.isArray(q), x = arr ? q[0] : q.x, y = arr ? q[1] : q.y; if (x == null || !inside(x, y)) continue; const o = out(x, y); if (!o) continue; if (arr) { q[0] = o[0]; q[1] = o[1]; } else { q.x = o[0]; q.y = o[1]; } } }
   // ================= world helpers =================
   function solid(x, y) {
+    if (G.wp887 && near887(x, y)) { un887(x, y); x = UX887; y = UY887; }   /* (v887) */
     const i = Math.floor(x), j = Math.floor(y);
     if (i < 0 || j < 0 || i >= G.W || j >= G.H) return true;
     { const m = G.map[j * G.W + i]; if (m > 0 && m !== 53) return true; }
@@ -18377,7 +18559,7 @@ o=]#########=>
     // (v534) a ladder's rungs are climbed hand over hand: on a ladder cell you may step up as far as the next rung but one, where
     // ground and stairs allow .42 (a steep ladder's rungs are closer together than your stride, and you could go down it but never up)
     if (SZ === SZ && G.bal861 && G.bal861[j * G.W + i] && balIn861(j * G.W + i, x - i, y - j)) return true;   /* (v861) */
-    if (SZ === SZ && G.hz) { const g = groundAt(x, y, SZ); if (g > SZ + (G.lad && G.lad[j * G.W + i] ? .72 : .42)) return true;
+    if (SZ === SZ && G.hz) { const w8 = G.wp887; if (w8) G.wp887 = null; const g = groundAt(x, y, SZ); if (w8) G.wp887 = w8; if (g > SZ + (G.lad && G.lad[j * G.W + i] ? .72 : .42)) return true;
       if (G.hdk) { const d = G.hdk[j * G.W + i]; if (d === d && SZ >= d - .5 && parIn(j * G.W + i, x - i, y - j)) return true; } if (G.cz && G.cz[j * G.W + i] - g < .95) return true; }
     return false;
   }
@@ -18412,7 +18594,7 @@ o=]#########=>
     const pb = layers.map(L => { const m = new Map(); if (mode === 'terr') return m;
       for (const O of layers) for (const e of O.ents) { if (!reachSolid(e) || (skip && skip.has(e))) continue; const k = Math.floor(e.y) * W + Math.floor(e.x);
         if (O !== L && !(L.shared && L.shared.has(k) && O.shared && O.shared.has(k))) continue; (m.get(k) || m.set(k, []).get(k)).push(e); } return m; });
-    const zOf = (li, dk, x, y) => { G = layers[li]; if (dk) { if (!G.hdk) return NaN; const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= W || j >= H) return NaN; const d = G.hdk[j * W + i]; return d === d ? deckAt(x, y) : NaN; } return G.hz ? floorAt(x, y) : 0; };
+    const zOf = (li, dk, x, y) => { G = layers[li]; if (dk) { if (!G.hdk) return NaN; if (G.wp887 && near887(x, y)) { un887(x, y); x = UX887; y = UY887; } const i = Math.floor(x), j = Math.floor(y); if (i < 0 || j < 0 || i >= W || j >= H) return NaN; const d = G.hdk[j * W + i]; return d === d ? deckAt(x, y) : NaN; } return G.hz ? floorAt(x, y) : 0; };
     const propAt = (li, x, y, z) => { const m = pb[li]; if (!m.size) return null; const i0 = Math.floor(x), j0 = Math.floor(y), L = layers[li];
       const lvl = e => !(L.hz && (e.onDeck || e.gz != null) && Math.abs((e.gz ?? 0) - z) > .6);
       if (mode === 'full') { for (const [a, b] of [[-REACH_R, -REACH_R], [REACH_R, -REACH_R], [-REACH_R, REACH_R], [REACH_R, REACH_R]]) { const c = m.get(Math.floor(y + b) * W + Math.floor(x + a)); if (c) for (const e of c) if (lvl(e)) return e; } return null; }
@@ -18452,9 +18634,9 @@ o=]#########=>
           // on plain level ground nothing about heights can stop the step: only props can
           if (!dk && fast(li, xm, ym) && fast(li, x2, y2)) { if (propAt(li, xm, ym, z)) continue; const n2 = node(li, 0, b * PW + a); if (seen[n2] || propAt(li, x2, y2, z)) continue; seen[n2] = 1; par[n2] = n; q.push(n2); continue; }
           G = L; const z1 = L.hz ? groundAt(xm, ym, z) : 0; if (z1 > z + up(xm, ym) || z1 < z - 1.05) continue;
-          if (terrAt(li, xm, ym, z) || propAt(li, xm, ym, z1)) continue;
+          if (terrAt(li, xm, ym, z) || propAt(li, xm, ym, z1)) continue; if (L.pl887 && (terrAt(li, (x + xm) / 2, (y + ym) / 2, z) || terrAt(li, (x2 + xm) / 2, (y2 + ym) / 2, z1))) continue; G = L;
           G = L; const z2 = L.hz ? groundAt(x2, y2, z1) : 0; if (z2 > z1 + up(x2, y2) || z2 < z1 - 1.05) continue;
-          let dk2 = 0; if (L.hdk) { const d = L.hdk[Math.floor(y2) * W + Math.floor(x2)]; if (d === d && z1 >= d - .5) dk2 = 1; }
+          let dk2 = 0; if (L.hdk) { let x8 = x2, y8 = y2; if (G.wp887 && near887(x2, y2)) { un887(x2, y2); x8 = UX887; y8 = UY887; } const d = L.hdk[Math.floor(y8) * W + Math.floor(x8)]; if (d === d && z1 >= d - .5) dk2 = 1; }
           const n2 = node(li, dk2, b * PW + a); if (seen[n2] || !okN(n2, li, x2, y2, z2)) continue; seen[n2] = 1; par[n2] = n; q.push(n2); }
         // where two layers share the ground, you may be in either
         if (NL > 1 && L.shared) { const k = Math.floor(y) * W + Math.floor(x), s = L.shared.get(k);
@@ -19095,7 +19277,7 @@ o=]#########=>
   // how far up or down one cell to the next a walker may go: a flight of steps is cut into small treads, so a steep stair is walked
   const stepLim = (a, b) => { const WH = G.W * G.H, x = a % WH, y = b % WH; return G.hst && (G.hst[x] || G.hst[y]) ? .62 : .45; };
   const nodeZ = n => { const WH = G.W * G.H; if (n >= WH) return G.hdk[n - WH]; const i = n % G.W, j = (n / G.W) | 0; return cellFloor(i, j, i + .5, j + .5); };
-  const nodeOf = (x, y, z) => { const i = Math.floor(x), j = Math.floor(y), c = j * G.W + i; if (G.hdk) { const d = G.hdk[c]; if (d === d && z >= d - .5) return c + G.W * G.H; } return c; };
+  const nodeOf = (x, y, z) => { if (G.wp887 && near887(x, y)) { un887(x, y); x = UX887; y = UY887; } const i = Math.floor(x), j = Math.floor(y), c = j * G.W + i; if (G.hdk) { const d = G.hdk[c]; if (d === d && z >= d - .5) return c + G.W * G.H; } return c; };
   function updateFlow() {
     const HZ = !!G.hz, WH = G.W * G.H, t = HZ ? nodeOf(P.x, P.y, P.gz ?? 0) : Math.floor(P.y) * G.W + Math.floor(P.x);
     if (t === G.flowTile) return;
@@ -19104,7 +19286,7 @@ o=]#########=>
     for (const p of solidProps()) if ((p.r || 0) >= .4) { const c = Math.floor(p.y) * G.W + Math.floor(p.x); if (c !== t) f[c] = -2; }
     f[t] = 0; const q = [t];
     for (let qi = 0; qi < q.length; qi++) {
-      const c = q[qi], d = f[c]; if (d >= 26) continue;
+      const c = q[qi], d = f[c]; if (d >= (G.place887 ? 38 : 26)) continue;
       if (!HZ) { for (const o of [1, -1, G.W, -G.W]) { const n = c + o; if (n >= 0 && n < f.length && f[n] === -1 && !G.map[n]) { f[n] = d + 1; q.push(n); } } continue; }
       const cc = c % WH, z = nodeZ(c);
       for (const o of [1, -1, G.W, -G.W]) { const n = cc + o; if (n < 0 || n >= WH || G.map[n]) continue;
@@ -19153,6 +19335,7 @@ o=]#########=>
     const dx = tx - o.x, dy = ty - o.y, dl = Math.hypot(dx, dy) || 1;
     const nx = o.x + dx / dl * sp, ny = o.y + dy / dl * sp;
     if (G.hz) { entG(o); SZ = o.gz; SDROP = false; }
+    if (G.place887 && o.kind === 'mon' && blocked(o.x, o.y, r)) { const c8 = nodeOf(o.x, o.y, o.gz) % (G.W * G.H), x8 = c8 % G.W + .5, y8 = Math.floor(c8 / G.W) + .5; disp887(G.wp887 || NOW887, x8, y8); const a8 = x8 + DX887 - o.x, b8 = y8 + DY887 - o.y, l8 = Math.hypot(a8, b8) || 1; o.x += a8 / l8 * Math.min(l8, sp); o.y += b8 / l8 * Math.min(l8, sp); SZ = NaN; entG(o); return; }   /* (v887) shoved into a wall: back to the middle of the way */
     const dropOK = (x, y) => !G.hz || groundAt(x, y, o.gz) >= o.gz - 1.05;
     if (!blocked(nx, o.y, r) && dropOK(nx, o.y)) o.x = nx;
     if (!blocked(o.x, ny, r) && dropOK(o.x, ny)) o.y = ny;
@@ -19165,6 +19348,7 @@ o=]#########=>
       const WH = G.W * G.H, c = nodeOf(o.x, o.y, entG(o)), cc = c % WH, z = nodeZ(c);
       let best = G.flow[c] < 0 ? 999 : G.flow[c], bc = -1;
       for (const d of [1, -1, G.W, -G.W]) { const n = cc + d; if (n < 0 || n >= WH) continue; for (const nn of G.hdk && G.hdk[n] === G.hdk[n] ? [n, n + WH] : [n]) { const v = G.flow[nn]; if (v >= 0 && v < best && Math.abs(nodeZ(nn) - z) <= stepLim(c, nn)) { best = v; bc = nn % WH; } } }
+      if (bc >= 0 && G.wp887 && G.wp887.on[bc]) { const x = (bc % G.W) + .5, y = Math.floor(bc / G.W) + .5; disp887(G.wp887, x, y); return { x: x + DX887, y: y + DY887 }; }   /* (v887) */
       return bc < 0 ? null : { x: (bc % G.W) + .5, y: Math.floor(bc / G.W) + .5 };
     }
     const c = Math.floor(o.y) * G.W + Math.floor(o.x);
@@ -26119,7 +26303,7 @@ o=]#########=>
   // ---- how they fight ----
   const cfSpd = (m, def, dt, slow, k = 1) => def.spd * (m.spdMul || 1) * dt * slow * k;
   function cfChase(m, def, dt, slow, see, k = 1) {
-    let t = { x: P.x, y: P.y }; if (!see || propInWay(m.x, m.y, P.x, P.y, .22)) t = flowTarget(m) || (see ? t : null); if (!t) return;
+    let t = { x: P.x, y: P.y }; if (!see || propInWay(m.x, m.y, P.x, P.y, .22) || gap887(m)) t = flowTarget(m) || (see ? t : null); if (!t) return;
     const ox = m.x, oy = m.y; stepToward(m, t.x, t.y, cfSpd(m, def, dt, slow, k), .22); if (Math.hypot(P.x - m.x, P.y - m.y) < .6 && !(G.hz && Math.abs(entG(m) - (P.gz || 0)) > .6)) { m.x = ox; m.y = oy; }
   }
   const cfAway = (m, def, dt, slow, k = 1) => stepToward(m, m.x - (P.x - m.x), m.y - (P.y - m.y), cfSpd(m, def, dt, slow, k), .22);
@@ -34142,7 +34326,7 @@ void main(){ if (uMode < .5) bar(); else tube(); }`)); g.linkProgram(p); if (!g.
   }
   let testMode = false; try { testMode = localStorage.getItem('glyph.test') === '1'; } catch (_) {}
   let skipOpening = false; try { skipOpening = localStorage.getItem('glyph.skipcut') === '1'; } catch (_) {}
-  const GAME_VERSION = 'v886';   // (v728) shown in the main menu's corner
+  const GAME_VERSION = 'v887';   // (v728) shown in the main menu's corner
   // (v729) the last few errors, kept in this browser and shown under the version, so a player can read them out
   const ERRN = { list: (() => { try { return JSON.parse(localStorage.getItem('glyph.errs') || '[]'); } catch (e) { return []; } })() };
   function noteErr(err, where) { try { const m = (err && (err.message || err.reason && err.reason.message || err.reason) || String(err)).toString().slice(0, 160), st = err && err.stack ? String(err.stack).split('\n').find(l => /:\d+:\d+/.test(l)) || '' : '', at = (st.match(/:(\d+):(\d+)\)?\s*$/) || []).slice(1).join(':');
@@ -35987,6 +36171,7 @@ void main(){ if (uMode < .5) bar(); else tube(); }`)); g.linkProgram(p); if (!g.
     if (G.rooms) {
       const ri = G.rooms.findIndex(r => P.x >= r.x && P.x < r.x + r.w && P.y >= r.y && P.y < r.y + r.h);
       if (ri >= 0 && ri !== G.curRoom) { G.curRoom = ri; const r = G.rooms[ri]; if (!r.seen) { r.seen = true; toast(`<span class="rname">${esc(r.name)}</span>`, r.role === 'boss' ? 'bad' : 'talk'); } }
+      if (ri < 0 && G.place887 && !G.place887.seen && G.pl887.kdc[Math.floor(P.y) * G.W + Math.floor(P.x)] === 1) { G.place887.seen = true; toast(`<span class="rname">${esc(G.place887.name)}</span>`, 'talk'); }   /* (v887) */
     }
     // the way down: standing on it only offers it; you take it with G (or by tapping the prompt)
     if (G.seals) sealTick(dt);   // (v681)
@@ -36158,7 +36343,7 @@ void main(){ if (uMode < .5) bar(); else tube(); }`)); g.linkProgram(p); if (!g.
       const chase = () => {
         let t = { x: P.x, y: P.y };
         if (!see) { t = flowTarget(m); if (!t) return; }
-        else if (propInWay(m.x, m.y, P.x, P.y, .22)) t = flowTarget(m) || t;   // furniture between us: walk round it
+        else if (propInWay(m.x, m.y, P.x, P.y, .22) || gap887(m)) t = flowTarget(m) || t;   // furniture between us: walk round it
         const ox = m.x, oy = m.y;
         if (def.flier) { const w = Math.sin(performance.now() / 260 + m.id * 1.7) * .9, ax = t.x - m.x, ay = t.y - m.y, al = Math.hypot(ax, ay) || 1; t = { x: t.x - ay / al * w, y: t.y + ax / al * w }; }
         stepToward(m, t.x, t.y, def.spd * (m.spdMul || 1) * dt * slow, .22);
@@ -46263,7 +46448,7 @@ function radialTex(stops, N = 64) { const c = document.createElement('canvas'); 
     try { portals861(K, A, open, fl, (i, j) => G.cz ? G.cz[j * W + i] : 1.6, vR); } catch (e) { console.error('portals861', e); }
     // free-standing piers
     for (const k of (G.tjPil || [])) { const i = k % W, j = (k / W) | 0, RR = vR.get(k), g0 = fl(i, j, i + .5, j + .5); pillar869(K, A, kn869(i, j), i + .5, -(j + .5), g0, RR ? RR.spring + .05 : g0 + 3, rng861(k + 5)) || stack861(K, A.trim, A.bone, i + .5, -(j + .5), g0, RR ? RR.spring + .05 : g0 + 3, .25, pal.trim, rng861(k), G.theme !== 'shrine'); const rq = rng861(k + 77); if (rq() < .75) for (const [a, b] of N4_861) { if (rq() < .35) continue; const m = 1 + (rq() * 3 | 0); for (let q = 0; q < m; q++) { const s = (q - (m - 1) / 2) * .2 + (rq() - .5) * .06, x = i + .5 + a * .5 + (b ? s : 0), y = j + .5 + b * .5 + (a ? s : 0); if (G.theme !== 'shrine' && rq() < .6) skull861(K, A.bone, V(x, g0 + .09, -y), Math.atan2(a, -b) + (rq() - .5), .17, .7 + rq() * .3); else cand861(A, K, V(x, g0, -y), .06 + rq() * .14, .022, .9); } } }
-    try { gateMesh865(K, G2, A, pal); } catch (e) { console.error('TJ gate865', e); } try { dress869(K, A, open, fl, (i, j) => G.cz ? G.cz[j * W + i] : 1.6, vR); } catch (e) { console.error('TJ dress869', e); } drawLadder861(K, A, pal); if (A.wood) A.wood.mesh(TJK.mats().plank, G2, true);
+    try { draw887(K, A, G2, fl); } catch (e) { console.error('TJ draw887', e); } try { gateMesh865(K, G2, A, pal); } catch (e) { console.error('TJ gate865', e); } try { dress869(K, A, open, fl, (i, j) => G.cz ? G.cz[j * W + i] : 1.6, vR); } catch (e) { console.error('TJ dress869', e); } drawLadder861(K, A, pal); if (A.wood) A.wood.mesh(TJK.mats().plank, G2, true);
     // the rails
     const B = G.bal861, rr = rng861(G.seed || 9); if (B) { const posts = new Set(); for (let j = 1; j < H - 1; j++) for (let i = 1; i < W - 1; i++) { const f = B[j * W + i]; if (!f) continue; N4_861.forEach(([a, b], q) => { if (!(f & (1 << q))) return; const E = s => a ? [i + (a > 0 ? 1 : 0), j + s] : [i + s, j + (b > 0 ? 1 : 0)], hi = s => { const [x, y] = E(s); return cellFloor(i, j, x, y); }, lo = s => { const [x, y] = E(s); return cellFloor(i + a, j + b, x, y); }; if (hi(.5) < lo(.5)) return;
           const st = G.hst[j * W + i], sl = st && (st === 1) === !a, z0 = sl ? (G.hz[(j * W + i) * 4] ) : hi(.5), z1 = sl ? G.hz[(j * W + i) * 4 + (a ? 2 : 1)] : hi(.5), o = .06, P3 = (s, z) => { const [x, y] = E(s); return V(x - a * o, z, -(y - b * o)); }; rail869(K, kn869(i, j), P3(0, z0), P3(1, z1), V(a, 0, -b), rr) || balusters861(K, A.trim, P3(0, z0), P3(1, z1), V(a, 0, -b), pal.trim, rr);
@@ -46984,8 +47169,9 @@ const gr = nz(5, u, v), W = v + a * .1 + b * .05, l1 = ns[2](u * 17 * .3 + 2, W 
     const nQ = Math.max(1, Math.min(set.length, Math.min(4, Math.round(Rs.length / 5) + 1))), heart = []; if (Rs.length) { heart.push(Rs[(rnd() * Rs.length) | 0]); while (heart.length < nQ) { let b = null, bd = 0; for (const r of Rs) { const d = Math.min(...heart.map(h => Math.hypot(c(h)[0] - c(r)[0], c(h)[1] - c(r)[1]))) * (.7 + rnd() * .6); if (d > bd) { bd = d; b = r; } } if (!b) break; heart.push(b); } }
     // the hands, shuffled; a hero meets ones he has not just seen first
     const seen = P.hands869 || (P.hands869 = []), bag = set.map(n => [n, rnd() + (seen.includes(n) ? .55 : 0) + (n === 'mason' ? .5 : 0)]).sort((a, b) => a[1] - b[1]).map(q => q[0]); if (!GEN_SUB) { for (const n of bag.slice(0, nQ)) { const i = seen.indexOf(n); if (i >= 0) seen.splice(i, 1); seen.push(n); } while (seen.length > 4) seen.shift(); }
-    const rk = new Map(); for (const r of Rs) { let n = null, bd = 9e9; heart.forEach((h, i) => { const d = Math.hypot(c(h)[0] - c(r)[0], c(h)[1] - c(r)[1]); if (d < bd) { bd = d; n = bag[i % bag.length]; } }); if (DEN869[r.type]) n = DEN869[r.type]; else if (/library|alib|arcane/.test(r.type || '')) n = 'hall'; else if (r.chasm) n = 'ruin'; else if (/sewer|cistern/.test(r.type || '')) n = 'cellar'; if (F) n = F; rk.set(r, ID869[n]); r.kind869 = n; }
+    const rk = new Map(); for (const r of Rs) { let n = null, bd = 9e9; heart.forEach((h, i) => { const d = Math.hypot(c(h)[0] - c(r)[0], c(h)[1] - c(r)[1]); if (d < bd) { bd = d; n = bag[i % bag.length]; } }); if (DEN869[r.type]) n = DEN869[r.type]; else if (/library|alib|arcane/.test(r.type || '')) n = 'hall'; else if (r.chasm) n = 'ruin'; else if (/sewer|cistern/.test(r.type || '')) n = 'cellar'; if (F) n = F; rk.set(r, ID869[n]); r.kind869 = n; } const PK9 = G.place887 && G.pl887 ? ID869[F || G.place887.kd] : -1;   /* (v887) */
     const Q = []; const D = new Int16Array(W * H).fill(-1); for (const r of Rs) for (let j = r.y; j < r.y + r.h; j++) for (let i = r.x; i < r.x + r.w; i++) { if (i < 0 || j < 0 || i >= W || j >= H) continue; const k = j * W + i; K9[k] = rk.get(r); if (!mwSolid(G.map[k])) { D[k] = 0; Q.push(k); } }
+    if (PK9 >= 0) for (let k = 0; k < W * H; k++) if (G.pl887.kdc[k] === 1 && !mwSolid(G.map[k])) { K9[k] = PK9; D[k] = 0; Q.push(k); }
     for (let q = 0; q < Q.length; q++) { const k = Q[q]; for (const d of [1, -1, W, -W]) { const o = k + d; if (o < 0 || o >= W * H || D[o] >= 0 || mwSolid(G.map[o])) continue; D[o] = D[k] + 1; K9[o] = K9[k]; Q.push(o); } }
     if (!Rs.length && F) K9.fill(ID869[F]); return K9; }
   const kn869 = (i, j) => { const K9 = G && G.kd869; return K9 && i >= 0 && j >= 0 && i < G.W && j < G.H ? N869[K9[j * G.W + i]] : 'mason'; }, col869 = n => COL869[n] || COL869.cellar;
@@ -48672,6 +48858,7 @@ const gr = nz(5, u, v), W = v + a * .1 + b * .05, l1 = ns[2](u * 17 * .3 + 2, W 
     try { tjMire832(Lv); } catch (e) { console.error('TJ mire832', e); }   // (v832)
     if (!TJ.camp || !TJ.camp.c9) try { tjWood833(Lv); } catch (e) { console.error('TJ wood833', e); }   // (v833)
     TJ.lev = { Lv, root: R, ms: performance.now() - t0 }; sleepers878(); try { if (tjStoneLev()) drop861(); } catch (e) { console.error('TJ drop861', e); }   /* (v861) */
+    if (G.wp887) try { bend887(TJ.arch, 0); bend887(R, 1); } catch (e) { console.error('TJ bend887', e); }   /* (v887) */
     try { xv841Drop(); TJ.xv841Fail = null; if (G.xNext && G.xNext.F && G.xExit && !G.sky) TJ.xv841 = xv841Build(); } catch (e) { console.error('TJ xv841', e); }   /* (v841) */
   }
   // (v783) the creation camp: MW's ground, tree walls and ruin blocks give way to the camp rebuilt in the bench's kit
@@ -51096,7 +51283,7 @@ const gr = nz(5, u, v), W = v + a * .1 + b * .05, l1 = ns[2](u * 17 * .3 + 2, W 
     try { pd854Tick(t, C); } catch (e) { console.warn('TJ pd854', e); }   /* (v854) */
     if (!TJ.hemi) { TJ.hemi = new THREE.HemisphereLight(0x3a4058, 0x1a120c, .13); TJ.scene.add(TJ.hemi); } TJ.hemi.intensity = air.sky ? .06 : .13;
     if (K852.v > .01 || G.layers) vista852(C, MW.dtF);   /* (v852) */
-    tick861(t, C); tick871(C); try { marks867(); seal867Tick(); } catch (e) { if (!MK867.err) { MK867.err = 1; console.error('TJ marks867', e); } } const cold861 = on861();   /* (v867) */
+    tick861(t, C); try { air887(C); } catch (e) { } tick871(C); try { marks867(); seal867Tick(); } catch (e) { if (!MK867.err) { MK867.err = 1; console.error('TJ marks867', e); } } const cold861 = on861();   /* (v867) */
     if (air.sky) { const sd = air.sunD, l = Math.hypot(...sd); TJ.sun.intensity = 1; TJ.sun.color.setRGB(air.sun[0], air.sun[1], air.sun[2]);
       TJ.sun.position.set(-(C.x + sd[0] / l * 60), C.z + sd[2] / l * 60, -(C.y + sd[1] / l * 60)); TJ.sun.target.position.set(-C.x, C.z, -C.y); TJ.sun.target.updateMatrixWorld(); TJ.sun.castShadow = !!Q855().sh; }
     else { TJ.sun.intensity = 0; TJ.sun.castShadow = false; }
@@ -62013,7 +62200,7 @@ const gr = nz(5, u, v), W = v + a * .1 + b * .05, l1 = ns[2](u * 17 * .3 + 2, W 
   // carry a saved journey (or a hot-reload snapshot) back into play: rebuild the place, then pour the hero back in
   function restore(data) {
     lastChoice = data.lastChoice || { cls: data.P.cls, sub: data.P.sub, race: data.P.race, sex: data.P.sex, name: data.P.name }; choice = { ...lastChoice };
-    P = makePlayer(choice);
+    P = makePlayer(choice); if (Array.isArray(data.P.pl887)) P.pl887 = data.P.pl887.slice();   /* (v887) */
     if (data.testRoom) genTestRoom(); else if (data.alley) genAlley(); else if (data.outskirts) genOutskirts(); else if (data.gwOut) genGwOut(); else if (data.arena) genArena(); else if (data.cave) genCave(); else if (data.purg) genPurgatory(data.depth); else if (data.secV) genSectionV(); else if (data.shrineGate) genShrineGate(); else if (data.tavern) genTavern(data.depth); else gen(data.depth);
     // the floor is rebuilt from scratch, so keep the fresh spawn point rather than the old coordinates (which may now be inside a wall)
     const spawn = { x: P.x, y: P.y, a: P.a };
